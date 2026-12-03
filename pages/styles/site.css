@@ -235,6 +235,7 @@
     aspect-ratio: 400 / 260;
     background: var(--bg-muted);
   }
+  .card img.art { height: auto; flex: none; object-fit: cover; }
   .card-body { padding: 1.05rem 1.15rem 1.25rem; display: flex; flex-direction: column; flex: 1; }
   .card h3 {
     margin: 0 0 0.3rem;
