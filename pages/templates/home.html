@@ -231,16 +231,8 @@
   <button class="pill" type="button" data-cat="code" aria-pressed="false">{{ _("Code") }}</button>
   <button class="pill" type="button" data-cat="research" aria-pressed="false">{{ _("Research") }}</button>
 </div>
-<ul class="grid" data-filter="all">
-  <li class="card" data-cat="deploy" data-text="awesome-pqc curated list resources standards test vectors libraries deployment migration shipped tls browsers">
-    {{ photo('awesome-pqc', 'list', 2) }}
-    <div class="card-body">
-      <h3><a class="stretch" href="{{ gh }}/awesome-pqc">awesome-pqc</a></h3>
-      <p>{{ _("Standards, test vectors, libraries and deployments, every link verified.") }}</p>
-      <p class="meta"><span class="tag">{{ _("List") }}</span><span>{{ _("link-verified") }}</span></p>
-    </div>
-  </li>
-  <li class="card" data-cat="deploy" data-text="the book pdf lattices ml-kem ml-dsa slh-dsa fn-dsa side channels deployment tls hybrid blockchain migration bitcoin">
+<ul class="grid bento" data-filter="all">
+  <li class="card feature" data-cat="deploy" data-text="the book pdf lattices ml-kem ml-dsa slh-dsa fn-dsa side channels deployment tls hybrid blockchain migration bitcoin">
     {{ photo('book', 'book', 0) }}
     <div class="card-body">
       <h3><a class="stretch" href="{{ p }}book.html">{{ _("The book") }}</a></h3>
@@ -256,7 +248,25 @@
       <p class="meta"><span class="tag">{{ _("Playground") }}</span><span>{{ _("%d listings")|format(n_listings) }}</span></p>
     </div>
   </li>
-  <li class="card" data-cat="code" data-text="bitcoin stark verifier poseidon2 koalabear whir op_cat merkle script rust plonky3 bitvm winternitz disprove chunks">
+  <li class="card" data-cat="deploy" data-text="awesome-pqc curated list resources standards test vectors libraries deployment migration shipped tls browsers">
+    {{ photo('awesome-pqc', 'list', 2) }}
+    <div class="card-body">
+      <h3><a class="stretch" href="{{ gh }}/awesome-pqc">awesome-pqc</a></h3>
+      <p>{{ _("Standards, test vectors, libraries and deployments, every link verified.") }}</p>
+      <p class="meta"><span class="tag">{{ _("List") }}</span><span>{{ _("link-verified") }}</span></p>
+    </div>
+  </li>
+{%- for s in standards %}
+  <li class="card compact" data-cat="standard" data-text="{{ s.name|lower }} {{ s.fips|lower }} {{ s.blurb|lower }}">
+    {{ photo(s.name|lower, s.art, loop.index0 + 3) }}
+    <div class="card-body">
+      <h3><a class="stretch" href="{{ gh }}/AppliedPQC/tree/main/sage">{{ s.name }}</a></h3>
+      <p>{{ _(s.blurb) }}</p>
+      <p class="meta"><span class="tag">{{ s.fips }}</span></p>
+    </div>
+  </li>
+{%- endfor %}
+  <li class="card post" data-cat="code" data-text="bitcoin stark verifier poseidon2 koalabear whir op_cat merkle script rust plonky3 bitvm winternitz disprove chunks">
     {{ photo('bitcoin-stark-verifier', 'merkle', 3) }}
     <div class="card-body">
       <h3><a class="stretch" href="{{ gh }}/bitcoin-stark-verifier">bitcoin-stark-verifier</a></h3>
@@ -280,18 +290,8 @@
       <p class="meta"><span class="tag">PDF</span><span>{{ _("%d pages")|format(17) }}</span></p>
     </div>
   </li>
-{%- for s in standards %}
-  <li class="card" data-cat="standard" data-text="{{ s.name|lower }} {{ s.fips|lower }} {{ s.blurb|lower }}">
-    {{ photo(s.name|lower, s.art, loop.index0 + 3) }}
-    <div class="card-body">
-      <h3><a class="stretch" href="{{ gh }}/AppliedPQC/tree/main/sage">{{ s.name }}</a></h3>
-      <p>{{ _(s.blurb) }}</p>
-      <p class="meta"><span class="tag">{{ s.fips }}</span></p>
-    </div>
-  </li>
-{%- endfor %}
 {%- for post in posts[:4] %}
-  <li class="card" data-cat="{{ post.cat }}" data-text="{{ post.title|lower }} {{ (post.summary or '')|lower }} blog research">
+  <li class="card post" data-cat="{{ post.cat }}" data-text="{{ post.title|lower }} {{ (post.summary or '')|lower }} blog research">
     {{ photo(post.slug, 'post', loop.index0 + 7) }}
     <div class="card-body">
       <h3><a class="stretch" href="blog-{{ post.slug }}.html">{{ post.title }}</a></h3>

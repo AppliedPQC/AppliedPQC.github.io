@@ -341,6 +341,9 @@ def fetch_sourced(build, dest):
         # Keep the heading first so the page leads with the title, then the note.
         body = body.replace(m.group(0), m.group(0) + "\n\n" + note, 1)
         body = localise_images(body, dest, e["slug"])
+        if os.path.exists(os.path.join(STATIC, "photo-%s.webp" % e["slug"])):
+            body = body.replace(note, note + '<img class="page-cover" src="photo-%s.webp" alt="" '
+                                'width="800" height="525">\n\n' % e["slug"], 1)
         path = os.path.join(build, "sourced-%s.md" % e["slug"])
         open(path, "w").write(body)
 
@@ -424,6 +427,7 @@ def main():
     chapters = data["chapters"]
     for c in chapters:
         c["art"] = chapter_art(c["stem"])
+        c["slug"] = book.slug(c["stem"])[len("book-"):]
     n_listings = sum(len(c["listings"]) for c in chapters)
     posts = read_posts() + fetch_sourced(build, dest)
     posts.sort(key=lambda p: p["date"], reverse=True)

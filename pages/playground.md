@@ -1,5 +1,7 @@
 # Playground
 
+<img class="page-cover" src="photo-playground.webp" alt="" width="800" height="525">
+
 Every algorithm in *Applied Post-Quantum Cryptography* has a SageMath
 implementation, and the cells below run them in your browser, with no install and
 nothing to download. Edit any cell and press **Run**.

@@ -183,3 +183,16 @@
   :root[data-theme="dark"] code span.op, :root[data-theme="dark"] code span.ot { color: #c9d1d9; }
   :root[data-theme="dark"] code span.er, :root[data-theme="dark"] code span.al { color: #f85149; }
   :root[data-theme="dark"] code span.wa { color: #d29922; }
+
+  .book-cover {
+    display: block; width: 100%; height: auto;
+    aspect-ratio: 16 / 6; object-fit: cover;
+    margin: 0 0 1.6rem; border-radius: var(--radius);
+    box-shadow: var(--shadow-1);
+  }
+  .book-cover.wide { aspect-ratio: 16 / 5; }
+  .book-contents .toc-chapter a { display: flex; align-items: center; gap: .8rem; }
+  .toc-thumb {
+    flex: none; width: 4.2rem; height: 2.75rem; object-fit: cover;
+    border-radius: 8px; box-shadow: var(--shadow-1);
+  }

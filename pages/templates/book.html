@@ -49,11 +49,15 @@ window.MathJax = {
   <a href="{{ source }}">{{ ed.source }}</a>
   <a href="#comments">{{ ed.comments }}</a>
 </p>
+{%- if chapter.photo %}
+<img class="book-cover" src="{{ chapter.photo }}" alt="" width="1200" height="788" fetchpriority="high">
+{%- endif %}
 {%- if chapter.stale %}
 <p class="book-stale"><a href="{{ english }}">{{ ed.stale }}</a></p>
 {%- endif %}
 {{ chapter.html }}
 {%- else %}
+<img class="book-cover wide" src="photo-book-cover.webp" alt="" width="1600" height="747" fetchpriority="high">
 <h1>{{ ed.title }}</h1>
 <p><a class="button" href="{{ next.page }}">{{ ed.start }}</a>
 <a class="button ghost" href="apqc.pdf">{{ ed.download }}</a></p>
@@ -64,7 +68,7 @@ window.MathJax = {
   {%- elif it.kind == 'subpart' %}
   <li class="toc-subpart">{{ it.title }}</li>
   {%- else %}
-  <li class="toc-chapter"><a href="{{ it.page }}"><span class="toc-num">{{ it.num }}</span><span>{{ it.title }}</span></a></li>
+  <li class="toc-chapter"><a href="{{ it.page }}">{% if it.photo %}<img class="toc-thumb" src="{{ it.photo }}" alt="" loading="lazy" width="96" height="63">{% endif %}<span class="toc-num">{{ it.num }}</span><span>{{ it.title }}</span></a></li>
   {%- endif %}
   {%- endfor %}
 </ol>

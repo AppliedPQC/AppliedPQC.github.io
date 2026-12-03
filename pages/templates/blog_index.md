@@ -1,12 +1,14 @@
 # {{ _("Blog") }}
 
+<img class="page-cover" src="photo-blog.webp" alt="" width="1600" height="747">
+
 {{ _("Notes and research from the Applied PQC project.") }}
 
 {% if posts -%}
 <ul class="grid" data-filter="all">
 {%- for post in posts %}
 <li class="card" data-cat="writing" data-text="{{ post.title|lower }} {{ (post.summary or '')|lower }}">
-{{ art('post', loop.index0) }}
+{{ photo(post.slug, 'post', loop.index0) }}
 <div class="card-body">
 <h3><a class="stretch" href="blog-{{ post.slug }}.html">{{ post.title }}</a></h3>
 {% if post.summary %}<p>{{ post.summary }}</p>{% endif %}

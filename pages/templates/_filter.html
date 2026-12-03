@@ -36,6 +36,14 @@
   }
 
   if (pills) {
+    pills.querySelectorAll('.pill').forEach(function (p) {
+      var c = p.getAttribute('data-cat');
+      var n = cards.filter(function (card) { return c === 'all' || card.getAttribute('data-cat') === c; }).length;
+      var span = document.createElement('span');
+      span.className = 'count';
+      span.textContent = n;
+      p.appendChild(span);
+    });
     pills.addEventListener('click', function (e) {
       var btn = e.target.closest('.pill');
       if (!btn) return;

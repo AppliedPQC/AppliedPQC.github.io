@@ -1,5 +1,7 @@
 # 在线演练
 
+<img class="page-cover" src="photo-playground.webp" alt="" width="800" height="525">
+
 《应用后量子密码学》中的每一个算法都有 SageMath 实现，下面的单元格直接在浏览器中运行它们，无需安装，也无需下载任何东西。编辑任意单元格，然后点击**运行**。
 
 代码并没有复制到本页中。每个单元格都直接从[代码仓库](https://github.com/AppliedPQC/AppliedPQC/tree/main/sage)获取 `.sage` 源文件，因此这里运行的正是书中所讲解的代码。
