@@ -54,7 +54,7 @@
 <tr><td><a href="https://csrc.nist.gov/pubs/sp/800/208/final">SP 800-208</a></td><td><strong>LMS, XMSS</strong></td><td>{{ _("Stateful hash-based signatures") }}</td><td><span class="st ok">{{ _("Final") }}</span></td></tr>
 </tbody>
 </table>
-<p>{{ _("Nine more signature schemes are in round 3 (<a href=\"https://csrc.nist.gov/pubs/ir/8610/final\">NIST IR 8610</a>).") }}</p>
+<p>{{ _("Eight more signature schemes are in round 3 (<a href=\"https://csrc.nist.gov/pubs/ir/8610/final\">NIST IR 8610</a>). HAWK was withdrawn in July 2026 after a key-recovery attack that <a href=\"https://www.anthropic.com/research/discovering-cryptographic-weaknesses\">Anthropic's AI model found</a>; Falcon and ML-DSA are not affected.") }}</p>
 
 <h3>{{ _("In the protocols") }}</h3>
 <table class="facts">
@@ -65,6 +65,7 @@
 <tr><td>X.509</td><td><a href="https://www.rfc-editor.org/rfc/rfc9881.html">RFC 9881</a>, <a href="https://www.rfc-editor.org/rfc/rfc9935.html">9935</a>, <a href="https://www.rfc-editor.org/rfc/rfc9909.html">9909</a>, <a href="https://www.rfc-editor.org/rfc/rfc10073.html">10073</a></td><td>{{ _("ML-DSA, ML-KEM and SLH-DSA certificates, and 18 composites") }}</td></tr>
 <tr><td>CMS</td><td><a href="https://www.rfc-editor.org/rfc/rfc9814.html">RFC 9814</a>, <a href="https://www.rfc-editor.org/rfc/rfc9882.html">9882</a>, <a href="https://www.rfc-editor.org/rfc/rfc9936.html">9936</a></td><td>{{ _("S/MIME and code signing") }}</td></tr>
 <tr><td>JOSE, COSE</td><td><a href="https://www.rfc-editor.org/rfc/rfc9964.html">RFC 9964</a></td><td>{{ _("ML-DSA for tokens and attestations") }}</td></tr>
+<tr><td>{{ _("US national security") }}</td><td><a href="https://datatracker.ietf.org/doc/draft-becker-cnsa2-tls-profile/">{{ _("CNSA 2.0 profiles") }}</a></td><td>{{ _("NSA's TLS, SSH, IPsec, PKIX, S/MIME and CMC profiles: ML-KEM-1024 and ML-DSA-87 only") }}</td></tr>
 <tr><td>OpenPGP</td><td><a href="https://www.rfc-editor.org/rfc/rfc9980.html">RFC 9980</a></td><td>{{ _("ML-KEM and ML-DSA composites, and SLH-DSA") }}</td></tr>
 </tbody>
 </table>
@@ -75,14 +76,14 @@
 <ol class="timeline">
 <li><span class="yr">2024</span><span class="ev">{{ _("FIPS 203, 204 and 205 published") }}</span></li>
 <li><span class="yr">2026</span><span class="ev">{{ _("EU: inventories start") }}</span></li>
-<li><span class="yr">2027</span><span class="ev">{{ _("France, NSA: PQC in new products") }}</span></li>
+<li><span class="yr">2027</span><span class="ev">{{ _("France, NSA: PQC in new products. NIAP stops certifying products that haven't started the transition") }}</span></li>
 <li><span class="yr">2028</span><span class="ev">{{ _("UK: migration plan done") }}</span></li>
-<li class="hot"><span class="yr">2030</span><span class="ev">{{ _("NIST deprecates RSA and ECC. US high-value systems: PQC key exchange") }}</span></li>
-<li><span class="yr">2031</span><span class="ev">{{ _("US high-value systems: PQC signatures") }}</span></li>
-<li class="hot"><span class="yr">2035</span><span class="ev">{{ _("NIST disallows them. Migration complete") }}</span></li>
+<li class="hot"><span class="yr">2030</span><span class="ev">{{ _("NIST deprecates RSA and ECC. US high-value systems: PQC key exchange. NSA: equipment without CNSA 2.0 phased out. EU: high-risk systems migrated. Australia: classical public-key crypto ends") }}</span></li>
+<li><span class="yr">2031</span><span class="ev">{{ _("US high-value systems: PQC signatures. NSA: CNSA 2.0 algorithms mandated. UK: priority migrations done. Singapore: critical infrastructure migrated") }}</span></li>
+<li class="hot"><span class="yr">2035</span><span class="ev">{{ _("NIST disallows them. US, EU, UK and Canada: migration complete") }}</span></li>
 </ol>
-<p class="sources">{{ _("Sources:") }} <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547</a> · <a href="https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/">EO 14412</a> · <a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf">OMB M-26-15</a> · <a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">{{ _("EU roadmap") }}</a> · <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> · <a href="https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/faq-pqc/">ANSSI</a></p>
-<p class="takeaway"><strong>{{ _("Hybrid?") }}</strong> {{ _("BSI and ANSSI require it, NCSC prefers pure post-quantum, NIST accepts both.") }}</p>
+<p class="sources">{{ _("Sources:") }} <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547</a> · <a href="https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/">EO 14412</a> · <a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf">OMB M-26-15</a> · <a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">{{ _("EU roadmap") }}</a> · <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> · <a href="https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/faq-pqc/">ANSSI</a> · {{ _("NSA CNSA 2.0 FAQ v2.2") }} · <a href="https://www.cyber.gov.au/publication/planning-for-post-quantum-cryptography">ASD</a> · <a href="https://cyber.gc.ca/en/guidance/cryptographic-algorithms-unclassified-protected-and-protected-b-information-itsp40111">ITSP.40.111</a></p>
+<p class="takeaway"><strong>{{ _("Hybrid?") }}</strong> {{ _("BSI and ANSSI require it, NCSC prefers pure post-quantum, NSA does not require it, NIST accepts both.") }}</p>
 </section>
 
 <section id="shipped">
@@ -92,6 +93,8 @@
 <ul>
 <li>{{ _("<strong>OpenSSH</strong> 10.0+: <code>mlkem768x25519-sha256</code>") }}</li>
 <li>{{ _("<strong>TLS</strong>: default in Apple OS 26, JDK 27, Cloudflare and rustls (<a href=\"#tls\">tracker</a>)") }}</li>
+<li>{{ _("<strong>Windows</strong> 11 24H2, Server 2025: ML-KEM and ML-DSA in TLS since the October 2026 update") }}</li>
+<li>{{ _("<strong>Akamai</strong>: hybrid by default from client to edge, opt-in to origin") }}</li>
 <li>{{ _("<strong>Signal</strong>: ML-KEM-1024 in key agreement and the ratchet") }}</li>
 </ul>
 </div>
@@ -101,6 +104,7 @@
 <li>{{ _("<strong>OpenSSL</strong> 3.5+: ML-KEM, ML-DSA, SLH-DSA") }}</li>
 <li>{{ _("<strong>Go</strong> 1.24+: <code>crypto/mlkem</code>; 1.27 adds <code>crypto/mldsa</code>") }}</li>
 <li>{{ _("<strong>rustls</strong>: hybrid by default, ML-DSA certificates since 0.23.44") }}</li>
+<li>{{ _("<strong>Cloud KMS</strong>: ML-KEM keys in AWS KMS, ML-DSA and SLH-DSA signing in Google Cloud KMS") }}</li>
 <li><strong>AWS-LC</strong>, <strong>BoringSSL</strong>, <strong>liboqs</strong>, <strong>Bouncy Castle</strong></li>
 </ul>
 </div>
@@ -117,7 +121,7 @@
 
 <section id="tls">
 <h2>TLS</h2>
-<p>{{ _("Key exchange is on by default in the major stacks. For public certificates, Chrome, Let's Encrypt and Cloudflare chose Merkle Tree Certificates.") }}</p>
+<p>{{ _("Key exchange is on by default in the major stacks. For public certificates, Chrome, Let's Encrypt and Cloudflare chose Merkle Tree Certificates. NIST will revise its TLS guidelines, SP 800-52, to add post-quantum algorithms.") }}</p>
 <p class="sources">{{ _("Specs:") }} <a href="https://www.rfc-editor.org/rfc/rfc10024.html">RFC 10024</a> {{ _("hybrid groups") }} · <a href="https://www.rfc-editor.org/rfc/rfc9954.html">RFC 9954</a> {{ _("framework") }} · <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/">draft-ietf-tls-mlkem</a> {{ _("ML-KEM alone, in the RFC Editor queue") }} · <a href="https://www.rfc-editor.org/rfc/rfc10073.html">RFC 10073</a> {{ _("composite certificates") }}</p>
 <table class="facts tls">
 <thead><tr><th>{{ _("Who") }}</th><th>{{ _("Key exchange") }}</th><th>{{ _("Certificates") }}</th></tr></thead>
@@ -125,6 +129,8 @@
 <tr><td><strong>Apple</strong> OS 26</td><td data-label="{{ _("Key exchange") }}"><span class="st ok">{{ _("Default") }}</span> X25519MLKEM768</td><td data-label="{{ _("Certificates") }}"><span class="st none">—</span></td></tr>
 <tr><td><strong>Java</strong> JDK 27</td><td data-label="{{ _("Key exchange") }}"><span class="st ok">{{ _("Default") }}</span> X25519MLKEM768</td><td data-label="{{ _("Certificates") }}"><span class="st none">—</span></td></tr>
 <tr><td><strong>Cloudflare</strong></td><td data-label="{{ _("Key exchange") }}"><span class="st ok">{{ _("Default") }}</span> {{ _("to origins, about 45 billion connections a day") }}</td><td data-label="{{ _("Certificates") }}"><span class="st wait">{{ _("Planned") }}</span> {{ _("public MTC CA, free from Q1 2027") }}</td></tr>
+<tr><td><strong>Windows</strong></td><td data-label="{{ _("Key exchange") }}"><span class="st sup">{{ _("Supported") }}</span> {{ _("hybrid, and ML-KEM since October 2026") }}</td><td data-label="{{ _("Certificates") }}"><span class="st sup">{{ _("Supported") }}</span> {{ _("ML-DSA, issued by AD CS") }}</td></tr>
+<tr><td><strong>Akamai</strong></td><td data-label="{{ _("Key exchange") }}"><span class="st ok">{{ _("Default") }}</span> {{ _("client to edge; opt-in to origin") }}</td><td data-label="{{ _("Certificates") }}"><span class="st none">—</span></td></tr>
 <tr><td><strong>rustls</strong></td><td data-label="{{ _("Key exchange") }}"><span class="st ok">{{ _("Default") }}</span> {{ _("since 0.23.27; ML-KEM-1024 in 0.23.37") }}</td><td data-label="{{ _("Certificates") }}"><span class="st ok">{{ _("Default") }}</span> {{ _("ML-DSA since 0.23.44, private PKI") }}</td></tr>
 <tr><td><strong>Chrome</strong></td><td data-label="{{ _("Key exchange") }}"><span class="st sup">{{ _("Supported") }}</span> {{ _("ML-KEM in BoringSSL") }}</td><td data-label="{{ _("Certificates") }}"><span class="st wait">{{ _("Planned") }}</span> {{ _("MTC root store, phases through Q3 2027") }}</td></tr>
 <tr><td><strong>Let's Encrypt</strong></td><td data-label="{{ _("Key exchange") }}"><span class="st none">—</span></td><td data-label="{{ _("Certificates") }}"><span class="st wait">{{ _("Planned") }}</span> {{ _("Merkle Tree Certificates, chosen June 2026") }}</td></tr>
@@ -143,7 +149,7 @@
 <thead><tr><th>{{ _("Chain") }}</th><th>{{ _("Where it is") }}</th><th>{{ _("What") }}</th></tr></thead>
 <tbody>
 <tr><td><strong>Bitcoin</strong></td><td><span class="st wait">{{ _("Draft BIPs") }}</span></td><td>{{ _("BIP-360 and BIP-361 drafted. Over 34% of bitcoin sits behind an exposed public key.") }}</td></tr>
-<tr><td><strong>Ethereum</strong></td><td><span class="st wait">{{ _("Research, Draft EIPs") }}</span></td><td>{{ _("Hash-based signatures aggregated by leanVM. ML-DSA precompile proposed (EIP-8355).") }}</td></tr>
+<tr><td><strong>Ethereum</strong></td><td><span class="st wait">{{ _("Research, Draft EIPs") }}</span></td><td>{{ _("Hash-based signatures aggregated by leanVM. ML-DSA precompile (EIP-8355), post-quantum validator keys (EIP-8450) and an ECDSA freeze (EIP-8425) proposed.") }}</td></tr>
 <tr><td><strong>GOAT Network</strong></td><td><span class="st wait">{{ _("In progress") }}</span></td><td>{{ _("Bitcoin L2. Consensus keys moving to ML-DSA-65, bridge to a hash-based STARK verifier.") }}</td></tr>
 <tr><td><strong>Cosmos</strong></td><td><span class="st ok">{{ _("Released code") }}</span></td><td>{{ _("SDK v0.55: opt-in ML-DSA-65 keys.") }}</td></tr>
 <tr><td><strong>Algorand</strong></td><td><span class="st ok">{{ _("Mainnet") }}</span></td><td>{{ _("Falcon-1024 accounts.") }}</td></tr>
