@@ -183,6 +183,10 @@
 <p>{{ _("BSI and ANSSI say hybrid, NCSC says post-quantum alone, NIST accepts both. For signatures, see RFC 9955.") }}</p>
 </details>
 <details>
+<summary>{{ _("Did the November 2026 lattice attack break ML-KEM?") }}</summary>
+<p>{{ _("No. Anthropic reported a quantum algorithm that attacks some Ring- and Module-LWE problems in quasi-polynomial time, but it speeds up only as the ring degree grows; ML-KEM and ML-DSA fix it at 256 and add rank instead. Against ML-KEM-512 and ML-DSA-44 it costs far more than 2<sup>1000</sup> quantum operations, say the <a href=\"https://cirg.org/statements/1/\">cryptographers who reviewed it</a>. They advise keeping the migration going at the highest level you can afford, with hybrids. Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle <a href=\"https://www.anthropic.com/news/joint-statement-post-quantum-cryptography\">jointly urged</a> the migration to go faster.") }}</p>
+</details>
+<details>
 <summary>{{ _("Is Classic McEliece recommended?") }}</summary>
 <p>{{ _("Not for new work, says BSI (October 2026). ML-KEM and FrodoKEM are preferred.") }}</p>
 </details>
