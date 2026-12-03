@@ -3,6 +3,7 @@
 {% include "_sagecell.html" %}
 {%- endblock %}
 {% block content %}
+{% if chapter.slug %}<img class="page-cover" src="photo-ch-{{ chapter.slug }}.webp" alt="" width="1200" height="788" fetchpriority="high">{% endif %}
 <h1>{{ chapter.title }}</h1>
 <p>{{ _("Every code listing from this chapter of <em>Applied Post-Quantum
 Cryptography</em>: %d in total, %d runnable here. Edit any cell and press

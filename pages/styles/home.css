@@ -365,3 +365,32 @@
     .area { padding: 0.1rem 1rem 0.6rem; }
   }
   main.home ~ .sitefooter { margin-top: 0; }
+
+  .grid.bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    gap: 1.25rem;
+  }
+  .bento .card.feature { grid-column: span 2; grid-row: span 2; }
+  .bento .card.feature img.art,
+  .bento .card.feature svg.art { aspect-ratio: auto; flex: 1; min-height: 16rem; height: 100%; }
+  .bento .card.feature h3 { font-size: 1.5rem; letter-spacing: -0.02em; }
+  .bento .card.feature .card-body { flex: none; }
+  .bento .card.compact .art { aspect-ratio: 16 / 8; }
+  .bento .card.compact .card-body > p:not(.meta) { -webkit-line-clamp: 2; }
+  .bento .card.post { grid-column: span 2; flex-direction: row; }
+  .bento .card.post .art { width: 42%; flex: none; aspect-ratio: auto; height: 100%; min-height: 12rem; }
+  .bento .card.post .card-body { min-width: 0; }
+  .pill .count {
+    margin-left: .4rem; font-size: .75em; opacity: .6; font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 64rem) {
+    .grid.bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 40rem) {
+    .grid.bento { grid-template-columns: 1fr; }
+    .bento .card.feature, .bento .card.post { grid-column: auto; grid-row: auto; }
+    .bento .card.post { flex-direction: column; }
+    .bento .card.post .art, .bento .card.feature .art { width: 100%; aspect-ratio: 400 / 260; min-height: 0; height: auto; }
+  }

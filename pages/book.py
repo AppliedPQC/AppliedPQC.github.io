@@ -139,6 +139,7 @@ def parse_toc(root, stems):
                 raise SystemExit("apqc.toc lists more chapters than apqc.tex inputs")
             c = dict(kind="chapter", num=num.group(1), title=tex_text(num.group(2)),
                      stem=stems[len(chapters)], sections=[], subsections=[])
+            c["photo"] = chapter_photo(c["stem"])
             chapters.append(c)
             items.append(c)
         elif kind in ("section", "subsection") and num and chapters:
@@ -169,6 +170,11 @@ def parse_aux(root):
             r"^\\@writefile\{%s\}\{\\contentsline \{%s\}\{\\numberline \{([^{}]*)\}"
             % (ext, kind), aux, re.M)
     return labels, floats
+
+
+def chapter_photo(stem):
+    name = "photo-ch-%s.webp" % slug(stem)[len("book-"):]
+    return name if os.path.exists(os.path.join(HERE, "static", name)) else ""
 
 
 def slug(stem):

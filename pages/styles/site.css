@@ -417,3 +417,11 @@
 
   img { max-width: 100%; }
   hr { border: none; border-top: 1px solid var(--rule); margin: 2rem 0; }
+
+  .page-cover {
+    display: block; width: 100%; height: auto;
+    aspect-ratio: 16 / 7; object-fit: cover;
+    margin: 0 0 1.8rem; border-radius: var(--radius);
+    box-shadow: var(--shadow-1);
+  }
+  h1 + .page-cover, h1 + p > .page-cover { aspect-ratio: 16 / 5; }
