@@ -125,8 +125,18 @@ STANDARDS = [
 env = Environment(loader=FileSystemLoader(TEMPLATES),
                   undefined=StrictUndefined,   # a typo'd variable fails the build
                   keep_trailing_newline=True)
-# Cards draw their own cover art rather than loading images; see pages/art.py.
 env.globals["art"] = art.tile
+
+
+def photo(key, kind, i=0):
+    name = "photo-%s.webp" % key
+    if not os.path.exists(os.path.join(STATIC, name)):
+        return art.tile(kind, i)
+    return ('<img class="art" src="%s" alt="" loading="lazy" decoding="async" '
+                  'width="800" height="525">' % name)
+
+
+env.globals["photo"] = photo
 
 
 # Chapters get the drawing of whatever they are about, matched on the stem and
