@@ -1,16 +1,21 @@
 {% extends "page.html" %}
 {% block content %}
-<section class="band hero"><div class="band-inner">
+<section class="band hero">
+<img class="hero-photo" src="photo-hero.webp" alt="" fetchpriority="high" width="1600" height="747">
+<div class="band-inner">
 <div>
 <p class="eyebrow">Applied <span class="pqc">PQC</span></p>
 <h1>{{ _("Post-quantum cryptography, where it actually stands") }}</h1>
+<p class="lede">{{ _("Standards, deadlines and deployments, checked against primary sources, and runnable code for all four NIST standards.") }}</p>
 <div class="cta">
 <a class="button" href="{{ p }}book.html">{{ _("Read the book") }}</a>
 <a class="button ghost" href="{{ p }}playground.html">{{ _("Run the code") }}</a>
 </div>
-</div>
-<div class="hero-art" aria-hidden="true">
-{{ art('lattice', 0) }}{{ art('merkle', 4) }}{{ art('ntt', 2) }}
+<ul class="stats">
+<li><strong>4</strong><span>{{ _("NIST standards implemented") }}</span></li>
+<li><strong>{{ n_listings }}</strong><span>{{ _("runnable listings") }}</span></li>
+{% if pages %}<li><strong>{{ pages }}</strong><span>{{ _("pages in the book") }}</span></li>{% endif %}
+</ul>
 </div>
 </div></section>
 
@@ -228,7 +233,7 @@
 </div>
 <ul class="grid" data-filter="all">
   <li class="card" data-cat="deploy" data-text="awesome-pqc curated list resources standards test vectors libraries deployment migration shipped tls browsers">
-    {{ art('list', 2) }}
+    {{ photo('awesome-pqc', 'list', 2) }}
     <div class="card-body">
       <h3><a class="stretch" href="{{ gh }}/awesome-pqc">awesome-pqc</a></h3>
       <p>{{ _("Standards, test vectors, libraries and deployments, every link verified.") }}</p>
@@ -236,7 +241,7 @@
     </div>
   </li>
   <li class="card" data-cat="deploy" data-text="the book pdf lattices ml-kem ml-dsa slh-dsa fn-dsa side channels deployment tls hybrid blockchain migration bitcoin">
-    {{ art('book', 0) }}
+    {{ photo('book', 'book', 0) }}
     <div class="card-body">
       <h3><a class="stretch" href="{{ p }}book.html">{{ _("The book") }}</a></h3>
       <p>{{ _("From lattices to all four standards, then deployment: hybrid TLS, side channels, blockchains.") }}</p>
@@ -244,7 +249,7 @@
     </div>
   </li>
   <li class="card" data-cat="code" data-text="runnable code playground sagemath listings browser">
-    {{ art('code', 1) }}
+    {{ photo('playground', 'code', 1) }}
     <div class="card-body">
       <h3><a class="stretch" href="{{ p }}playground.html">{{ _("Runnable code") }}</a></h3>
       <p>{{ _("All %d listings and the four reference implementations, in your browser.")|format(n_listings) }}</p>
@@ -252,7 +257,7 @@
     </div>
   </li>
   <li class="card" data-cat="code" data-text="bitcoin stark verifier poseidon2 koalabear whir op_cat merkle script rust plonky3 bitvm winternitz disprove chunks">
-    {{ art('merkle', 3) }}
+    {{ photo('bitcoin-stark-verifier', 'merkle', 3) }}
     <div class="card-body">
       <h3><a class="stretch" href="{{ gh }}/bitcoin-stark-verifier">bitcoin-stark-verifier</a></h3>
       <p>{{ _("A STARK verifier in Bitcoin Script with no <code>OP_CAT</code>: Poseidon2 over KoalaBear, with WHIR.") }}</p>
@@ -260,7 +265,7 @@
     </div>
   </li>
   <li class="card" data-cat="code" data-text="bitvm disprove chunks winternitz one-time signature commitment bitcoin transaction weight taproot">
-    {{ art('code', 12) }}
+    {{ photo('disprove', 'code', 12) }}
     <div class="card-body">
       <h3><a class="stretch" href="{{ gh }}/bitcoin-stark-verifier#chunks">{{ _("Disproving one step") }}</a></h3>
       <p>{{ _("One verifier chunk per transaction, bound by Winternitz signatures.") }}</p>
@@ -268,7 +273,7 @@
     </div>
   </li>
   <li class="card" data-cat="research" data-text="whir stir proximity test review soundness completeness reed-solomon sumcheck bitcoin script formal">
-    {{ art('book', 11) }}
+    {{ photo('whir', 'book', 11) }}
     <div class="card-body">
       <h3><a class="stretch" href="{{ gh }}/bitcoin-stark-verifier/blob/main/docs/whir-review.pdf">{{ _("WHIR on Bitcoin Script") }}</a></h3>
       <p>{{ _("STIR and WHIR stated formally, and the verifier reviewed against them.") }}</p>
@@ -277,7 +282,7 @@
   </li>
 {%- for s in standards %}
   <li class="card" data-cat="standard" data-text="{{ s.name|lower }} {{ s.fips|lower }} {{ s.blurb|lower }}">
-    {{ art(s.art, loop.index0 + 3) }}
+    {{ photo(s.name|lower, s.art, loop.index0 + 3) }}
     <div class="card-body">
       <h3><a class="stretch" href="{{ gh }}/AppliedPQC/tree/main/sage">{{ s.name }}</a></h3>
       <p>{{ _(s.blurb) }}</p>
@@ -287,7 +292,7 @@
 {%- endfor %}
 {%- for post in posts[:4] %}
   <li class="card" data-cat="{{ post.cat }}" data-text="{{ post.title|lower }} {{ (post.summary or '')|lower }} blog research">
-    {{ art('post', loop.index0 + 7) }}
+    {{ photo(post.slug, 'post', loop.index0 + 7) }}
     <div class="card-body">
       <h3><a class="stretch" href="blog-{{ post.slug }}.html">{{ post.title }}</a></h3>
       {%- if post.summary %}<p>{{ post.summary }}</p>{% endif %}
