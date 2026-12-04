@@ -266,27 +266,27 @@
     </div>
   </li>
 {%- endfor %}
-  <li class="card post" data-cat="code" data-text="bitcoin stark verifier poseidon2 koalabear whir op_cat merkle script rust plonky3 bitvm winternitz disprove chunks">
+  <li class="card post" data-cat="code" data-text="bitcoin stark verifier garbled circuit whir blake3 binary field op_cat rust bitvm winternitz post-quantum bridge">
     {{ photo('bitcoin-stark-verifier', 'merkle', 3) }}
     <div class="card-body">
-      <h3><a class="stretch" href="{{ gh }}/bitcoin-stark-verifier">bitcoin-stark-verifier</a></h3>
-      <p>{{ _("A STARK verifier in Bitcoin Script with no <code>OP_CAT</code>: Poseidon2 over KoalaBear, with WHIR.") }}</p>
+      <h3><a class="stretch" href="https://github.com/GOATNetwork/bitcoin-stark-verifier">bitcoin-stark-verifier</a></h3>
+      <p>{{ _("A garbled STARK verifier for post-quantum Bitcoin bridges: WHIR over GF(2<sup>128</sup>) with Blake3, no <code>OP_CAT</code>.") }}</p>
       <p class="meta"><span class="tag">Rust</span><span>{{ _("no soft fork") }}</span></p>
     </div>
   </li>
-  <li class="card" data-cat="code" data-text="bitvm disprove chunks winternitz one-time signature commitment bitcoin transaction weight taproot">
-    {{ photo('disprove', 'code', 12) }}
+  <li class="card" data-cat="research" data-text="toward efficient post-quantum bitcoin bridges paper eprint garbled stark verifier ziren ethereum block winternitz bitvm disprove">
+    {{ photo('disprove', 'post', 12) }}
     <div class="card-body">
-      <h3><a class="stretch" href="{{ gh }}/bitcoin-stark-verifier#chunks">{{ _("Disproving one step") }}</a></h3>
-      <p>{{ _("One verifier chunk per transaction, bound by Winternitz signatures.") }}</p>
-      <p class="meta"><span class="tag">BitVM</span><span>{{ _("~2,000 chunks") }}</span></p>
+      <h3><a class="stretch" href="https://eprint.iacr.org/2026/2877">Toward Efficient Post-Quantum Bitcoin Bridges</a></h3>
+      <p>{{ _("A garbled hash-based verifier for a zkVM's proof of an Ethereum block, and what publishing its input costs on Bitcoin.") }}</p>
+      <p class="meta"><span class="tag">{{ _("Paper") }}</span><span>ePrint 2026/2877</span></p>
     </div>
   </li>
   <li class="card" data-cat="research" data-text="whir stir proximity test review soundness completeness reed-solomon sumcheck bitcoin script formal">
     {{ photo('whir', 'book', 11) }}
     <div class="card-body">
-      <h3><a class="stretch" href="{{ gh }}/bitcoin-stark-verifier/blob/main/docs/whir-review.pdf">{{ _("WHIR on Bitcoin Script") }}</a></h3>
-      <p>{{ _("STIR and WHIR stated formally, and the verifier reviewed against them.") }}</p>
+      <h3><a class="stretch" href="https://github.com/GOATNetwork/bitcoin-stark-verifier/blob/3d6a2d37f48456808d2b25dab3b31b94b768c838/docs/whir-review.pdf">{{ _("WHIR on Bitcoin Script") }}</a></h3>
+      <p>{{ _("STIR and WHIR stated formally, and the Bitcoin Script verifier reviewed against them.") }}</p>
       <p class="meta"><span class="tag">PDF</span><span>{{ _("%d pages")|format(17) }}</span></p>
     </div>
   </li>
