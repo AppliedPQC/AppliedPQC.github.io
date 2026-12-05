@@ -19,7 +19,7 @@
  "<strong>OpenSSH</strong> 10.6: ML-DSA-44 + Ed25519 keys and CAs": "<strong>OpenSSH</strong> 10.6：ML-DSA-44 + Ed25519 密钥和 CA",
  "<strong>OpenSSL</strong> 3.5+: ML-KEM, ML-DSA, SLH-DSA": "<strong>OpenSSL</strong> 3.5+：ML-KEM、ML-DSA、SLH-DSA",
  "<strong>Private PKI</strong>: ML-DSA certificates work today": "<strong>私有 PKI</strong>：ML-DSA 证书现在就能用",
- "<strong>Signal</strong>: ML-KEM-1024 in key agreement and the ratchet": "<strong>Signal</strong>：密钥协商和棘轮中都用 ML-KEM-1024",
+ "<strong>Signal</strong>: Kyber-1024 in key agreement, ML-KEM-768 in the ratchet": "<strong>Signal</strong>：密钥协商用 Kyber-1024，棘轮用 ML-KEM-768",
  "<strong>TLS</strong>: default in Apple OS 26, JDK 27, Cloudflare and rustls (<a href=\"#tls\">tracker</a>)": "<strong>TLS</strong>：Apple OS 26、JDK 27、Cloudflare 和 rustls 已默认开启（<a href=\"#tls\">追踪表</a>）",
  "<strong>Web PKI</strong>: Chrome and Let's Encrypt chose Merkle Tree Certificates (<a href=\"#tls\">tracker</a>)": "<strong>Web PKI</strong>：Chrome 和 Let's Encrypt 选定了 Merkle Tree Certificates（<a href=\"#tls\">追踪表</a>）",
  "<strong>Windows</strong> 11 24H2, Server 2025: ML-KEM and ML-DSA in TLS since the October 2026 update": "<strong>Windows</strong> 11 24H2、Server 2025：2026 年 10 月更新起 TLS 支持 ML-KEM 和 ML-DSA",
