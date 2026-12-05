@@ -80,7 +80,7 @@
 <h2>{{ _("The deadlines") }}</h2>
 <ol class="timeline">
 <li><span class="yr">2024</span><span class="ev">{{ _("FIPS 203, 204 and 205 published") }}</span></li>
-<li><span class="yr">2026</span><span class="ev">{{ _("EU: inventories start") }}</span></li>
+<li><span class="yr">2026</span><span class="ev">{{ _("EU: national roadmaps and first steps. NSA: move to CNSA 2.0 immediately") }}</span></li>
 <li><span class="yr">2027</span><span class="ev">{{ _("France, NSA: PQC in new products. NIAP stops certifying products that haven't started the transition") }}</span></li>
 <li><span class="yr">2028</span><span class="ev">{{ _("UK: migration plan done") }}</span></li>
 <li class="hot"><span class="yr">2030</span><span class="ev">{{ _("NIST deprecates RSA and ECC. US high-value systems: PQC key exchange. NSA: equipment without CNSA 2.0 phased out. EU: high-risk systems migrated. Australia: classical public-key crypto ends") }}</span></li>
@@ -88,7 +88,7 @@
 <li class="hot"><span class="yr">2035</span><span class="ev">{{ _("NIST disallows them. US, EU, UK and Canada: migration complete") }}</span></li>
 </ol>
 <p class="sources">{{ _("Sources:") }} <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547</a> · <a href="https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/">EO 14412</a> · <a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf">OMB M-26-15</a> · <a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">{{ _("EU roadmap") }}</a> · <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> · <a href="https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/faq-pqc/">ANSSI</a> · {{ _("NSA CNSA 2.0 FAQ v2.2") }} · <a href="https://www.cyber.gov.au/publication/planning-for-post-quantum-cryptography">ASD</a> · <a href="https://cyber.gc.ca/en/guidance/cryptographic-algorithms-unclassified-protected-and-protected-b-information-itsp40111">ITSP.40.111</a></p>
-<p class="takeaway"><strong>{{ _("Hybrid?") }}</strong> {{ _("BSI and ANSSI require it, NCSC prefers pure post-quantum, NSA does not require it, NIST accepts both.") }}</p>
+<p class="takeaway"><strong>{{ _("Hybrid?") }}</strong> {{ _("BSI and ANSSI call for it, NCSC prefers pure post-quantum, NSA does not require it, NIST accepts both.") }}</p>
 </section>
 
 <section id="shipped">
@@ -189,7 +189,11 @@
 </details>
 <details>
 <summary>{{ _("Did the November 2026 lattice attack break ML-KEM?") }}</summary>
-<p>{{ _("No. Anthropic reported a quantum algorithm that attacks some Ring- and Module-LWE problems in quasi-polynomial time, but it speeds up only as the ring degree grows; ML-KEM and ML-DSA fix it at 256 and add rank instead. Against ML-KEM-512 and ML-DSA-44 it costs far more than 2<sup>1000</sup> quantum operations, say the <a href=\"https://cirg.org/statements/1/\">cryptographers who reviewed it</a>. They advise keeping the migration going at the highest level you can afford, with hybrids. Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle <a href=\"https://www.anthropic.com/news/joint-statement-post-quantum-cryptography\">jointly urged</a> the migration to go faster.") }}</p>
+<p>{{ _("No. Anthropic reported a quantum algorithm that attacks some Ring- and Module-LWE problems in quasi-polynomial time, but it speeds up only as the ring degree grows; ML-KEM and ML-DSA fix it at 256 and add rank instead. Against ML-KEM-512 and ML-DSA-44 it costs far more than 2<sup>1000</sup> quantum operations, say the <a href=\"https://cirg.org/statements/1/\">cryptographers who reviewed it</a>. They advise keeping the migration going at the highest level you can afford, with hybrids.") }}</p>
+</details>
+<details>
+<summary>{{ _("What did the December 2026 government and AI-company statements say?") }}</summary>
+<p>{{ _("On 2 December, <a href=\"https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf\">ONCD, NSA and CISA said</a> that US AI companies had disclosed discoveries affecting some cryptography in use, though not an immediate and widespread threat to it, and NSA told national security systems to move to CNSA 2.0 immediately. The same day nine companies, Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle, <a href=\"https://www.anthropic.com/news/joint-statement-post-quantum-cryptography\">backed the call</a>. On 5 December <a href=\"https://www.anthropic.com/news/joint-statement-cryptography\">Anthropic and OpenAI said</a> the weaknesses lie in the mathematics of some cryptography that protects the internet, do not affect NIST's post-quantum standards and are unrelated to the lattice work above. None of the statements names the algorithms, and the methods are not being published.") }}</p>
 </details>
 <details>
 <summary>{{ _("Is Classic McEliece recommended?") }}</summary>
