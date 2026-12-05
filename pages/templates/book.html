@@ -11,7 +11,7 @@ window.MathJax = {
 {% block content %}
 <div class="book-layout">
 <button class="book-nav-toggle" type="button" aria-controls="book-nav" aria-expanded="false">{{ ed.contents }}</button>
-<nav class="book-nav" id="book-nav" aria-label="Book contents">
+<nav class="book-nav" id="book-nav" aria-label="{{ ed.nav_label }}">
   <div class="book-search" data-book-search data-index="{{ search_index }}" data-none="{{ ed.nothing }}" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input type="search" placeholder="{{ ed.search }}" aria-label="{{ ed.search }}" />
@@ -74,7 +74,7 @@ window.MathJax = {
 </ol>
 {%- endif %}
 {%- if chapter %}
-<nav class="book-pager" aria-label="Chapters">
+<nav class="book-pager" aria-label="{{ ed.pager_label }}">
   {%- if prev %}
   <a class="prev" href="{{ prev.page }}"><span>{{ ed.previous }}</span>{{ prev.num }} {{ prev.title }}</a>
   {%- else %}
@@ -84,7 +84,7 @@ window.MathJax = {
   <a class="next" href="{{ next.page }}"><span>{{ ed.next }}</span>{{ next.num }} {{ next.title }}</a>
   {%- endif %}
 </nav>
-<section class="book-comments" id="comments" aria-label="Comments">
+<section class="book-comments" id="comments" aria-label="{{ ed.comments }}">
 <h2 class="unnumbered">{{ ed.comments }}</h2>
 <div class="book-comments-box" data-utterances
      data-repo="{{ comments_repo }}" data-term="Book: {{ chapter.title_en }}" data-label="{{ comments_label }}"></div>

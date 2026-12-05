@@ -32,7 +32,7 @@ EDITIONS = {
                anchor="Link to this section", theorems={}, playground=None,
                contents="Contents", search="Search the book…", nothing="Nothing found.",
                pdf="PDF", run="Run this chapter's code", source="LaTeX source",
-               comments="Comments", start="Start reading", download="Download the PDF",
+               comments="Comments", nav_label="Book contents", pager_label="Chapters", start="Start reading", download="Download the PDF",
                previous="Previous", next="Next",
                page_title="%s — Applied PQC", home_title="Read the book online — Applied PQC",
                description="%s, from Applied Post-Quantum Cryptography, free to read "
@@ -51,7 +51,7 @@ EDITIONS = {
                           "#1。参见 \\href{\\playgroundurl}{appliedpqc.io/playground.html}，无需安装。}",
                contents="目录", search="搜索全书…", nothing="没有找到结果。",
                pdf="PDF（英文）", run="运行本章代码", source="LaTeX 源文件",
-               comments="评论", start="开始阅读", download="下载 PDF（英文）",
+               comments="评论", nav_label="全书目录", pager_label="章节导航", start="开始阅读", download="下载 PDF（英文）",
                previous="上一章", next="下一章",
                stale="本章英文原文在翻译之后有过修改，最新内容请以英文版为准。",
                page_title="%s — Applied PQC", home_title="在线阅读《应用后量子密码学》— Applied PQC",
