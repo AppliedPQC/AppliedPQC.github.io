@@ -30,5 +30,13 @@
     "path": "privacy-pass-post-quantum.md",
     "summary": "Privacy Pass tokens stay private after Q-day but become forgeable. Cloudflare Research's replacements build on UOV and VOLE-in-the-head: PoMFRIT, VOLE-IHAT and VOLE-ACT, at 4 to 12 KB per token and milliseconds per step.",
     "cat": "research"
+  },
+  {
+    "slug": "global-pqc-upgrade-algorithms",
+    "date": "2026-12-06",
+    "repo": "pqc-research",
+    "path": "global-pqc-upgrade-algorithms.md",
+    "summary": "Every post-quantum public-key algorithm that is a standard, a selected candidate, or a live first-round candidate worldwide — NIST FIPS and the pending FN-DSA and HQC, the on-ramp signatures, KpqC, the ISO/IEC 18033-2 amendment, and China's ICCS NGCC first round — with assumptions, sizes, speeds, and what has been broken.",
+    "cat": "standard"
   }
 ]
