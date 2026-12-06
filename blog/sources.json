@@ -36,7 +36,7 @@
     "date": "2026-12-06",
     "repo": "pqc-research",
     "path": "global-pqc-upgrade-algorithms.md",
-    "summary": "Every post-quantum public-key algorithm that is a standard, a selected candidate, or a live first-round candidate worldwide — NIST FIPS and the pending FN-DSA and HQC, the on-ramp signatures, KpqC, the ISO/IEC 18033-2 amendment, and China's ICCS NGCC first round — with assumptions, sizes, speeds, and what has been broken.",
+    "summary": "Which post-quantum public-key algorithms are standards, selected or under evaluation at NIST, ISO/IEC, KpqC and China's NGCC; what they cost in bytes and microseconds; which algorithms and dates each country has chosen; and what has been broken.",
     "cat": "standard"
   }
 ]
