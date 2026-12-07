@@ -8,7 +8,7 @@
 <p class="lede">On a large enough quantum computer, Shor's algorithm breaks RSA and elliptic curves, SM2 included. NIST deprecates them after 2030 and disallows them after 2035. We show where they still run, which connections really negotiate ML-KEM, what cannot be upgraded, and what the switch to post-quantum costs.</p>
 <div class="cta">
 <a class="button arrow" href="#agility">Plan the migration</a>
-<a class="button ghost" href="#scanners">Scanners, coming soon</a>
+<a class="button ghost" href="scanners.html">Scanners, coming soon</a>
 </div>
 </div>
 <ul class="hero-figs">
@@ -36,7 +36,7 @@
 <li>{{ x }}</li>
 {%- endfor %}
 </ul></div>
-<figcaption>What we are building. None of it is published yet: <a href="#scanners">status of each part</a>.</figcaption>
+<figcaption>What we are building. None of it is published yet: <a href="scanners.html">status of each part</a>.</figcaption>
 </figure>
 </div>
 </section>
@@ -46,15 +46,11 @@
 <p class="onpage-h" id="onpage-h">Sections</p>
 <ol>
 <li><a href="#agility">Migration loop</a></li>
-<li><a href="#chains">Blockchains</a></li>
-<li><a href="#tls">TLS</a></li>
 <li><a href="#standards">Standards</a></li>
 <li><a href="#deadlines">Deadlines</a></li>
 <li><a href="#shipped">Shipped</a></li>
-<li><a href="#scanners">Scanners</a></li>
 <li><a href="#changes">Changes</a></li>
 <li><a href="#faq">FAQ</a></li>
-<li><a href="#work">What we build</a></li>
 </ol>
 </aside>
 
@@ -78,7 +74,7 @@
 <p>{{ a.why }}</p>
 <dl>
 <dt>Public today</dt><dd><a href="{{ a.now[1] }}">{{ a.now[0] }}</a></dd>
-<dt>Building</dt><dd><a href="#scanners">{{ a.ours[0] }}</a> <span class="st {{ 'sup' if a.ours[1] == 'Harness built' else 'wait' }}">{{ a.ours[1] }}</span></dd>
+<dt>Building</dt><dd><a href="scanners.html">{{ a.ours[0] }}</a> <span class="st {{ 'sup' if a.ours[1] == 'Harness built' else 'wait' }}">{{ a.ours[1] }}</span></dd>
 </dl>
 </div>
 {%- endfor %}
@@ -92,57 +88,11 @@
 <p class="label">Where it stands</p>
 <h2>What is public today, checked against primary sources</h2>
 </header>
-
-<section id="chains" class="row">
-<div class="row-text">
-<p class="label">Blockchains</p>
-<h3>The most exposed chain has shipped the least</h3>
-<p>Bitcoin has the most value behind exposed public keys and the least shipped. Three chains already accept post-quantum keys.</p>
-<ul class="items">
-<li><strong>&gt;34%</strong><span>of bitcoin sits behind a public key already on chain. <a href="{{ bip361 }}">BIP-361</a>, as of 1 March 2026</span></li>
-<li><strong>{{ fig.shipped_chains|length }} chains</strong><span>with post-quantum keys shipped: {{ fig.shipped_chains|join(", ") }}</span></li>
-<li class="warn"><strong>BN254</strong><span>On 6 December 2026 the Ethereum Foundation said the curve <a href="{{ ef_bn254 }}">"should now be treated as insecure, including against classical, non-quantum attackers"</a>. Tornado Cash users are advised to withdraw; RAILGUN and Privacy Pools also depend on it; rollups and bridges using BN254 proofs should re-examine their defence in depth. Ethereum L1 and ordinary wallets are not affected.</span></li>
+<ul class="trackers">
+<li><a href="blockchains.html"><p class="label ink">Blockchains</p><strong>&gt;34%</strong><span>of bitcoin behind a public key already on chain; {{ fig.shipped_chains|length }} chains with post-quantum keys; BN254 now to be treated as insecure</span><em>{{ chains|length }} chains tracked</em></a></li>
+<li><a href="tls.html"><p class="label ink">TLS</p><strong>{{ fig.n_ke_default }} of {{ fig.n_tls }}</strong><span>tracked stacks use hybrid ML-KEM by default; {{ fig.n_certs }} support post-quantum certificates</span><em>{{ tls|length }} stacks tracked</em></a></li>
+<li><a href="scanners.html"><p class="label ink">Scanners</p><strong>{{ coming|length }} coming</strong><span>DeFi inventory, pqc-tls-bench and an adoption scan, plus open-source scanners you can run today</span><em>Status of each</em></a></li>
 </ul>
-<a class="more" href="#scanners">DeFi inventory: coming soon</a>
-</div>
-<div class="row-panel"><div class="panel">
-<p class="panel-h">Chains<span>{{ chains|length }} tracked</span></p>
-<table>
-<thead><tr><th>Chain</th><th>Status</th><th>What</th></tr></thead>
-<tbody>
-{%- for c in chains %}
-<tr><td>{{ c.name }}</td><td><span class="st {{ c.st }}">{{ c.status }}</span></td><td class="wrap">{{ c.what }}</td></tr>
-{%- endfor %}
-</tbody>
-</table>
-</div></div>
-</section>
-
-<section id="tls" class="row flip">
-<div class="row-text">
-<p class="label">TLS</p>
-<h3>Key exchange is on by default; certificates are next</h3>
-<p>Hybrid key exchange ships on by default in browsers, operating systems and CDNs. Post-quantum certificates are the harder half: larger signatures, and a public PKI that is only starting to move.</p>
-<ul class="items">
-<li><strong>{{ fig.n_ke_default }} of {{ fig.n_tls }}</strong><span>stacks with post-quantum key exchange on by default</span></li>
-<li><strong>{{ fig.n_certs }} of {{ fig.n_tls }}</strong><span>support or default to post-quantum certificates</span></li>
-<li><strong>Q1 2027</strong><span>free Merkle Tree Certificates from Cloudflare's public CA; Chrome's MTC root store phases in through Q3 2027</span></li>
-</ul>
-<p class="sources">Specs: <a href="https://www.rfc-editor.org/rfc/rfc10024.html">RFC 10024</a> hybrid groups · <a href="https://www.rfc-editor.org/rfc/rfc9954.html">RFC 9954</a> framework · <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/">draft-ietf-tls-mlkem</a> ML-KEM alone, in the RFC Editor queue · <a href="https://www.rfc-editor.org/rfc/rfc10073.html">RFC 10073</a> composite certificates. NIST will revise its TLS guidelines, SP 800-52, to add post-quantum algorithms.</p>
-<a class="more" href="#scanners">Benchmarks: coming soon</a>
-</div>
-<div class="row-panel"><div class="panel">
-<p class="panel-h">TLS stacks<span>as of {{ checked }}</span></p>
-<table>
-<thead><tr><th>Who</th><th>Key exchange</th><th>Certificates</th></tr></thead>
-<tbody>
-{%- for r in tls %}
-<tr><td>{{ r.who|striptags }}</td><td class="wrap"><span class="st {{ r.ke[0] }}">{{ r.ke[1] }}</span> {{ r.ke[2] }}</td><td class="wrap"><span class="st {{ r.cert[0] }}">{{ r.cert[1] }}</span> {{ r.cert[2] }}</td></tr>
-{%- endfor %}
-</tbody>
-</table>
-</div></div>
-</section>
 
 <section id="standards" class="row">
 <div class="row-text">
@@ -221,31 +171,6 @@
 </section>
 </div>
 
-<section id="scanners" class="plain row">
-<div class="row-text">
-<p class="label">Scanners and datasets</p>
-<h3>Coming soon: inventories you can check</h3>
-<p>Numbers we measure ourselves, published with the data and the code that produced them. None is published yet; each says how far it has got.</p>
-<ul class="build">
-{%- for s in coming %}
-<li>
-<p class="build-h"><strong>{% if s.link %}<a href="{{ s.link }}">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}</strong><span class="tag">{{ s.area }}</span><span class="st {{ 'sup' if s.stage == 'Harness built' else 'wait' }}">{{ s.stage }}</span></p>
-<p>{{ s.what }}{% if s.first %} <em>{{ s.first }}</em>{% endif %}</p>
-</li>
-{%- endfor %}
-</ul>
-</div>
-<div class="row-panel"><div class="panel">
-<p class="panel-h">Scan your own code today<span>from awesome-pqc</span></p>
-<ul class="tools">
-{%- for name, url, what in today %}
-<li><a href="{{ url }}">{{ name }}</a><span>{{ what }}</span></li>
-{%- endfor %}
-</ul>
-<p class="panel-foot">A clean scan is not proof: it means nothing matched, not that nothing is there.</p>
-</div></div>
-</section>
-
 <section id="changes" class="plain">
 <header class="dsec-h">
 <div><p class="label">Changes</p><h2>{{ feed["items"]|length }} change{{ "" if feed["items"]|length == 1 else "s" }} in the {{ feed.days }} days to {{ feed.until }}</h2></div>
@@ -295,24 +220,11 @@
 <h2>Post-quantum migration starts with an inventory</h2>
 <p>The open-source scanners above work on your own code today, and the book covers what replaces each algorithm.</p>
 <div class="cta">
-<a class="button arrow" href="#scanners">Scan your own code</a>
+<a class="button arrow" href="scanners.html">Scan your own code</a>
 <a class="button ghost" href="book.html">Read the book</a>
 </div>
 </div></section>
 
-<section id="work" class="band tint"><div class="band-inner">
-<h2>What we build</h2>
-<p class="sub">The list, the book, implementations of all four standards, and research.</p>
-<div class="pills" data-pills="all">
-  <button class="pill" type="button" data-cat="all" aria-pressed="true">All</button>
-  <button class="pill" type="button" data-cat="deploy" aria-pressed="false">Deploy</button>
-  <button class="pill" type="button" data-cat="standard" aria-pressed="false">Standards</button>
-  <button class="pill" type="button" data-cat="code" aria-pressed="false">Code</button>
-  <button class="pill" type="button" data-cat="research" aria-pressed="false">Research</button>
-</div>
-{% include "_work_cards.html" %}
-<p class="empty" hidden>Nothing matches that.</p>
-</div></section>
 {% include "_contributors.html" %}
 <script>
 (function () {

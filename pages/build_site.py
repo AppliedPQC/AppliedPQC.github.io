@@ -547,6 +547,40 @@ def main():
             template = "home.html"
         open(os.path.join(dest, pre + "index.html"), "w").write(
             env.get_template(template).render(home_ctx))
+        if code == "en":
+            fig = home_ctx["fig"]
+            trackers = [
+                ("blockchains.html", "Blockchains", "Blockchains",
+                 "The most exposed chain has shipped the least",
+                 "Bitcoin has the most value behind exposed public keys and the least shipped. "
+                 "%d chains already accept post-quantum keys, and the Ethereum Foundation now says "
+                 "BN254 should be treated as insecure." % len(fig["shipped_chains"]),
+                 "Post-Quantum Blockchains: Who Has Shipped",
+                 "Which blockchains have shipped post-quantum keys, how much bitcoin sits behind "
+                 "exposed public keys, and the BN254 advisory, checked against primary sources."),
+                ("tls.html", "TLS", "TLS",
+                 "Key exchange is on by default; certificates are next",
+                 "Hybrid ML-KEM key exchange ships on by default in browsers, operating systems and "
+                 "CDNs. Post-quantum certificates are the harder half: larger signatures, and a "
+                 "public PKI that is only starting to move.",
+                 "Post-Quantum TLS: Key Exchange and Certificates",
+                 "Post-quantum key exchange and certificates in %d TLS stacks, default or "
+                 "supported, with the RFCs behind them." % fig["n_tls"]),
+                ("scanners.html", "Scanners", "Scanners and datasets",
+                 "Coming soon: inventories you can check",
+                 "Numbers we measure ourselves, published with the data and the code that "
+                 "produced them. None is published yet; until then, open-source scanners you "
+                 "can run on your own code today.",
+                 "Post-Quantum Scanners and Datasets",
+                 "The post-quantum inventories AppliedPQC is building, how far each has got, and "
+                 "open-source scanners that export a CBOM today."),
+            ]
+            for page, crumb, label, heading, lede, title, desc in trackers:
+                open(os.path.join(dest, page), "w").write(env.get_template(page).render(
+                    home_ctx, **i18n.chrome(code, page, counterpart=False),
+                    title="%s — %s" % (title, BRAND), description=desc, og_title=title,
+                    og_type="website", jsonld=None, here="inventory",
+                    crumb=crumb, label=label, heading=heading, lede=lede))
 
         # --- chapter pages ------------------------------------------------
         tpl = env.get_template("chapter.html")

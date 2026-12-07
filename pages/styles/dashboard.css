@@ -281,3 +281,38 @@
     .hero-figs li:nth-child(n+3) { border-top: 1px solid #3a3431; }
   }
   .st.sup { background: none; color: var(--brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 45%, transparent); }
+
+  .plain a:not(.button), .rows a:not(.button), .hero .arch a, .ctaband a:not(.button) {
+    color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  }
+  .plain a:not(.button):hover, .rows a:not(.button):hover, .hero .arch a:hover { text-decoration-color: currentColor; }
+  .feed a, .tools a, .plain a.more, .rows a.more, .arch-top a { text-decoration: none !important; }
+  .feed a:hover, .tools a:hover, .plain a.more:hover, .rows a.more:hover { text-decoration: underline !important; }
+  .more { color: var(--fg) !important; }
+  .feed a { color: var(--fg); }
+  .q dd a, .build-h a { font-weight: 500; }
+  .panel a { color: #f6f1ea !important; }
+
+  .trackers { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .trackers li { margin: 0; }
+  .trackers a { display: flex; flex-direction: column; height: 100%; padding: 1.5rem; border-radius: var(--r); background: var(--surface); color: var(--fg); text-decoration: none !important; border: 1px solid transparent; }
+  .trackers a:hover { border-color: var(--fg); }
+  .trackers .label { align-self: flex-start; }
+  .trackers strong { font-family: var(--mono); font-weight: 400; font-size: 2rem; line-height: 1.1; margin-bottom: 0.4rem; }
+  .trackers span { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+  .trackers em { margin-top: auto; font-style: normal; font-weight: 600; font-size: 0.88rem; }
+  .trackers em::after { content: " \2192"; }
+
+  .pagehead { text-align: left !important; }
+  .pagehead .band-inner { max-width: 78rem; padding: 3rem 1.5rem 2.8rem !important; }
+  .pagehead h1 { margin: 0 0 1rem !important; max-width: 24ch !important; font-size: clamp(2rem, 4vw, 3.2rem) !important; }
+  .pagehead .lede { margin: 0 !important; max-width: 46rem; }
+  .pagehead .hero-figs { margin: 2.4rem 0 0; max-width: none; }
+  .pagehead .hero-figs a { color: inherit; }
+  .crumb { margin: 0 0 1.4rem; font-size: 0.85rem; color: #a39a91; }
+  .crumb a { color: #cbc3b9; }
+  .tracker .plain { padding-top: 3.5rem; }
+  .tracker .row-panel + .sources { margin-top: 1rem; font-size: 0.85rem; color: var(--muted); }
+  .build.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; }
+  @media (max-width: 64rem) { .trackers, .build.two { grid-template-columns: 1fr; } }

@@ -128,7 +128,14 @@
     font-weight: 700;
     letter-spacing: -0.035em;
   }
-  .wordmark .pqc { color: var(--brand); }
+  .logo-mark { width: 1.6rem; height: 1.6rem; flex: none; }
+  .wordmark .pqc {
+    display: inline-block; margin-left: 0.15rem; padding: 0.02rem 0.32rem 0.08rem;
+    font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 0.86rem; font-weight: 600; letter-spacing: 0; vertical-align: 0.06rem;
+    color: #1c1918; background: #bfe6e1; border: 1px solid #1c1918; box-shadow: 2px 2px 0 #1c1918;
+  }
+  :root[data-theme="dark"] .wordmark .pqc { border-color: #f6f1ea; box-shadow: 2px 2px 0 #f6f1ea; }
   .topbar-links {
     display: flex;
     gap: 1.15rem;

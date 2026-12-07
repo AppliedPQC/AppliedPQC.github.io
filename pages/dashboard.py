@@ -155,15 +155,15 @@ AGILITY = [
     dict(q="Where do RSA, elliptic curves and SM2 still run?",
          why="Every migration starts with an inventory, recorded as a CBOM: each algorithm, key and certificate, "
              "and what depends on it.",
-         now=("Open-source scanners for your own code", "#scanners"), ours=("DeFi inventory", "Design")),
+         now=("Open-source scanners for your own code", "scanners.html"), ours=("DeFi inventory", "Design")),
     dict(q="What has already moved to post-quantum?",
          why="Defaults changed in 2025 and 2026: most TLS stacks now offer hybrid key exchange, and a few "
              "chains have post-quantum keys.",
-         now=("TLS stacks and chains we track", "#tls"), ours=("DeFi inventory", "Design")),
+         now=("TLS stacks and chains we track", "tls.html"), ours=("DeFi inventory", "Design")),
     dict(q="Which connections actually negotiate it?",
          why="Supported is not negotiated. If either side lacks it, the connection falls back to a classical "
              "group, and nothing in the logs says so unless someone checks.",
-         now=("Defaults, stack by stack", "#tls"), ours=("Adoption scan", "Planned")),
+         now=("Defaults, stack by stack", "tls.html"), ours=("Adoption scan", "Planned")),
     dict(q="What cannot be upgraded?",
          why="Contracts with no upgrade key, appliances, HSMs and firmware that will never get a new algorithm "
              "have to be replaced or walled off.",

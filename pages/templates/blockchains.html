@@ -1,0 +1,33 @@
+{% extends "tracker.html" %}
+{% block figs %}
+<ul class="hero-figs">
+<li><strong>&gt;34%</strong><span>of bitcoin sits behind a public key already on chain (<a href="{{ bip361 }}">BIP-361</a>, 1 March 2026)</span></li>
+<li><strong>{{ fig.shipped_chains|length }} chains</strong><span>with post-quantum keys shipped: {{ fig.shipped_chains|join(", ") }}</span></li>
+<li><strong>{{ chains|length }}</strong><span>chains tracked</span></li>
+<li><strong>BN254</strong><span>to be treated as insecure, even against classical attackers</span></li>
+</ul>
+{% endblock %}
+{% block body %}
+<section id="bn254" class="plain row">
+<div class="row-text">
+<p class="label">Advisory</p>
+<h3>BN254 should now be treated as insecure</h3>
+<ul class="items">
+<li class="warn"><strong>BN254</strong><span>On 6 December 2026 the Ethereum Foundation said the curve <a href="{{ ef_bn254 }}">"should now be treated as insecure, including against classical, non-quantum attackers"</a>. Tornado Cash users are advised to withdraw; RAILGUN and Privacy Pools also depend on it; rollups and bridges using BN254 proofs should re-examine their defence in depth. Ethereum L1 and ordinary wallets are not affected.</span></li>
+</ul>
+<p>Our first dataset is the contracts that depend on BN254: who can upgrade each one, and whether their keys are already exposed.</p>
+<a class="more" href="scanners.html">DeFi inventory: coming soon</a>
+</div>
+<div class="row-panel"><div class="panel">
+<p class="panel-h">Chains<span>{{ chains|length }} tracked</span></p>
+<table>
+<thead><tr><th>Chain</th><th>Status</th><th>What</th></tr></thead>
+<tbody>
+{%- for c in chains %}
+<tr><td>{{ c.name }}</td><td><span class="st {{ c.st }}">{{ c.status }}</span></td><td class="wrap">{{ c.what }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div></div>
+</section>
+{% endblock %}
