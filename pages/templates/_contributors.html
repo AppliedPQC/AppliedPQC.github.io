@@ -1,0 +1,13 @@
+<section id="contributors" class="band"><div class="band-inner">
+<h2>{{ _("Contributors") }}</h2>
+<p class="sub">{{ _("Everyone who has committed to, or opened an issue in, an AppliedPQC repository.") }}</p>
+<ul class="people">
+{%- for c in people %}
+<li><a class="person" href="{{ c.url }}"><img src="{{ c.image }}" alt="" width="48" height="48" loading="lazy"><span class="who"><strong>{{ c.name }}</strong><span>
+{%- if c.commits %}{% if c.commits == 1 %}{{ _("1 commit") }}{% else %}{{ _("%d commits")|format(c.commits) }}{% endif %}{% endif %}
+{%- if c.commits and c.issues %} · {% endif %}
+{%- if c.issues %}{% if c.issues == 1 %}{{ _("1 issue") }}{% else %}{{ _("%d issues")|format(c.issues) }}{% endif %}{% endif -%}
+</span></span></a></li>
+{%- endfor %}
+</ul>
+</div></section>

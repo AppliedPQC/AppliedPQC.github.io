@@ -29,6 +29,7 @@ The book itself lives in another repository, so its checkout is passed in::
 """
 
 import argparse
+import datetime
 import json
 import os
 import re
@@ -40,6 +41,7 @@ import urllib.request
 
 import art
 import book
+import dashboard
 import i18n
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -444,6 +446,8 @@ def main():
 
     who = authors()
     people = contributors(dest)
+    feed = dashboard.changes()
+    today = datetime.date.today()
     base = dict(gh=GH, site=SITE, css=css("site.css"))
 
     # --- landing page -----------------------------------------------------
@@ -519,15 +523,30 @@ def main():
         ld = json.loads(book_ld) if code == "en" else {
             "@context": "https://schema.org", "@graph": []}
         ld["@graph"].insert(0, home_ld(code, _(HOME_TITLE), _(HOME_DESC), home_page))
+        # The English home page is the dashboard; the Chinese one keeps the
+        # explainer until the dashboard is translated.
+        home_ctx = dict(base, **i18n.chrome(code, "index.html"), title=_(HOME_TITLE),
+                        css=css("site.css", "home.css"), main_class="home", here="home",
+                        n_listings=n_listings, pages=pages, posts=posts,
+                        standards=STANDARDS, people=people,
+                        description=_(HOME_DESC),
+                        og_type="website", og_title=_(HOME_OG_TITLE),
+                        jsonld=json.dumps(ld, ensure_ascii=False, separators=(",", ":")))
+        if code == "en":
+            home_ctx.update(
+                css=css("site.css", "home.css", "dashboard.css"),
+                fig=dashboard.figures(today), feed=feed, chains=dashboard.CHAINS, tls=dashboard.TLS,
+                standards_table=dashboard.STANDARDS, protocols=dashboard.PROTOCOLS,
+                deadlines=dashboard.DEADLINES, shipped=dashboard.SHIPPED, coming=dashboard.COMING,
+                today=dashboard.TODAY, faq=dashboard.FAQ, ef_bn254=dashboard.EF_BN254, agility=dashboard.AGILITY, stages=dashboard.LOOP, surfaces=dashboard.SURFACES,
+                bip361=dashboard.BIP361, today_year=today.year,
+                days_left=max(0, (datetime.date(2031, 1, 1) - today).days),
+                checked=datetime.date(*HOME_CHECKED).strftime("%-d %B %Y"))
+            template = "dashboard.html"
+        else:
+            template = "home.html"
         open(os.path.join(dest, pre + "index.html"), "w").write(
-            env.get_template("home.html").render(
-                base, **i18n.chrome(code, "index.html"), title=_(HOME_TITLE),
-                css=css("site.css", "home.css"), main_class="home", here="home",
-                n_listings=n_listings, pages=pages, posts=posts,
-                standards=STANDARDS, people=people,
-                description=_(HOME_DESC),
-                og_type="website", og_title=_(HOME_OG_TITLE),
-                jsonld=json.dumps(ld, ensure_ascii=False, separators=(",", ":"))))
+            env.get_template(template).render(home_ctx))
 
         # --- chapter pages ------------------------------------------------
         tpl = env.get_template("chapter.html")

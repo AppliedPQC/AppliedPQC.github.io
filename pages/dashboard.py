@@ -1,0 +1,269 @@
+"""Data for the English landing page: one section per area, each with headline
+figures, a table and its sources.
+
+The figures above each table are counted from the table's own rows, so a
+headline cannot disagree with the rows under it. Only the change feed is
+fetched, from the GitHub API at build time.
+"""
+
+import datetime
+import json
+import os
+import urllib.request
+
+GH_API = "https://api.github.com"
+FEED_REPOS = ("awesome-pqc", "pqc-research")
+FEED_DAYS = 7
+
+EF_BN254 = "https://blog.ethereum.org/2026/12/06/bn254-security-warning"
+BIP361 = "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
+
+CHAINS = [
+    dict(name="Bitcoin", st="wait", status="Draft BIPs",
+         what="BIP-360 and BIP-361 drafted. Over 34% of bitcoin sits behind an exposed public key."),
+    dict(name="Ethereum", st="wait", status="Research, Draft EIPs",
+         what="Hash-based signatures aggregated by leanVM. ML-DSA precompile (EIP-8355), post-quantum "
+              "validator keys (EIP-8450) and an ECDSA freeze (EIP-8425) proposed."),
+    dict(name="GOAT Network", st="wait", status="In progress",
+         what="Bitcoin L2. Consensus keys moving to ML-DSA-65, bridge to a hash-based STARK verifier."),
+    dict(name="Cosmos", st="ok", status="Released code", what="SDK v0.55: opt-in ML-DSA-65 keys."),
+    dict(name="Algorand", st="ok", status="Mainnet", what="Falcon-1024 accounts."),
+    dict(name="NEAR", st="ok", status="Mainnet", what="ML-DSA-65 access keys."),
+]
+
+TLS = [
+    dict(who="<strong>Apple</strong> OS 26", ke=("ok", "Default", "X25519MLKEM768"), cert=("none", "—", "")),
+    dict(who="<strong>Java</strong> JDK 27", ke=("ok", "Default", "X25519MLKEM768"), cert=("none", "—", "")),
+    dict(who="<strong>Cloudflare</strong>", ke=("ok", "Default", "to origins, about 45 billion connections a day"),
+         cert=("wait", "Planned", "public MTC CA, free from Q1 2027")),
+    dict(who="<strong>Windows</strong>", ke=("sup", "Supported", "hybrid, and ML-KEM since October 2026"),
+         cert=("sup", "Supported", "ML-DSA, issued by AD CS")),
+    dict(who="<strong>Akamai</strong>", ke=("ok", "Default", "client to edge; opt-in to origin"),
+         cert=("none", "—", "")),
+    dict(who="<strong>rustls</strong>", ke=("ok", "Default", "since 0.23.27; ML-KEM-1024 in 0.23.37"),
+         cert=("ok", "Default", "ML-DSA since 0.23.44, private PKI")),
+    dict(who="<strong>Chrome</strong>", ke=("sup", "Supported", "ML-KEM in BoringSSL"),
+         cert=("wait", "Planned", "MTC root store, phases through Q3 2027")),
+    dict(who="<strong>Let's Encrypt</strong>", ke=("none", "—", ""),
+         cert=("wait", "Planned", "Merkle Tree Certificates, chosen June 2026")),
+    dict(who="<strong>Go</strong>", ke=("sup", "Supported", "ML-KEM since 1.24, ML-KEM-1024 in 1.27"),
+         cert=("sup", "Supported", "ML-DSA in 1.27")),
+    dict(who="<strong>OpenSSL</strong>", ke=("sup", "Supported", "ML-KEM since 3.5"),
+         cert=("sup", "Supported", "ML-DSA, SLH-DSA since 3.5")),
+    dict(who="<strong>wolfSSL</strong>", ke=("none", "—", ""),
+         cert=("sup", "Supported", "SLH-DSA in 5.9.4, all 12 parameter sets")),
+    dict(who="<strong>s2n-tls</strong>", ke=("sup", "Supported", "hybrid"), cert=("none", "—", "")),
+]
+
+STANDARDS = [
+    dict(doc='<a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a>', alg="ML-KEM",
+         kind="Lattice key encapsulation", st="ok", status="Final", year="2024", fips=True),
+    dict(doc='<a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a>', alg="ML-DSA",
+         kind="Lattice signatures", st="ok", status="Final", year="2024", fips=True),
+    dict(doc='<a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a>', alg="SLH-DSA",
+         kind="Stateless hash-based signatures", st="ok", status="Final", year="2024", fips=True),
+    dict(doc="FIPS 206", alg="FN-DSA", kind="Lattice signatures, compact", st="wait",
+         status="In development", year="", fips=True),
+    dict(doc="FIPS to come", alg="HQC", kind="Code-based key encapsulation", st="wait", status="Selected",
+         year="2025", fips=False),
+    dict(doc='<a href="https://csrc.nist.gov/pubs/sp/800/208/final">SP 800-208</a>', alg="LMS, XMSS",
+         kind="Stateful hash-based signatures", st="ok", status="Final", year="", fips=False),
+]
+
+PROTOCOLS = [
+    ("TLS 1.3", '<a href="https://www.rfc-editor.org/rfc/rfc10024.html">RFC 10024</a>, '
+                '<a href="https://www.rfc-editor.org/rfc/rfc9954.html">9954</a>',
+     "Hybrid groups such as X25519MLKEM768"),
+    ("SSH", '<a href="https://www.rfc-editor.org/rfc/rfc10042.html">RFC 10042</a>',
+     "<code>mlkem768x25519-sha256</code>, OpenSSH's default"),
+    ("X.509", '<a href="https://www.rfc-editor.org/rfc/rfc9881.html">RFC 9881</a>, '
+              '<a href="https://www.rfc-editor.org/rfc/rfc9935.html">9935</a>, '
+              '<a href="https://www.rfc-editor.org/rfc/rfc9909.html">9909</a>, '
+              '<a href="https://www.rfc-editor.org/rfc/rfc10073.html">10073</a>',
+     "ML-DSA, ML-KEM and SLH-DSA certificates, and 18 composites"),
+    ("CMS", '<a href="https://www.rfc-editor.org/rfc/rfc9814.html">RFC 9814</a>, '
+            '<a href="https://www.rfc-editor.org/rfc/rfc9882.html">9882</a>, '
+            '<a href="https://www.rfc-editor.org/rfc/rfc9936.html">9936</a>',
+     "S/MIME and code signing"),
+    ("JOSE, COSE", '<a href="https://www.rfc-editor.org/rfc/rfc9964.html">RFC 9964</a>',
+     "ML-DSA for tokens and attestations"),
+    ("US national security", '<a href="https://datatracker.ietf.org/doc/draft-becker-cnsa2-tls-profile/">'
+                             'CNSA 2.0 profiles</a>',
+     "NSA's TLS, SSH, IPsec, PKIX, S/MIME and CMC profiles: ML-KEM-1024 and ML-DSA-87 only"),
+    ("OpenPGP", '<a href="https://www.rfc-editor.org/rfc/rfc9980.html">RFC 9980</a>',
+     "ML-KEM and ML-DSA composites, and SLH-DSA"),
+]
+
+DEADLINES = [
+    (2024, False, "FIPS 203, 204 and 205 published"),
+    (2026, False, "EU: national roadmaps and first steps. NSA: move to CNSA 2.0 immediately"),
+    (2027, False, "France, NSA: PQC in new products. NIAP stops certifying products that haven't started the "
+                  "transition. Anthropic, OpenAI: their own migrations done in the first half. China: first "
+                  "round of its own algorithm competition ends"),
+    (2028, False, "UK: migration plan done"),
+    (2030, True, "NIST deprecates RSA and ECC. US high-value systems: PQC key exchange. NSA: equipment without "
+                 "CNSA 2.0 phased out. EU: high-risk systems migrated. Australia: classical public-key crypto "
+                 "ends"),
+    (2031, False, "US high-value systems: PQC signatures. NSA: CNSA 2.0 algorithms mandated. UK: priority "
+                  "migrations done. Singapore: critical infrastructure migrated"),
+    (2035, True, "NIST disallows them. US, EU, UK and Canada: migration complete"),
+]
+
+SHIPPED = [
+    ("Key exchange: on by default", None, [
+        "<strong>OpenSSH</strong> 10.0+: <code>mlkem768x25519-sha256</code>",
+        "<strong>TLS</strong>: default in Apple OS 26, JDK 27, Cloudflare and rustls",
+        "<strong>Windows</strong> 11 24H2, Server 2025: ML-KEM and ML-DSA in TLS since the October 2026 update",
+        "<strong>Akamai</strong>: hybrid by default from client to edge, opt-in to origin",
+        "<strong>Signal</strong>: Kyber-1024 in key agreement, ML-KEM-768 in the ratchet",
+    ]),
+    ("Libraries", None, [
+        "<strong>OpenSSL</strong> 3.5+: ML-KEM, ML-DSA, SLH-DSA",
+        "<strong>Go</strong> 1.24+: <code>crypto/mlkem</code>; 1.27 adds <code>crypto/mldsa</code>",
+        "<strong>rustls</strong>: hybrid by default, ML-DSA certificates since 0.23.44",
+        "<strong>Cloud KMS</strong>: ML-KEM keys in AWS KMS, ML-DSA and SLH-DSA signing in Google Cloud KMS",
+        "<strong>AWS-LC</strong>, <strong>BoringSSL</strong>, <strong>liboqs</strong>, <strong>Bouncy Castle</strong>",
+    ]),
+    ("Authentication: the harder half", "An ML-DSA-44 signature is 2,420 bytes. ECDSA's is 64.", [
+        "<strong>Web PKI</strong>: Chrome and Let's Encrypt chose Merkle Tree Certificates",
+        "<strong>OpenSSH</strong> 10.6: ML-DSA-44 + Ed25519 keys and CAs",
+        "<strong>Private PKI</strong>: ML-DSA certificates work today",
+    ]),
+]
+
+# Our own scanners and datasets. None is published yet; each says how far it has got.
+COMING = [
+    dict(area="Blockchains", name="DeFi inventory", stage="Design",
+         what="A CycloneDX CBOM for each DeFi protocol and L2: every contract that verifies an elliptic-curve "
+              "signature or a pairing-based proof, the keys that can upgrade it and whether their public keys "
+              "are already on chain, and who can fix each one.",
+         first="First dataset: the contracts that depend on BN254.", link=None),
+    dict(area="TLS", name="pqc-tls-bench", stage="Harness built",
+         what="Handshake CPU, latency and bytes for five TLS libraries and five gateways, under emulated "
+              "networks, with every negotiation checked.",
+         first="First published run: waiting for a quiet host.",
+         link="https://github.com/AppliedPQC/pqc-tls-bench"),
+    dict(area="TLS", name="Adoption scan", stage="Planned",
+         what="Which public sites accept a post-quantum key exchange, measured by us rather than quoted.",
+         first="", link=None),
+]
+
+
+CRYPTO_READINESS_KIT = "https://github.com/MDGrey33/crypto-readiness-kit"
+
+AGILITY = [
+    dict(q="Where do RSA, elliptic curves and SM2 still run?",
+         why="Every migration starts with an inventory, recorded as a CBOM: each algorithm, key and certificate, "
+             "and what depends on it.",
+         now=("Open-source scanners for your own code", "#scanners"), ours=("DeFi inventory", "Design")),
+    dict(q="What has already moved to post-quantum?",
+         why="Defaults changed in 2025 and 2026: most TLS stacks now offer hybrid key exchange, and a few "
+             "chains have post-quantum keys.",
+         now=("TLS stacks and chains we track", "#tls"), ours=("DeFi inventory", "Design")),
+    dict(q="Which connections actually negotiate it?",
+         why="Supported is not negotiated. If either side lacks it, the connection falls back to a classical "
+             "group, and nothing in the logs says so unless someone checks.",
+         now=("Defaults, stack by stack", "#tls"), ours=("Adoption scan", "Planned")),
+    dict(q="What cannot be upgraded?",
+         why="Contracts with no upgrade key, appliances, HSMs and firmware that will never get a new algorithm "
+             "have to be replaced or walled off.",
+         now=("A checklist for what scanners miss", CRYPTO_READINESS_KIT), ours=("DeFi inventory", "Design")),
+    dict(q="When a standard changes, what has to be replaced?",
+         why="It already happens: HAWK was withdrawn in July 2026, and in December 2026 the Ethereum "
+             "Foundation said BN254 should be treated as insecure. An inventory turns that news into a list "
+             "of components.",
+         now=("Standards and their status", "#standards"), ours=("DeFi inventory: BN254 first", "Design")),
+    dict(q="Will the upgrade hurt availability?",
+         why="An ML-DSA-44 signature is 2,420 bytes; ECDSA's is 64. Handshakes grow, take more CPU, and some "
+             "middleboxes drop them.",
+         now=("What has shipped, and where", "#shipped"), ours=("pqc-tls-bench", "Harness built")),
+]
+
+
+LOOP = [
+    dict(stage="Find", sub="RSA, ECC, SM2 in use", title="See every algorithm, key and certificate in use", qs=(0, 1),
+         chips=("Source code", "Smart contracts", "Certificates", "Libraries")),
+    dict(stage="Verify", sub="ML-KEM really negotiated", title="Check what connections actually negotiate", qs=(2,),
+         chips=("TLS endpoints", "Gateways", "Clients")),
+    dict(stage="Watch", sub="NIST, IETF, advisories", title="Re-check when a standard or an advisory changes", qs=(4,),
+         chips=("NIST", "IETF", "CNSA 2.0", "Advisories")),
+    dict(stage="Plan", sub="what cannot move, and the cost", title="Know what cannot move, and what moving costs", qs=(3, 5),
+         chips=("Upgrade keys", "Appliances", "Latency", "Bytes")),
+]
+
+SURFACES = ("Source code", "Smart contracts", "TLS endpoints", "Libraries", "On-chain keys", "Infrastructure")
+
+# Scanners other people publish, listed in awesome-pqc, for code you can scan yourself today.
+TODAY = [
+    ("bloriner/plysec", "https://github.com/bloriner/plysec",
+     "Repositories in Python, TypeScript, Go, Java and Rust; exports a CycloneDX CBOM"),
+    ("johnInarti/pqc-readiness-action", "https://github.com/johnInarti/pqc-readiness-action",
+     "GitHub Action; a CycloneDX 1.6 CBOM that says what the scan could not see"),
+    ("StanimirTenev/qrp-mcp", "https://github.com/StanimirTenev/qrp-mcp",
+     "Command line or MCP server; records what it read and what it did not"),
+    ("MDGrey33/crypto-readiness-kit", "https://github.com/MDGrey33/crypto-readiness-kit",
+     "A checklist for the keys no code scanner reaches: appliances, SSO, backups"),
+]
+
+FAQ = [
+    ('Where is FN-DSA (Falcon)?',
+     "NIST lists FIPS 206 as in development. Implementations follow the round-3 Falcon specification, as Algorand's Falcon-1024 accounts do."),
+    ('Does my connection already use post-quantum cryptography?',
+     'For key exchange, probably: Apple OS 26, JDK 27, OpenSSH 10 and Cloudflare use a hybrid by default.'),
+    ('Should I use a hybrid or post-quantum alone?',
+     'BSI and ANSSI say hybrid, NCSC says post-quantum alone, NIST accepts both. For signatures, see RFC 9955.'),
+    ('Did the November 2026 lattice attack break ML-KEM?',
+     'No. Anthropic reported a quantum algorithm that attacks some Ring- and Module-LWE problems in quasi-polynomial time, but it speeds up only as the ring degree grows; ML-KEM and ML-DSA fix it at 256 and add rank instead. Against ML-KEM-512 and ML-DSA-44 it costs far more than 2<sup>1000</sup> quantum operations, say the <a href="https://cirg.org/statements/1/">cryptographers who reviewed it</a>. They advise keeping the migration going at the highest level you can afford, with hybrids.'),
+    ('What did the December 2026 government and AI-company statements say?',
+     'On 2 December, <a href="https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf">ONCD, NSA and CISA said</a> that US AI companies had disclosed discoveries affecting some cryptography in use, though not an immediate and widespread threat to it, and NSA told national security systems to move to CNSA 2.0 immediately. The same day nine companies, Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle, <a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">backed the call</a>. On 5 December <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic and OpenAI said</a> the weaknesses lie in the mathematics of some cryptography that protects the internet, do not affect NIST\'s post-quantum standards and are unrelated to the lattice work above. None of the statements names the algorithms, and the methods are not being published.'),
+    ('Is Classic McEliece recommended?',
+     'Not for new work, says BSI (October 2026). ML-KEM and FrodoKEM are preferred.'),
+    ('Are hash-based signatures safe to deploy?',
+     'SLH-DSA, yes. LMS and XMSS are stateful: reusing a key allows forgeries.'),
+    ('Does NSA allow SLH-DSA?',
+     'Not in national security systems: the CNSA 2.0 FAQ says it is approved for no use there. NSA allows ML-DSA-87 for all signing, and LMS or XMSS, but not HSS or XMSS<sup>MT</sup>, for firmware and software only. NIST, ANSSI, the EU and Canada do approve SLH-DSA, and ANSSI accepts it without a hybrid.'),
+    ('When will a quantum computer break RSA?',
+     'Nobody knows. The deadlines are planning dates, not forecasts.'),
+]
+
+
+def figures(today):
+    """Headline numbers, each counted from the rows it summarises."""
+    shipped_chains = [c["name"] for c in CHAINS if c["st"] == "ok"]
+    ke_default = [r for r in TLS if r["ke"][0] == "ok"]
+    certs = [r for r in TLS if r["cert"][0] in ("ok", "sup")]
+    fips_final = [s for s in STANDARDS if s["fips"] and s["st"] == "ok"]
+    ahead = [d for d in DEADLINES if d[0] >= today.year and d[1]]
+    return dict(shipped_chains=shipped_chains, n_tls=len(TLS), n_ke_default=len(ke_default),
+                n_certs=len(certs), n_fips_final=len(fips_final),
+                n_fips=len([s for s in STANDARDS if s["fips"]]), next_deadline=ahead[0] if ahead else None)
+
+
+def _get(path):
+    request = urllib.request.Request(GH_API + path, headers={"Accept": "application/vnd.github+json"})
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        request.add_header("Authorization", "Bearer " + token)
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.load(response)
+
+
+def changes(now=None):
+    """Commits to the sourcing repositories' main branches in the last FEED_DAYS days."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    since = now - datetime.timedelta(days=FEED_DAYS)
+    items = []
+    try:
+        for repo in FEED_REPOS:
+            for c in _get("/repos/AppliedPQC/%s/commits?sha=main&per_page=100&since=%s"
+                          % (repo, since.strftime("%Y-%m-%dT%H:%M:%SZ"))):
+                title = c["commit"]["message"].split("\n", 1)[0]
+                if title.startswith("Merge "):
+                    continue
+                when = c["commit"]["committer"]["date"]
+                items.append(dict(repo=repo, title=title, url=c["html_url"], date=when[:10], when=when))
+    except Exception as exc:
+        raise SystemExit("could not read the change feed from GitHub\n%s" % exc)
+    items.sort(key=lambda i: i["when"], reverse=True)
+    return dict(items=items, since=since.date().isoformat(), until=now.date().isoformat(), days=FEED_DAYS,
+                repos=FEED_REPOS)
