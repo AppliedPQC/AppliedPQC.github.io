@@ -539,7 +539,9 @@ def main():
                 standards_table=dashboard.STANDARDS, protocols=dashboard.PROTOCOLS,
                 deadlines=dashboard.DEADLINES, shipped=dashboard.SHIPPED, coming=dashboard.COMING,
                 today=dashboard.TODAY, faq=dashboard.FAQ, ef_bn254=dashboard.EF_BN254,
-                bip361=dashboard.BIP361)
+                bip361=dashboard.BIP361, today_year=today.year,
+                days_left=max(0, (datetime.date(2031, 1, 1) - today).days),
+                checked=datetime.date(*HOME_CHECKED).strftime("%-d %B %Y"))
             template = "dashboard.html"
         else:
             template = "home.html"

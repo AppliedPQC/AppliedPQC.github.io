@@ -1,33 +1,51 @@
 {% extends "page.html" %}
 {% block content %}
-<section class="band hero">
-<img class="hero-photo" src="photo-hero.webp" alt="" fetchpriority="high" width="1600" height="747">
-<div class="band-inner">
-<div>
-<p class="eyebrow">Applied <span class="pqc">PQC</span></p>
-<h1>Post-quantum cryptography, where it actually stands</h1>
-<p class="lede">Blockchains, TLS, the standards and the deadlines, each checked against primary sources. Scanners and datasets of our own are on the way.</p>
+<section class="band hero" data-v="split">
+<div class="band-inner split">
+<div class="copy">
+<p class="label">Post-quantum readiness</p>
+<h1>Where post-quantum cryptography actually stands</h1>
+<p class="lede">Blockchains, TLS, the standards and the deadlines, each checked against primary sources. Next: scanners and open datasets that show what still runs on RSA and elliptic curves.</p>
 <div class="cta">
 <a class="button" href="#chains">See where it stands</a>
-<a class="button ghost" href="book.html">Read the book</a>
+<a class="button ghost" href="#scanners">Scanners, coming soon</a>
 </div>
-<ul class="stats">
-<li><strong>{{ fig.n_ke_default }} of {{ fig.n_tls }}</strong><span>tracked TLS stacks with post-quantum key exchange on by default</span></li>
-<li><strong>{{ fig.shipped_chains|length }}</strong><span>chains with post-quantum keys shipped</span></li>
-{% if fig.next_deadline %}<li><strong>{{ fig.next_deadline[0] }}</strong><span>NIST deprecates RSA and ECC</span></li>{% endif %}
-<li><strong>{{ feed["items"]|length }}</strong><span>source changes in the last {{ feed.days }} days</span></li>
+</div>
+<div class="frame">
+<div class="app" role="img" aria-label="TLS key exchange and certificate status, from the table below">
+<div class="app-h"><span>Tracker</span><span class="app-asof">TLS, as of {{ checked }}</span></div>
+<div class="app-body">
+<ul class="app-nav">
+<li><a href="#chains">Blockchains <b>{{ chains|length }}</b></a></li>
+<li class="on"><a href="#tls">TLS <b>{{ tls|length }}</b></a></li>
+<li><a href="#standards">Standards <b>{{ standards_table|length }}</b></a></li>
+<li><a href="#deadlines">Deadlines <b>{{ deadlines|length }}</b></a></li>
+<li><a href="#scanners">Scanners <b>soon</b></a></li>
 </ul>
+<table>
+<thead><tr><th>Stack</th><th>Key exchange</th><th>Certificates</th></tr></thead>
+<tbody>
+{%- for r in tls[:9] %}
+<tr><td>{{ r.who|striptags }}</td><td><span class="st {{ r.ke[0] }}">{{ r.ke[1] }}</span></td><td><span class="st {{ r.cert[0] }}">{{ r.cert[1] }}</span></td></tr>
+{%- endfor %}
+</tbody>
+</table>
 </div>
-</div></section>
+</div>
+<p class="frame-note">{{ fig.n_ke_default }} of {{ fig.n_tls }} tracked TLS stacks have post-quantum key exchange on by default. Every row links to its source below.</p>
+</div>
+</div>
+</section>
 
 <div class="dash">
 <aside class="onpage" aria-labelledby="onpage-h">
 <p class="onpage-h" id="onpage-h">Sections</p>
 <ol>
+<li><a href="#problem">Problem</a></li>
+<li><a href="#deadlines">Deadlines</a></li>
 <li><a href="#chains">Blockchains</a></li>
 <li><a href="#tls">TLS</a></li>
 <li><a href="#standards">Standards</a></li>
-<li><a href="#deadlines">Deadlines</a></li>
 <li><a href="#shipped">Shipped</a></li>
 <li><a href="#scanners">Scanners</a></li>
 <li><a href="#changes">Changes</a></li>
@@ -36,9 +54,65 @@
 </ol>
 </aside>
 
+<section id="countdown" class="slab dark clock">
+<div>
+<p class="label">NIST IR 8547</p>
+<h2>RSA, ECDSA and EdDSA are deprecated after 2030</h2>
+<p><a href="https://csrc.nist.gov/pubs/ir/8547/final">Read the transition plan</a> and disallowed after 2035.</p>
+</div>
+<ol class="count" data-until="2031-01-01T00:00:00Z" aria-label="Time until 1 January 2031">
+<li><strong data-unit="d">{{ days_left }}</strong><span>days</span></li>
+<li><strong data-unit="h">00</strong><span>hours</span></li>
+<li><strong data-unit="m">00</strong><span>minutes</span></li>
+<li><strong data-unit="s">00</strong><span>seconds</span></li>
+</ol>
+</section>
+
+<section id="problem" class="dsec center">
+<p class="label">The problem</p>
+<h2>Recorded today, readable tomorrow</h2>
+<div class="pair">
+<div class="card-plain">
+<p class="label quiet">Threat right now</p>
+<h3>Harvest now, decrypt later</h3>
+<p>Shor's algorithm on a quantum computer recovers private keys from RSA, ECDSA, EdDSA, Diffie-Hellman and X25519 public keys. Traffic recorded now can be decrypted once one exists, so key exchange comes first.</p>
+<ul class="warn-list">
+<li>Long-lived secrets in today's TLS and SSH traffic</li>
+<li>Public keys already on chain: over 34% of bitcoin</li>
+<li>Firmware and code-signing roots that live for decades</li>
+</ul>
+</div>
+<div class="card-plain">
+<p class="label quiet">The mandate</p>
+<h3>The deadlines are set</h3>
+<p>Governments have dated the migration, and the dates below come from their own documents.</p>
+<ul class="warn-list">
+<li>FIPS 203, 204 and 205 final since 2024</li>
+<li>NSA: move national security systems to CNSA 2.0 now</li>
+<li>2030: deprecated; 2035: disallowed, in NIST IR 8547</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="deadlines" class="slab dark">
+<header class="slab-h">
+<p class="label">Deadlines</p>
+<h2>2030 and 2035 are the dates that matter</h2>
+<p class="sub">Before you can migrate, you have to know where your cryptography is.</p>
+</header>
+<ol class="stairs">
+{%- for yr, hot, ev in deadlines %}
+<li class="{{ 'hot' if hot }}{{ ' past' if yr < today_year }}" style="--i: {{ loop.index0 }}"><span class="yr">{{ yr }}</span><span class="ev">{{ ev }}</span></li>
+{%- endfor %}
+</ol>
+<p class="takeaway"><strong>Hybrid?</strong> BSI and ANSSI call for it, NCSC prefers pure post-quantum, NSA does not require it, NIST accepts both.</p>
+<p class="sources">Sources: <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547</a> · <a href="https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/">EO 14412</a> · <a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf">OMB M-26-15</a> · <a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">EU roadmap</a> · <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> · <a href="https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/faq-pqc/">ANSSI</a> · NSA CNSA 2.0 FAQ v2.2 · <a href="https://www.cyber.gov.au/publication/planning-for-post-quantum-cryptography">ASD</a> · <a href="https://cyber.gc.ca/en/guidance/cryptographic-algorithms-unclassified-protected-and-protected-b-information-itsp40111">ITSP.40.111</a> · <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic, OpenAI</a> · <a href="https://www.niccs.org.cn/symmbzyjy/tzgg/pc/content/2100859557292625920/content_2100859557292625920.html">ICCS</a></p>
+</section>
+
 <section id="chains" class="dsec">
 <header class="dsec-h">
-<div><p class="kicker">Blockchains</p><h2>The most exposed chain has shipped the least</h2></div>
+<div><p class="label">Blockchains</p><h2>The most exposed chain has shipped the least</h2></div>
 <a class="more" href="#scanners">DeFi inventory: coming soon</a>
 </header>
 <ul class="figs">
@@ -61,7 +135,7 @@
 
 <section id="tls" class="dsec">
 <header class="dsec-h">
-<div><p class="kicker">TLS</p><h2>Key exchange is on by default; certificates are next</h2></div>
+<div><p class="label">TLS</p><h2>Key exchange is on by default; certificates are next</h2></div>
 <a class="more" href="#scanners">Benchmarks: coming soon</a>
 </header>
 <ul class="figs">
@@ -82,7 +156,7 @@
 
 <section id="standards" class="dsec">
 <header class="dsec-h">
-<div><p class="kicker">Standards</p><h2>{{ fig.n_fips_final }} of {{ fig.n_fips }} post-quantum FIPS are final</h2></div>
+<div><p class="label">Standards</p><h2>{{ fig.n_fips_final }} of {{ fig.n_fips }} post-quantum FIPS are final</h2></div>
 <a class="more" href="https://csrc.nist.gov/Projects/post-quantum-cryptography">NIST project</a>
 </header>
 <div class="cols">
@@ -112,22 +186,9 @@
 </div>
 </section>
 
-<section id="deadlines" class="dsec">
-<header class="dsec-h">
-<div><p class="kicker">Deadlines</p><h2>2030 and 2035 are the dates that matter</h2></div>
-</header>
-<ol class="timeline">
-{%- for yr, hot, ev in deadlines %}
-<li{% if hot %} class="hot"{% endif %}><span class="yr">{{ yr }}</span><span class="ev">{{ ev }}</span></li>
-{%- endfor %}
-</ol>
-<p class="takeaway"><strong>Hybrid?</strong> BSI and ANSSI call for it, NCSC prefers pure post-quantum, NSA does not require it, NIST accepts both.</p>
-<p class="sources">Sources: <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547</a> · <a href="https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/">EO 14412</a> · <a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf">OMB M-26-15</a> · <a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">EU roadmap</a> · <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> · <a href="https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/faq-pqc/">ANSSI</a> · NSA CNSA 2.0 FAQ v2.2 · <a href="https://www.cyber.gov.au/publication/planning-for-post-quantum-cryptography">ASD</a> · <a href="https://cyber.gc.ca/en/guidance/cryptographic-algorithms-unclassified-protected-and-protected-b-information-itsp40111">ITSP.40.111</a> · <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic, OpenAI</a> · <a href="https://www.niccs.org.cn/symmbzyjy/tzgg/pc/content/2100859557292625920/content_2100859557292625920.html">ICCS</a></p>
-</section>
-
 <section id="shipped" class="dsec">
 <header class="dsec-h">
-<div><p class="kicker">Shipped</p><h2>What has shipped</h2></div>
+<div><p class="label">Shipped</p><h2>What has shipped</h2></div>
 <a class="more" href="{{ gh }}/awesome-pqc">Sources: awesome-pqc</a>
 </header>
 <div class="tiles">
@@ -145,9 +206,10 @@
 </div>
 </section>
 
-<section id="scanners" class="dsec">
-<header class="dsec-h">
-<div><p class="kicker">Scanners and datasets</p><h2>Coming soon</h2></div>
+<section id="scanners" class="slab dark">
+<header class="slab-h">
+<p class="label">Scanners and datasets</p>
+<h2>Coming soon: inventories you can check</h2>
 </header>
 <p class="sub">Numbers we measure ourselves, published with the data and the code that produced them. None is published yet; each card says how far it has got.</p>
 <div class="tiles">
@@ -171,7 +233,7 @@
 
 <section id="changes" class="dsec">
 <header class="dsec-h">
-<div><p class="kicker">Changes</p><h2>{{ feed["items"]|length }} change{{ "" if feed["items"]|length == 1 else "s" }} in the {{ feed.days }} days to {{ feed.until }}</h2></div>
+<div><p class="label">Changes</p><h2>{{ feed["items"]|length }} change{{ "" if feed["items"]|length == 1 else "s" }} in the {{ feed.days }} days to {{ feed.until }}</h2></div>
 <a class="more" href="{{ gh }}">On GitHub</a>
 </header>
 <p class="sub">Commits to {% for r in feed.repos %}<a href="{{ gh }}/{{ r }}">{{ r }}</a>{{ " and " if not loop.last }}{% endfor %}, the sources this page is checked against.</p>
@@ -189,7 +251,7 @@
 
 <section id="faq" class="dsec">
 <header class="dsec-h">
-<div><p class="kicker">Questions</p><h2>What to do now, and what people ask</h2></div>
+<div><p class="label">Questions</p><h2>What to do now, and what people ask</h2></div>
 </header>
 <div class="cols">
 <div>
@@ -213,6 +275,15 @@
 </section>
 </div>
 
+<section class="ctaband"><div>
+<h2>Know what cryptography you run. Then replace it.</h2>
+<p>Start with an inventory: the open-source scanners above work today, and the book covers what replaces each algorithm.</p>
+<div class="cta">
+<a class="button" href="#scanners">Scan your own code</a>
+<a class="button ghost" href="book.html">Read the book</a>
+</div>
+</div></section>
+
 <section id="work" class="band tint"><div class="band-inner">
 <h2>What we build</h2>
 <p class="sub">The list, the book, implementations of all four standards, and research.</p>
@@ -228,6 +299,21 @@
 </div></section>
 {% include "_contributors.html" %}
 <script>
+(function () {
+  var c = document.querySelector('.count[data-until]');
+  if (!c) return;
+  var end = Date.parse(c.getAttribute('data-until'));
+  var el = {}; c.querySelectorAll('[data-unit]').forEach(function (e) { el[e.getAttribute('data-unit')] = e; });
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function tick() {
+    var s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+    el.d.textContent = Math.floor(s / 86400);
+    el.h.textContent = pad(Math.floor(s % 86400 / 3600));
+    el.m.textContent = pad(Math.floor(s % 3600 / 60));
+    el.s.textContent = pad(s % 60);
+  }
+  tick(); setInterval(tick, 1000);
+})();
 (function () {
   var links = document.querySelectorAll('.onpage a');
   if (!('IntersectionObserver' in window) || !links.length) return;
