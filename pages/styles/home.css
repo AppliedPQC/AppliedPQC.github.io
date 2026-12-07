@@ -245,26 +245,26 @@
     font-weight: 700; font-size: 0.85rem;
   }
 
-  details {
+  main details {
     border-bottom: 1px solid var(--rule);
     padding: 0.2rem 0;
   }
-  details:first-of-type { border-top: 1px solid var(--rule); }
-  summary {
+  main details:first-of-type { border-top: 1px solid var(--rule); }
+  main summary {
     cursor: pointer;
     list-style: none;
     padding: 0.85rem 2rem 0.85rem 0;
     font-weight: 600;
     position: relative;
   }
-  summary::-webkit-details-marker { display: none; }
-  summary::after {
+  main summary::-webkit-details-marker { display: none; }
+  main summary::after {
     content: "+";
     position: absolute; right: 0.3rem; top: 0.7rem;
     font-size: 1.25rem; font-weight: 400; color: var(--muted);
   }
-  details[open] summary::after { content: "−"; }
-  details p { margin: 0 0 1rem; color: var(--muted); }
+  main details[open] summary::after { content: "−"; }
+  main details p { margin: 0 0 1rem; color: var(--muted); }
 
   .band.tint { background: var(--bg-muted); border-top: 1px solid var(--rule); margin-top: 3rem; scroll-margin-top: 4rem; }
   #work h2 { margin: 0 0 0.4rem; font-size: 1.75rem; }

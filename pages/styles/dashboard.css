@@ -2,12 +2,14 @@
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
     --bg: #fbf8f4; --bg-muted: #f3ece3; --surface: #fffdfa; --rule: #e4dbd0; --nav-bg: rgba(251, 248, 244, .9);
     --ink: #1c1918; --ink-2: #2b2624; --ink-rule: #3a3431; --ink-fg: #ece6de; --ink-muted: #a39a91;
-    --teal-1: #bfe6e1; --lilac-1: #d6cff4; --back-1: #d3e9e5; --back-2: #e2ddf5;
+    --teal-1: #bfe6e1; --back-1: #d3e9e5; --back-2: #ecdfca;
+    --link: #0b7d74; --accent: #0b7d74;
     --r: 6px;
   }
   :root[data-theme="dark"] {
     --ink: #17191f; --ink-2: #1f222a; --ink-rule: #2e333d; --ink-fg: #e9ecf1; --ink-muted: #949bab;
-    --back-1: #10302d; --back-2: #221f3a;
+    --back-1: #10302d; --back-2: #2b2419;
+    --link: #3fdbd3; --accent: #3fdbd3;
   }
 
   .label {
@@ -51,9 +53,9 @@
   .arch-top li { padding: 0 0.4rem; }
   .arch-top a { display: block; padding: 0.85rem 0.5rem; border-radius: 3px; color: #1c1918; text-decoration: none; font-weight: 500; }
   .arch-top li:nth-child(1) a { background: #a9dcd6; }
-  .arch-top li:nth-child(2) a { background: #b9d9e3; }
-  .arch-top li:nth-child(3) a { background: #c9cdee; }
-  .arch-top li:nth-child(4) a { background: #c4b9f2; }
+  .arch-top li:nth-child(2) a { background: #c9dfc2; }
+  .arch-top li:nth-child(3) a { background: #eadab7; }
+  .arch-top li:nth-child(4) a { background: #efc4a6; }
   .arch-bus {
     height: 2.6rem;
     --c: #8c827b;
@@ -68,7 +70,7 @@
   .arch-mid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2.5rem;
     background: linear-gradient(#8c827b, #8c827b) 50% 50% / 100% 1px no-repeat; }
   .arch-side { margin: 0; padding: 0.9rem; border: 1px solid #7fd0c9; background: #1c1918; color: #bfe6e1; }
-  .arch-side:last-child { border-color: #b3a7ee; color: #d6cff4; }
+  .arch-side:last-child { border-color: #e0a988; color: #efc4a6; }
   .arch-side span, .arch-core span { display: block; margin-top: 0.3rem; text-transform: none; letter-spacing: 0; color: #a39a91; font-size: 0.72rem; }
   .arch-core { padding: 1.5rem 2.2rem; border: 1px solid #f6f1ea; outline: 1px solid rgba(246, 241, 234, .3); outline-offset: 7px; background: #1c1918; }
   .arch-core strong { display: block; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-weight: 400; font-size: 2rem; letter-spacing: 0; text-transform: none; color: #f6f1ea; }
@@ -79,8 +81,8 @@
   .arch-signals p, .arch-surfaces > p { margin: 0; padding: 0.45rem 0.6rem; }
   .arch-signals p:first-child, .arch-surfaces > p { background: #a9dcd6; color: #1c1918; font-weight: 500; }
   .arch-signals p:last-child { color: #d8d1c8; padding: 0.7rem; }
-  .arch-surfaces { border-color: #c4b9f2; }
-  .arch-surfaces > p { background: linear-gradient(90deg, #a9dcd6, #c4b9f2); }
+  .arch-surfaces { border-color: #eadab7; }
+  .arch-surfaces > p { background: #eadab7; }
   .arch-surfaces ul { display: grid; grid-template-columns: repeat(6, 1fr); }
   .arch-surfaces li { padding: 0.8rem 0.4rem; color: #d8d1c8; border-left: 1px solid #3a3431; }
   .arch-surfaces li:first-child { border-left: 0; }
@@ -163,7 +165,7 @@
   .panel .st { margin: 0 0.3rem 0.15rem 0; font-size: 0.68rem; }
   .panel .st.ok { color: #7fe3da; background: rgba(127, 227, 218, .13); }
   .panel .st.wait { color: #f3bc6b; background: rgba(243, 188, 107, .13); }
-  .panel .st.sup { color: #c3b8ff; background: rgba(195, 184, 255, .14); }
+  .panel .st.sup { color: #7fe3da; background: none; box-shadow: inset 0 0 0 1px rgba(127, 227, 218, .45); }
   .panel .st.none { color: var(--ink-muted); }
   .panel .count { list-style: none; display: flex; margin: 0; padding: 1.1rem 1rem; border-bottom: 1px solid var(--ink-rule); }
   .panel .count li { flex: 1; margin: 0; padding: 0 1rem; border-left: 1px solid var(--ink-rule); }
@@ -278,3 +280,4 @@
     .hero-figs li:nth-child(3) { border-left: 0; }
     .hero-figs li:nth-child(n+3) { border-top: 1px solid #3a3431; }
   }
+  .st.sup { background: none; color: var(--brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 45%, transparent); }
