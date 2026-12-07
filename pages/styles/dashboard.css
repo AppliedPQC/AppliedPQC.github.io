@@ -316,3 +316,4 @@
   .tracker .row-panel + .sources { margin-top: 1rem; font-size: 0.85rem; color: var(--muted); }
   .build.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; }
   @media (max-width: 64rem) { .trackers, .build.two { grid-template-columns: 1fr; } }
+  .arch-top a { color: #1c1918 !important; }

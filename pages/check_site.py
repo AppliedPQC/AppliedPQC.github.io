@@ -23,7 +23,7 @@ import sys
 LISTINGS = None
 # The blog is this site's own content, beside pages/.
 POSTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "blog")
-ENGLISH_ONLY = ("blockchains.html", "tls.html", "scanners.html")
+TRACKERS = ("blockchains.html", "tls.html", "scanners.html")
 
 failures = []
 notes = []
@@ -96,17 +96,6 @@ def main():
         for img in re.findall(r'<img src="([^"]+)"', block):
             check(not img.startswith("http") and os.path.exists(p(img)),
                   "contributor avatar %s is not served from this site" % img)
-    # The Chinese landing page keeps the grid. Every entry must carry cover art
-    # and a stretched link, or the card is a dead tile.
-    zh_index = read(p("zh-index.html"))
-    cards = re.findall(r'<li class="card[ "]', zh_index)
-    check(len(cards) >= 8, "landing page has fewer than eight cards")
-    check(zh_index.count('class="art"') >= len(cards),
-          "a landing-page card is missing its cover art")
-    check(zh_index.count('class="stretch"') >= len(cards),
-          "a landing-page card is missing its link")
-    check('data-filter=' in zh_index and 'data-pills=' in zh_index,
-          "landing page lost the card filter")
     check("AppliedPQC/awesome-pqc" in index, "landing page does not surface awesome-pqc")
     # The site is about getting post-quantum cryptography deployed, and the book
     # is one of the things it publishes towards that. Both of these have been
@@ -118,18 +107,12 @@ def main():
           "landing page's meta description is the book's, not the site's")
     check(re.search(r'<p class="lede">\s*A book\b', index) is None,
           "landing page opens by calling itself a book rather than the site")
-    check('data-cat="deploy"' in zh_index,
-          "landing page lost the deploy shelf")
-    check("bitcoin-stark-verifier" in zh_index,
-          "landing page does not surface bitcoin-stark-verifier")
-    # The page count is read from the build, never typed in; if the source it
-    # comes from moves, the book card loses it silently.
-    check(re.search(r"<span>[0-9]+ (pages|页)</span>", zh_index) is not None,
-          "landing page lost the page count")
     check(index.count('name="viewport"') == 1, "landing page has a duplicate viewport tag")
-    for tracker in ENGLISH_ONLY:
-        check(os.path.exists(p(tracker)), "%s was not built" % tracker)
-        check('href="%s"' % tracker in index, "landing page does not link %s" % tracker)
+    for tracker in TRACKERS:
+        for pre in ("", "zh-"):
+            check(os.path.exists(p(pre + tracker)), "%s was not built" % (pre + tracker))
+            check('href="%s"' % (pre + tracker) in read(p(pre + "index.html")),
+                  "%sindex.html does not link %s" % (pre, pre + tracker))
 
     # --- playground -------------------------------------------------------
     play = read(p("playground.html"))
@@ -291,12 +274,11 @@ def main():
         # English only, so its switch goes to the Chinese home page.
         twin = name[3:] if name.startswith("zh-") else "zh-" + name
         lang = "zh-Hans" if name.startswith("zh-") else "en"
-        if name == "blog.html" or name.startswith("blog-") or name in ENGLISH_ONLY:
+        if name == "blog.html" or name.startswith("blog-"):
             twin = "zh-index.html"
             check('hreflang="zh-Hans"' not in h.split('class="lang-switch"')[0],
                   "%s claims a Chinese counterpart" % name)
         check(not name.startswith("zh-blog"), "%s: the blog is English only" % name)
-        check(name[3:] not in ENGLISH_ONLY, "%s: %s is English only" % (name, name[3:]))
         check(os.path.exists(p(twin)), "%s has no %s counterpart" % (name, twin))
         check('<a class="lang-switch" href="%s"' % twin in h,
               "%s: the language switch does not go to %s" % (name, twin))

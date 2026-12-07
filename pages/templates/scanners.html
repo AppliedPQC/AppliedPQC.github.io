@@ -2,25 +2,25 @@
 {% block body %}
 <section id="building" class="plain row">
 <div class="row-text">
-<p class="label">What we are building</p>
-<h3>Each says how far it has got</h3>
+<p class="label">{{ _("What we are building") }}</p>
+<h3>{{ _("Each says how far it has got") }}</h3>
 <ul class="build">
 {%- for s in coming %}
 <li>
-<p class="build-h"><strong>{% if s.link %}<a href="{{ s.link }}">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}</strong><span class="tag">{{ s.area }}</span><span class="st {{ 'sup' if s.stage == 'Harness built' else 'wait' }}">{{ s.stage }}</span></p>
-<p>{{ s.what }}{% if s.first %} <em>{{ s.first }}</em>{% endif %}</p>
+<p class="build-h"><strong>{% if s.link %}<a href="{{ s.link }}">{{ _(s.name) if " " in s.name else s.name }}</a>{% else %}{{ _(s.name) if " " in s.name else s.name }}{% endif %}</strong><span class="tag">{{ _(s.area) if s.area != "TLS" else s.area }}</span><span class="st {{ 'sup' if s.stage == 'Harness built' else 'wait' }}">{{ _(s.stage) }}</span></p>
+<p>{{ _(s.what) }}{% if s.first %} <em>{{ _(s.first) }}</em>{% endif %}</p>
 </li>
 {%- endfor %}
 </ul>
 </div>
 <div class="row-panel"><div class="panel">
-<p class="panel-h">Scan your own code today<span>from awesome-pqc</span></p>
+<p class="panel-h">{{ _("Scan your own code today") }}<span>{{ _("from awesome-pqc") }}</span></p>
 <ul class="tools">
 {%- for name, url, what in today %}
-<li><a href="{{ url }}">{{ name }}</a><span>{{ what }}</span></li>
+<li><a href="{{ url }}">{{ name }}</a><span>{{ _(what) }}</span></li>
 {%- endfor %}
 </ul>
-<p class="panel-foot">A clean scan is not proof: it means nothing matched, not that nothing is there.</p>
+<p class="panel-foot">{{ _("A clean scan is not proof: it means nothing matched, not that nothing is there.") }}</p>
 </div></div>
 </section>
 {% endblock %}

@@ -1,42 +1,42 @@
 {% extends "tracker.html" %}
 {% block figs %}
 <ul class="hero-figs">
-<li><strong>{{ fig.n_ke_default }} of {{ fig.n_tls }}</strong><span>stacks with post-quantum key exchange on by default</span></li>
-<li><strong>{{ fig.n_certs }} of {{ fig.n_tls }}</strong><span>support or default to post-quantum certificates</span></li>
-<li><strong>Q1 2027</strong><span>free Merkle Tree Certificates from Cloudflare's public CA</span></li>
-<li><strong>Q3 2027</strong><span>Chrome's MTC root store fully phased in</span></li>
+<li><strong>{{ _("%(n)d of %(of)d")|format(n=fig.n_ke_default, of=fig.n_tls) }}</strong><span>{{ _("stacks with post-quantum key exchange on by default") }}</span></li>
+<li><strong>{{ _("%(n)d of %(of)d")|format(n=fig.n_certs, of=fig.n_tls) }}</strong><span>{{ _("support or default to post-quantum certificates") }}</span></li>
+<li><strong>Q1 2027</strong><span>{{ _("free Merkle Tree Certificates from Cloudflare's public CA") }}</span></li>
+<li><strong>Q3 2027</strong><span>{{ _("Chrome's MTC root store fully phased in") }}</span></li>
 </ul>
 {% endblock %}
 {% block body %}
 <section id="stacks" class="plain">
 <header class="shead">
-<p class="label">Stacks</p>
-<h2>Key exchange and certificates, stack by stack</h2>
-<p>"Default" means a fresh install negotiates it with no configuration. "Supported" means it is there but has to be turned on.</p>
+<p class="label">{{ _("Stacks") }}</p>
+<h2>{{ _("Key exchange and certificates, stack by stack") }}</h2>
+<p>{{ _("\"Default\" means a fresh install negotiates it with no configuration. \"Supported\" means it is there but has to be turned on.") }}</p>
 </header>
 <div class="row-panel"><div class="panel">
-<p class="panel-h">TLS stacks<span>as of {{ checked }}</span></p>
+<p class="panel-h">{{ _("TLS stacks") }}<span>{{ _("as of %s")|format(checked) }}</span></p>
 <table>
-<thead><tr><th>Who</th><th>Key exchange</th><th>Certificates</th></tr></thead>
+<thead><tr><th>{{ _("Who") }}</th><th>{{ _("Key exchange") }}</th><th>{{ _("Certificates") }}</th></tr></thead>
 <tbody>
 {%- for r in tls %}
-<tr><td>{{ r.who|striptags }}</td><td class="wrap"><span class="st {{ r.ke[0] }}">{{ r.ke[1] }}</span> {{ r.ke[2] }}</td><td class="wrap"><span class="st {{ r.cert[0] }}">{{ r.cert[1] }}</span> {{ r.cert[2] }}</td></tr>
+<tr><td>{{ r.who|striptags }}</td><td class="wrap"><span class="st {{ r.ke[0] }}">{{ _(r.ke[1]) if r.ke[1] != "—" else "—" }}</span> {{ _(r.ke[2]) if r.ke[2] and r.ke[2] != "X25519MLKEM768" else r.ke[2] }}</td><td class="wrap"><span class="st {{ r.cert[0] }}">{{ _(r.cert[1]) if r.cert[1] != "—" else "—" }}</span> {{ _(r.cert[2]) if r.cert[2] and r.cert[2] != "X25519MLKEM768" else r.cert[2] }}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
 </div></div>
-<p class="sources">Specs: <a href="https://www.rfc-editor.org/rfc/rfc10024.html">RFC 10024</a> hybrid groups · <a href="https://www.rfc-editor.org/rfc/rfc9954.html">RFC 9954</a> framework · <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/">draft-ietf-tls-mlkem</a> ML-KEM alone, in the RFC Editor queue · <a href="https://www.rfc-editor.org/rfc/rfc10073.html">RFC 10073</a> composite certificates. NIST will revise its TLS guidelines, SP 800-52, to add post-quantum algorithms.</p>
+<p class="sources">{{ _("Specs: <a href=\"https://www.rfc-editor.org/rfc/rfc10024.html\">RFC 10024</a> hybrid groups · <a href=\"https://www.rfc-editor.org/rfc/rfc9954.html\">RFC 9954</a> framework · <a href=\"https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/\">draft-ietf-tls-mlkem</a> ML-KEM alone, in the RFC Editor queue · <a href=\"https://www.rfc-editor.org/rfc/rfc10073.html\">RFC 10073</a> composite certificates. NIST will revise its TLS guidelines, SP 800-52, to add post-quantum algorithms.") }}</p>
 </section>
 <section id="measure" class="plain">
 <header class="shead">
-<p class="label">Coming soon</p>
-<h2>Measured, not quoted</h2>
+<p class="label">{{ _("Coming soon") }}</p>
+<h2>{{ _("Measured, not quoted") }}</h2>
 </header>
 <ul class="build two">
 {%- for s in coming if s.area == "TLS" %}
 <li>
-<p class="build-h"><strong>{% if s.link %}<a href="{{ s.link }}">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}</strong><span class="st {{ 'sup' if s.stage == 'Harness built' else 'wait' }}">{{ s.stage }}</span></p>
-<p>{{ s.what }}{% if s.first %} <em>{{ s.first }}</em>{% endif %}</p>
+<p class="build-h"><strong>{% if s.link %}<a href="{{ s.link }}">{{ _(s.name) if " " in s.name else s.name }}</a>{% else %}{{ _(s.name) if " " in s.name else s.name }}{% endif %}</strong><span class="st {{ 'sup' if s.stage == 'Harness built' else 'wait' }}">{{ _(s.stage) }}</span></p>
+<p>{{ _(s.what) }}{% if s.first %} <em>{{ _(s.first) }}</em>{% endif %}</p>
 </li>
 {%- endfor %}
 </ul>
