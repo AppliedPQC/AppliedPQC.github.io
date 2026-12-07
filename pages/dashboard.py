@@ -2,18 +2,8 @@
 figures, a table and its sources.
 
 The figures above each table are counted from the table's own rows, so a
-headline cannot disagree with the rows under it. Only the change feed is
-fetched, from the GitHub API at build time.
+headline cannot disagree with the rows under it.
 """
-
-import datetime
-import json
-import os
-import urllib.request
-
-GH_API = "https://api.github.com"
-FEED_REPOS = ("awesome-pqc", "pqc-research")
-FEED_DAYS = 7
 
 EF_BN254 = "https://blog.ethereum.org/2026/12/06/bn254-security-warning"
 BIP361 = "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
@@ -237,33 +227,3 @@ def figures(today):
     return dict(shipped_chains=shipped_chains, n_tls=len(TLS), n_ke_default=len(ke_default),
                 n_certs=len(certs), n_fips_final=len(fips_final),
                 n_fips=len([s for s in STANDARDS if s["fips"]]), next_deadline=ahead[0] if ahead else None)
-
-
-def _get(path):
-    request = urllib.request.Request(GH_API + path, headers={"Accept": "application/vnd.github+json"})
-    token = os.environ.get("GITHUB_TOKEN")
-    if token:
-        request.add_header("Authorization", "Bearer " + token)
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
-
-
-def changes(now=None):
-    """Commits to the sourcing repositories' main branches in the last FEED_DAYS days."""
-    now = now or datetime.datetime.now(datetime.timezone.utc)
-    since = now - datetime.timedelta(days=FEED_DAYS)
-    items = []
-    try:
-        for repo in FEED_REPOS:
-            for c in _get("/repos/AppliedPQC/%s/commits?sha=main&per_page=100&since=%s"
-                          % (repo, since.strftime("%Y-%m-%dT%H:%M:%SZ"))):
-                title = c["commit"]["message"].split("\n", 1)[0]
-                if title.startswith("Merge "):
-                    continue
-                when = c["commit"]["committer"]["date"]
-                items.append(dict(repo=repo, title=title, url=c["html_url"], date=when[:10], when=when))
-    except Exception as exc:
-        raise SystemExit("could not read the change feed from GitHub\n%s" % exc)
-    items.sort(key=lambda i: i["when"], reverse=True)
-    return dict(items=items, since=since.date().isoformat(), until=now.date().isoformat(), days=FEED_DAYS,
-                repos=FEED_REPOS)

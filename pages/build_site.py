@@ -434,7 +434,6 @@ def main():
 
     who = authors()
     people = contributors(dest)
-    feed = dashboard.changes()
     today = datetime.date.today()
     base = dict(gh=GH, site=SITE, css=css("site.css"))
 
@@ -517,7 +516,7 @@ def main():
                         description=_(HOME_DESC),
                         og_type="website", og_title=_(HOME_OG_TITLE),
                         jsonld=json.dumps(ld, ensure_ascii=False, separators=(",", ":")),
-                        fig=dashboard.figures(today), feed=feed, chains=dashboard.CHAINS,
+                        fig=dashboard.figures(today), chains=dashboard.CHAINS,
                         tls=dashboard.TLS, standards_table=dashboard.STANDARDS,
                         protocols=dashboard.PROTOCOLS, deadlines=dashboard.DEADLINES,
                         shipped=dashboard.SHIPPED, coming=dashboard.COMING, today=dashboard.TODAY,
@@ -561,7 +560,7 @@ def main():
             open(os.path.join(dest, pre + page), "w").write(env.get_template(page).render(
                 home_ctx, **i18n.chrome(code, page),
                 title="%s — %s" % (ttl, BRAND), description=desc, og_title=ttl,
-                og_type="website", jsonld=None, here="inventory",
+                og_type="website", jsonld=None, here=page[:-5],
                 crumb=crumb, label=label, heading=heading, lede=lede))
 
         # --- chapter pages ------------------------------------------------

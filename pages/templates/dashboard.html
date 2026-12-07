@@ -50,7 +50,6 @@
 <li><a href="#standards">{{ _("Standards") }}</a></li>
 <li><a href="#deadlines">{{ _("Deadlines") }}</a></li>
 <li><a href="#shipped">{{ _("Shipped") }}</a></li>
-<li><a href="#changes">{{ _("Changes") }}</a></li>
 <li><a href="#faq">{{ _("FAQ") }}</a></li>
 </ol>
 </aside>
@@ -171,26 +170,6 @@
 <a class="more" href="{{ gh }}/awesome-pqc">{{ _("Sources: awesome-pqc") }}</a>
 </section>
 </div>
-
-<section id="changes" class="plain">
-<header class="dsec-h">
-{%- set n_feed = feed["items"]|length %}
-<div><p class="label">{{ _("Changes") }}</p><h2>{{ (_("%(n)d change in the %(days)d days to %(until)s") if n_feed == 1 else _("%(n)d changes in the %(days)d days to %(until)s"))|format(n=n_feed, days=feed.days, until=feed.until) }}</h2></div>
-<a class="more" href="{{ gh }}">{{ _("On GitHub") }}</a>
-</header>
-{%- set repo_links %}{% for r in feed.repos %}<a href="{{ gh }}/{{ r }}">{{ r }}</a>{{ _(" and ") if not loop.last }}{% endfor %}{% endset %}
-<p class="sub">{{ _("Commits to %s, the sources this page is checked against.")|format(repo_links) }}</p>
-{%- if feed["items"] %}
-<ul class="feed">
-{%- for c in feed["items"][:10] %}
-<li><time datetime="{{ c.date }}">{{ c.date }}</time><span class="tag">{{ c.repo }}</span><a href="{{ c.url }}">{{ c.title }}</a></li>
-{%- endfor %}
-</ul>
-{%- if n_feed > 10 %}<p class="sources">{{ _("and %d more.")|format(n_feed - 10) }}</p>{% endif %}
-{%- else %}
-<p>{{ _("No changes in that window.") }}</p>
-{%- endif %}
-</section>
 
 <section id="faq" class="plain">
 <header class="dsec-h">

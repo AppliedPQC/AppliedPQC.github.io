@@ -170,7 +170,12 @@
     width: 19rem; padding: 0.4rem; border: 1px solid var(--rule); border-radius: 8px;
     background: var(--surface); box-shadow: var(--shadow-1);
   }
-  .menu-panel.wide { width: 22rem; }
+  .menu-panel.inv { width: 34rem; padding: 0.5rem; }
+  .menu-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .menu-foot { margin-top: 0.4rem; padding-top: 0.3rem; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.2rem; }
+  .menu-foot .menu-h { flex-basis: 100%; }
+  .menu-panel .menu-foot a { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.7rem; font-size: 0.85rem; font-weight: 500; }
+  .menu-panel .menu-foot em { margin-top: 0; }
   .menu-panel a { display: block; padding: 0.55rem 0.7rem; border-radius: 5px; color: var(--fg); }
   .menu-panel a:hover, .menu-panel a[aria-current] { background: var(--bg-muted); }
   .menu-panel strong { display: block; font-size: 0.9rem; font-weight: 600; }
@@ -342,7 +347,8 @@
     .search { order: 3; max-width: none; }
     .menu { position: static; }
     .topbar-inner { position: relative; }
-    .menu-panel, .menu-panel.wide { left: 1.1rem; right: 1.1rem; width: auto; top: auto; margin-top: 0.5rem; }
+    .menu-panel, .menu-panel.inv { left: 1.1rem; right: 1.1rem; width: auto; top: auto; margin-top: 0.5rem; }
+    .menu-cols { grid-template-columns: 1fr; }
   }
 
   h1, h2, h3 { line-height: 1.2; letter-spacing: -0.025em; font-weight: 700; }

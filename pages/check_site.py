@@ -82,7 +82,7 @@ def main():
     check(toc is not None, "landing page lost its contents")
     if toc:
         targets = re.findall(r'href="#([^"]+)"', toc.group(0))
-        check(len(targets) >= 6, "landing page contents has only %d entries" % len(targets))
+        check(len(targets) >= 5, "landing page contents has only %d entries" % len(targets))
         for t in targets:
             check(re.search(r'<section id="%s"[ >]' % re.escape(t), index) is not None,
                   "landing page contents links to #%s, which is not a section" % t)
