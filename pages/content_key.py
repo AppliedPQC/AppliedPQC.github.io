@@ -9,7 +9,8 @@ current. Keying the freshness check on the book alone means an edit to a
 sourced post never triggers a rebuild -- the site simply stays stale.
 
 Prints a single sha256 digest over the book commit and the head commit of every
-repository named in the sources file. A source that cannot be read yields a
+repository named in the sources file, and of the repositories the landing
+page's change feed reads. A source that cannot be read yields a
 value that matches no previous key, so the build runs rather than risk skipping
 a change it could not see.
 """
@@ -19,6 +20,8 @@ import json
 import os
 import sys
 import urllib.request
+
+import dashboard
 
 API = "https://api.github.com/repos/AppliedPQC/%s/commits/main"
 
@@ -47,7 +50,7 @@ def repos(sources_path):
 
 def main(book_sha, sources_path):
     parts = ["book:%s" % book_sha]
-    for repo in repos(sources_path):
+    for repo in sorted(set(repos(sources_path)) | set(dashboard.FEED_REPOS)):
         try:
             parts.append("%s:%s" % (repo, head(repo)))
         except Exception as exc:  # network, rate limit, renamed repo

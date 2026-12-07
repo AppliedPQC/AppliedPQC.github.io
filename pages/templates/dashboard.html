@@ -1,0 +1,250 @@
+{% extends "page.html" %}
+{% block content %}
+<section class="band hero">
+<img class="hero-photo" src="photo-hero.webp" alt="" fetchpriority="high" width="1600" height="747">
+<div class="band-inner">
+<div>
+<p class="eyebrow">Applied <span class="pqc">PQC</span></p>
+<h1>Post-quantum cryptography, where it actually stands</h1>
+<p class="lede">Blockchains, TLS, the standards and the deadlines, each checked against primary sources. Scanners and datasets of our own are on the way.</p>
+<div class="cta">
+<a class="button" href="#chains">See where it stands</a>
+<a class="button ghost" href="book.html">Read the book</a>
+</div>
+<ul class="stats">
+<li><strong>{{ fig.n_ke_default }} of {{ fig.n_tls }}</strong><span>tracked TLS stacks with post-quantum key exchange on by default</span></li>
+<li><strong>{{ fig.shipped_chains|length }}</strong><span>chains with post-quantum keys shipped</span></li>
+{% if fig.next_deadline %}<li><strong>{{ fig.next_deadline[0] }}</strong><span>NIST deprecates RSA and ECC</span></li>{% endif %}
+<li><strong>{{ feed["items"]|length }}</strong><span>source changes in the last {{ feed.days }} days</span></li>
+</ul>
+</div>
+</div></section>
+
+<div class="dash">
+<aside class="onpage" aria-labelledby="onpage-h">
+<p class="onpage-h" id="onpage-h">Sections</p>
+<ol>
+<li><a href="#chains">Blockchains</a></li>
+<li><a href="#tls">TLS</a></li>
+<li><a href="#standards">Standards</a></li>
+<li><a href="#deadlines">Deadlines</a></li>
+<li><a href="#shipped">Shipped</a></li>
+<li><a href="#scanners">Scanners</a></li>
+<li><a href="#changes">Changes</a></li>
+<li><a href="#faq">Questions</a></li>
+<li><a href="#work">What we build</a></li>
+</ol>
+</aside>
+
+<section id="chains" class="dsec">
+<header class="dsec-h">
+<div><p class="kicker">Blockchains</p><h2>The most exposed chain has shipped the least</h2></div>
+<a class="more" href="#scanners">DeFi inventory: coming soon</a>
+</header>
+<ul class="figs">
+<li class="fig"><strong>&gt;34%</strong><span>of bitcoin sits behind a public key already on chain</span><a class="src" href="{{ bip361 }}">BIP-361, as of 1 March 2026</a></li>
+<li class="fig"><strong>{{ fig.shipped_chains|length }}</strong><span>chains with post-quantum keys shipped</span><span class="src">{{ fig.shipped_chains|join(", ") }}</span></li>
+<li class="fig warn"><strong>BN254</strong><span>to be treated as insecure, even against classical attackers</span><a class="src" href="{{ ef_bn254 }}">Ethereum Foundation, 6 December 2026</a></li>
+</ul>
+<table class="facts">
+<thead><tr><th>Chain</th><th>Where it is</th><th>What</th></tr></thead>
+<tbody>
+{%- for c in chains %}
+<tr><td><strong>{{ c.name }}</strong></td><td><span class="st {{ c.st }}">{{ c.status }}</span></td><td>{{ c.what }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+<div class="note">
+<p><strong>BN254.</strong> On 6 December 2026 the Ethereum Foundation said the curve <a href="{{ ef_bn254 }}">"should now be treated as insecure, including against classical, non-quantum attackers"</a>. It advises Tornado Cash users to withdraw over the coming weeks, notes that RAILGUN and Privacy Pools also depend on BN254, and asks rollups, bridges and applications that use BN254 proofs to re-examine their defence in depth. Ethereum L1, and ETH and tokens in ordinary wallets, are not affected.</p>
+</div>
+</section>
+
+<section id="tls" class="dsec">
+<header class="dsec-h">
+<div><p class="kicker">TLS</p><h2>Key exchange is on by default; certificates are next</h2></div>
+<a class="more" href="#scanners">Benchmarks: coming soon</a>
+</header>
+<ul class="figs">
+<li class="fig"><strong>{{ fig.n_ke_default }} of {{ fig.n_tls }}</strong><span>stacks below with post-quantum key exchange on by default</span><span class="src">counted from the table</span></li>
+<li class="fig"><strong>{{ fig.n_certs }} of {{ fig.n_tls }}</strong><span>support or default to post-quantum certificates</span><span class="src">counted from the table</span></li>
+<li class="fig"><strong>Q1 2027</strong><span>free Merkle Tree Certificates from Cloudflare's public CA</span><span class="src">Chrome's MTC root store phases in through Q3 2027</span></li>
+</ul>
+<table class="facts tls">
+<thead><tr><th>Who</th><th>Key exchange</th><th>Certificates</th></tr></thead>
+<tbody>
+{%- for r in tls %}
+<tr><td>{{ r.who }}</td><td data-label="Key exchange"><span class="st {{ r.ke[0] }}">{{ r.ke[1] }}</span> {{ r.ke[2] }}</td><td data-label="Certificates"><span class="st {{ r.cert[0] }}">{{ r.cert[1] }}</span> {{ r.cert[2] }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+<p class="sources">Specs: <a href="https://www.rfc-editor.org/rfc/rfc10024.html">RFC 10024</a> hybrid groups · <a href="https://www.rfc-editor.org/rfc/rfc9954.html">RFC 9954</a> framework · <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/">draft-ietf-tls-mlkem</a> ML-KEM alone, in the RFC Editor queue · <a href="https://www.rfc-editor.org/rfc/rfc10073.html">RFC 10073</a> composite certificates. NIST will revise its TLS guidelines, SP 800-52, to add post-quantum algorithms.</p>
+</section>
+
+<section id="standards" class="dsec">
+<header class="dsec-h">
+<div><p class="kicker">Standards</p><h2>{{ fig.n_fips_final }} of {{ fig.n_fips }} post-quantum FIPS are final</h2></div>
+<a class="more" href="https://csrc.nist.gov/Projects/post-quantum-cryptography">NIST project</a>
+</header>
+<div class="cols">
+<div>
+<table class="facts">
+<thead><tr><th>Standard</th><th>Algorithm</th><th>Type</th><th>Status</th></tr></thead>
+<tbody>
+{%- for s in standards_table %}
+<tr><td>{{ s.doc }}</td><td><strong>{{ s.alg }}</strong></td><td>{{ s.kind }}</td><td><span class="st {{ s.st }}">{{ s.status }}</span> {{ s.year }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+<p>Eight more signature schemes are in round 3 (<a href="https://csrc.nist.gov/pubs/ir/8610/final">NIST IR 8610</a>). HAWK was withdrawn in July 2026 after a key-recovery attack that <a href="https://www.anthropic.com/research/discovering-cryptographic-weaknesses">Anthropic's AI model found</a>; Falcon and ML-DSA are not affected.</p>
+<p>NSA's CNSA 2.0 accepts fewer: ML-KEM-1024, ML-DSA-87, and LMS or XMSS for firmware only. SLH-DSA is not approved for any use in US national security systems.</p>
+<p>China is choosing its own algorithms: 84 public-key candidates entered the first round of <a href="https://www.niccs.org.cn/symmbzyjy/tzgg/pc/content/2100859557292625920/content_2100859557292625920.html">its competition</a>, run by the Institute of Commercial Cryptography Standards, in September 2026, and the round ends in June 2027. China has set no migration deadline.</p>
+</div>
+<div>
+<table class="facts">
+<thead><tr><th>Where</th><th>Specification</th><th>What it adds</th></tr></thead>
+<tbody>
+{%- for where, spec, adds in protocols %}
+<tr><td>{{ where }}</td><td>{{ spec }}</td><td>{{ adds }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="deadlines" class="dsec">
+<header class="dsec-h">
+<div><p class="kicker">Deadlines</p><h2>2030 and 2035 are the dates that matter</h2></div>
+</header>
+<ol class="timeline">
+{%- for yr, hot, ev in deadlines %}
+<li{% if hot %} class="hot"{% endif %}><span class="yr">{{ yr }}</span><span class="ev">{{ ev }}</span></li>
+{%- endfor %}
+</ol>
+<p class="takeaway"><strong>Hybrid?</strong> BSI and ANSSI call for it, NCSC prefers pure post-quantum, NSA does not require it, NIST accepts both.</p>
+<p class="sources">Sources: <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547</a> · <a href="https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/">EO 14412</a> · <a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf">OMB M-26-15</a> · <a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">EU roadmap</a> · <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> · <a href="https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/faq-pqc/">ANSSI</a> · NSA CNSA 2.0 FAQ v2.2 · <a href="https://www.cyber.gov.au/publication/planning-for-post-quantum-cryptography">ASD</a> · <a href="https://cyber.gc.ca/en/guidance/cryptographic-algorithms-unclassified-protected-and-protected-b-information-itsp40111">ITSP.40.111</a> · <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic, OpenAI</a> · <a href="https://www.niccs.org.cn/symmbzyjy/tzgg/pc/content/2100859557292625920/content_2100859557292625920.html">ICCS</a></p>
+</section>
+
+<section id="shipped" class="dsec">
+<header class="dsec-h">
+<div><p class="kicker">Shipped</p><h2>What has shipped</h2></div>
+<a class="more" href="{{ gh }}/awesome-pqc">Sources: awesome-pqc</a>
+</header>
+<div class="tiles">
+{%- for title, lead, items in shipped %}
+<div class="tile">
+<h3>{{ title }}</h3>
+{%- if lead %}<p>{{ lead }}</p>{% endif %}
+<ul>
+{%- for i in items %}
+<li>{{ i }}</li>
+{%- endfor %}
+</ul>
+</div>
+{%- endfor %}
+</div>
+</section>
+
+<section id="scanners" class="dsec">
+<header class="dsec-h">
+<div><p class="kicker">Scanners and datasets</p><h2>Coming soon</h2></div>
+</header>
+<p class="sub">Numbers we measure ourselves, published with the data and the code that produced them. None is published yet; each card says how far it has got.</p>
+<div class="tiles">
+{%- for s in coming %}
+<div class="tile soon">
+<p class="meta"><span class="tag">{{ s.area }}</span><span class="st wait">{{ s.stage }}</span></p>
+<h3>{% if s.link %}<a href="{{ s.link }}">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}</h3>
+<p>{{ s.what }}</p>
+{%- if s.first %}<p class="first">{{ s.first }}</p>{% endif %}
+</div>
+{%- endfor %}
+</div>
+<h3 class="today-h">Scan your own code today</h3>
+<p class="sub">Open-source scanners from <a href="{{ gh }}/awesome-pqc">awesome-pqc</a>. A clean scan is not proof: it means nothing matched, not that nothing is there.</p>
+<ul class="reading">
+{%- for name, url, what in today %}
+<li><a href="{{ url }}">{{ name }}</a> <span>{{ what }}</span></li>
+{%- endfor %}
+</ul>
+</section>
+
+<section id="changes" class="dsec">
+<header class="dsec-h">
+<div><p class="kicker">Changes</p><h2>{{ feed["items"]|length }} change{{ "" if feed["items"]|length == 1 else "s" }} in the {{ feed.days }} days to {{ feed.until }}</h2></div>
+<a class="more" href="{{ gh }}">On GitHub</a>
+</header>
+<p class="sub">Commits to {% for r in feed.repos %}<a href="{{ gh }}/{{ r }}">{{ r }}</a>{{ " and " if not loop.last }}{% endfor %}, the sources this page is checked against.</p>
+{%- if feed["items"] %}
+<ul class="feed">
+{%- for c in feed["items"][:10] %}
+<li><time datetime="{{ c.date }}">{{ c.date }}</time><span class="tag">{{ c.repo }}</span><a href="{{ c.url }}">{{ c.title }}</a></li>
+{%- endfor %}
+</ul>
+{%- if feed["items"]|length > 10 %}<p class="sources">and {{ feed["items"]|length - 10 }} more.</p>{% endif %}
+{%- else %}
+<p>No changes in that window.</p>
+{%- endif %}
+</section>
+
+<section id="faq" class="dsec">
+<header class="dsec-h">
+<div><p class="kicker">Questions</p><h2>What to do now, and what people ask</h2></div>
+</header>
+<div class="cols">
+<div>
+<p class="takeaway"><strong>Key exchange first.</strong> Shor's algorithm on a quantum computer recovers private keys from RSA, ECDSA, EdDSA, Diffie-Hellman and X25519 public keys. Traffic recorded now can be decrypted later: <em>harvest now, decrypt later</em>. Signatures can wait longer, except long-lived keys such as firmware roots.</p>
+<ol class="steps">
+<li><strong>Inventory.</strong> Find every use of RSA and elliptic curves. A clean scan is not proof.</li>
+<li><strong>Hybrid key exchange.</strong> Turn it on, and check middleboxes accept the larger handshake.</li>
+<li><strong>Test vectors.</strong> Test against NIST's ACVP vectors, not against yourself.</li>
+<li><strong>Signatures.</strong> Private PKI: ML-DSA certificates work today. Public: Merkle Tree Certificates, free from Cloudflare from Q1 2027.</li>
+</ol>
+</div>
+<div>
+{%- for q, a in faq %}
+<details>
+<summary>{{ q }}</summary>
+<p>{{ a }}</p>
+</details>
+{%- endfor %}
+</div>
+</div>
+</section>
+</div>
+
+<section id="work" class="band tint"><div class="band-inner">
+<h2>What we build</h2>
+<p class="sub">The list, the book, implementations of all four standards, and research.</p>
+<div class="pills" data-pills="all">
+  <button class="pill" type="button" data-cat="all" aria-pressed="true">All</button>
+  <button class="pill" type="button" data-cat="deploy" aria-pressed="false">Deploy</button>
+  <button class="pill" type="button" data-cat="standard" aria-pressed="false">Standards</button>
+  <button class="pill" type="button" data-cat="code" aria-pressed="false">Code</button>
+  <button class="pill" type="button" data-cat="research" aria-pressed="false">Research</button>
+</div>
+{% include "_work_cards.html" %}
+<p class="empty" hidden>Nothing matches that.</p>
+</div></section>
+{% include "_contributors.html" %}
+<script>
+(function () {
+  var links = document.querySelectorAll('.onpage a');
+  if (!('IntersectionObserver' in window) || !links.length) return;
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      links.forEach(function (a) { a.removeAttribute('aria-current'); });
+      var a = byId[e.target.id];
+      if (a) a.setAttribute('aria-current', 'true');
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  Object.keys(byId).forEach(function (id) {
+    var s = document.getElementById(id);
+    if (s) io.observe(s);
+  });
+})();
+</script>
+{% endblock %}
