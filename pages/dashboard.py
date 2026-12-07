@@ -232,9 +232,11 @@ def figures(today):
                 n_fips=len([s for s in STANDARDS if s["fips"]]), next_deadline=ahead[0] if ahead else None)
 
 
-PQB = "https://github.com/Balance0014/post-quantum-blockchains"
+PQB_REPO = "Balance0014/post-quantum-blockchains"
+PQB_PATH = "data/chains.json"
+PQB = "https://github.com/" + PQB_REPO
 PQB_SITE = "https://balance0014.github.io/post-quantum-blockchains/"
-PQB_DATA = "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/main/data/chains.json"
+PQB_DATA = "https://raw.githubusercontent.com/%s/main/%s" % (PQB_REPO, PQB_PATH)
 STAGES = [(5, "Mainnet default", "ok"), (4, "Mainnet opt-in", "sup"), (3, "Testnet", "wait"),
           (2, "Proposal", "wait"), (1, "Research", "none"), (0, "No public work", "none")]
 
