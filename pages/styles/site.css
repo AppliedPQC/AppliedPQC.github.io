@@ -145,6 +145,38 @@
     border: 1px solid var(--rule); border-radius: 999px; font-size: 0.85rem;
   }
   .topbar-links a.lang-switch:hover { color: var(--fg); border-color: var(--btn-border); }
+  .menu { position: relative; }
+  .menu summary {
+    list-style: none; cursor: pointer; color: var(--muted); font-weight: 500;
+    display: inline-flex; align-items: center; gap: 0.3rem;
+  }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu summary::after {
+    content: ""; width: 0.38rem; height: 0.38rem; margin-top: -0.2rem;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg);
+  }
+  .menu[open] summary::after { margin-top: 0.15rem; transform: rotate(-135deg); }
+  .menu summary:hover, .menu[open] summary, .menu summary.here { color: var(--fg); }
+  .menu summary.here { font-weight: 600; }
+  .menu-panel {
+    position: absolute; top: calc(100% + 0.7rem); right: 0; z-index: 30;
+    width: 19rem; padding: 0.4rem; border: 1px solid var(--rule); border-radius: 8px;
+    background: var(--surface); box-shadow: var(--shadow-1);
+  }
+  .menu-panel.wide { width: 22rem; }
+  .menu-panel a { display: block; padding: 0.55rem 0.7rem; border-radius: 5px; color: var(--fg); }
+  .menu-panel a:hover, .menu-panel a[aria-current] { background: var(--bg-muted); }
+  .menu-panel strong { display: block; font-size: 0.9rem; font-weight: 600; }
+  .menu-panel span { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 400; }
+  .menu-panel em {
+    display: inline-block; margin-top: 0.3rem; padding: 0 0.4rem; border: 1px solid var(--rule); border-radius: 3px;
+    font-style: normal; font-size: 0.68rem; font-weight: 600; color: var(--muted);
+  }
+  .menu-h {
+    margin: 0.5rem 0.7rem 0.2rem; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .menu-h:first-child { margin-top: 0.3rem; }
   .lang-switch svg { width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
   :lang(zh-Hans) em { font-style: normal; font-weight: 600; }
 
@@ -298,9 +330,12 @@
   /* On a phone the bar wraps to three rows, and pinning that costs a sixth of
      the screen for the whole scroll. Let it go by instead. */
   @media (max-width: 48rem) {
-    .topbar { position: static; }
+    .topbar { position: relative; }
     .topbar-inner { padding: 0.6rem 1.1rem; }
     .search { order: 3; max-width: none; }
+    .menu { position: static; }
+    .topbar-inner { position: relative; }
+    .menu-panel, .menu-panel.wide { left: 1.1rem; right: 1.1rem; width: auto; top: auto; margin-top: 0.5rem; }
   }
 
   h1, h2, h3 { line-height: 1.2; letter-spacing: -0.025em; font-weight: 700; }
