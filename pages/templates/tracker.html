@@ -2,7 +2,7 @@
 {% block content %}
 <section class="band hero pagehead" data-v="dark">
 <div class="band-inner">
-<p class="crumb"><a href="index.html">Home</a> / {{ crumb }}</p>
+<p class="crumb"><a href="{{ p }}index.html">{{ _("Home") }}</a> / {{ crumb }}</p>
 <p class="label">{{ label }}</p>
 <h1>{{ heading }}</h1>
 <p class="lede">{{ lede }}</p>
@@ -13,12 +13,12 @@
 {% block body %}{% endblock %}
 </div>
 <section class="ctaband"><div>
-<p class="label">Migration loop</p>
-<h2>Six post-quantum questions. One continuous loop.</h2>
-<p>Where it runs, what has moved, what negotiates, what cannot move, what a standard change breaks, and what it costs.</p>
+<p class="label">{{ _("Migration loop") }}</p>
+<h2>{{ _("Six post-quantum questions. One continuous loop.") }}</h2>
+<p>{{ _("Where it runs, what has moved, what negotiates, what cannot move, what a standard change breaks, and what it costs.") }}</p>
 <div class="cta">
-<a class="button arrow" href="index.html#agility">See the six questions</a>
-<a class="button ghost" href="scanners.html">Scanners, coming soon</a>
+<a class="button arrow" href="{{ p }}index.html#agility">{{ _("See the six questions") }}</a>
+<a class="button ghost" href="{{ p }}scanners.html">{{ _("Scanners, coming soon") }}</a>
 </div>
 </div></section>
 {% endblock %}

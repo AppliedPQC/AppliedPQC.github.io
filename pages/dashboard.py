@@ -2,18 +2,12 @@
 figures, a table and its sources.
 
 The figures above each table are counted from the table's own rows, so a
-headline cannot disagree with the rows under it. Only the change feed is
-fetched, from the GitHub API at build time.
+headline cannot disagree with the rows under it. The full chain list is read
+at build time from Post-Quantum Blockchains, whose data is CC BY 4.0.
 """
 
-import datetime
 import json
-import os
 import urllib.request
-
-GH_API = "https://api.github.com"
-FEED_REPOS = ("awesome-pqc", "pqc-research")
-FEED_DAYS = 7
 
 EF_BN254 = "https://blog.ethereum.org/2026/12/06/bn254-security-warning"
 BIP361 = "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
@@ -26,7 +20,7 @@ CHAINS = [
               "validator keys (EIP-8450) and an ECDSA freeze (EIP-8425) proposed."),
     dict(name="GOAT Network", st="wait", status="In progress",
          what="Bitcoin L2. Consensus keys moving to ML-DSA-65, bridge to a hash-based STARK verifier."),
-    dict(name="Cosmos", st="ok", status="Released code", what="SDK v0.55: opt-in ML-DSA-65 keys."),
+    dict(name="Cosmos SDK", st="ok", status="Released code", what="SDK v0.55: opt-in ML-DSA-65 keys."),
     dict(name="Algorand", st="ok", status="Mainnet", what="Falcon-1024 accounts."),
     dict(name="NEAR", st="ok", status="Mainnet", what="ML-DSA-65 access keys."),
 ]
@@ -229,41 +223,45 @@ FAQ = [
 
 def figures(today):
     """Headline numbers, each counted from the rows it summarises."""
-    shipped_chains = [c["name"] for c in CHAINS if c["st"] == "ok"]
     ke_default = [r for r in TLS if r["ke"][0] == "ok"]
     certs = [r for r in TLS if r["cert"][0] in ("ok", "sup")]
     fips_final = [s for s in STANDARDS if s["fips"] and s["st"] == "ok"]
     ahead = [d for d in DEADLINES if d[0] >= today.year and d[1]]
-    return dict(shipped_chains=shipped_chains, n_tls=len(TLS), n_ke_default=len(ke_default),
+    return dict(n_tls=len(TLS), n_ke_default=len(ke_default),
                 n_certs=len(certs), n_fips_final=len(fips_final),
                 n_fips=len([s for s in STANDARDS if s["fips"]]), next_deadline=ahead[0] if ahead else None)
 
 
-def _get(path):
-    request = urllib.request.Request(GH_API + path, headers={"Accept": "application/vnd.github+json"})
-    token = os.environ.get("GITHUB_TOKEN")
-    if token:
-        request.add_header("Authorization", "Bearer " + token)
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+PQB = "https://github.com/Balance0014/post-quantum-blockchains"
+PQB_SITE = "https://balance0014.github.io/post-quantum-blockchains/"
+PQB_DATA = "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/main/data/chains.json"
+STAGES = [(5, "Mainnet default", "ok"), (4, "Mainnet opt-in", "sup"), (3, "Testnet", "wait"),
+          (2, "Proposal", "wait"), (1, "Research", "none"), (0, "No public work", "none")]
 
 
-def changes(now=None):
-    """Commits to the sourcing repositories' main branches in the last FEED_DAYS days."""
-    now = now or datetime.datetime.now(datetime.timezone.utc)
-    since = now - datetime.timedelta(days=FEED_DAYS)
-    items = []
+def all_chains():
+    """Every chain in Post-Quantum Blockchains, most advanced first."""
     try:
-        for repo in FEED_REPOS:
-            for c in _get("/repos/AppliedPQC/%s/commits?sha=main&per_page=100&since=%s"
-                          % (repo, since.strftime("%Y-%m-%dT%H:%M:%SZ"))):
-                title = c["commit"]["message"].split("\n", 1)[0]
-                if title.startswith("Merge "):
-                    continue
-                when = c["commit"]["committer"]["date"]
-                items.append(dict(repo=repo, title=title, url=c["html_url"], date=when[:10], when=when))
+        with urllib.request.urlopen(PQB_DATA, timeout=30) as response:
+            data = json.load(response)
     except Exception as exc:
-        raise SystemExit("could not read the change feed from GitHub\n%s" % exc)
-    items.sort(key=lambda i: i["when"], reverse=True)
-    return dict(items=items, since=since.date().isoformat(), until=now.date().isoformat(), days=FEED_DAYS,
-                repos=FEED_REPOS)
+        raise SystemExit("could not read %s\n%s" % (PQB_DATA, exc))
+    if data.get("schema_version") != 1:
+        raise SystemExit("%s changed schema to %r" % (PQB_DATA, data.get("schema_version")))
+    labels = {n: (label, st) for n, label, st in STAGES}
+    rows = []
+    for c in data["chains"]:
+        if c["stage"] not in labels or c["stage_label"] != labels[c["stage"]][0]:
+            raise SystemExit("%s: stage %r %r is not one of %s" % (c["name"], c["stage"], c["stage_label"], STAGES))
+        rows.append(dict(name=c["name"], zh_name=c.get("zh_name") or c["name"], ticker=c.get("ticker") or "",
+                         layer=c.get("layer") or "", stage=c["stage"], label=labels[c["stage"]][0],
+                         st=labels[c["stage"]][1], algo=c["algo"], rank=c.get("mcap_rank"),
+                         reviewed=c["last_reviewed"], source=(c.get("sources") or [None])[0]))
+    rows.sort(key=lambda r: (-r["stage"], r["rank"] or 10 ** 6, r["name"].lower()))
+    ranked = [r for r in rows if r["rank"]]
+    return dict(rows=rows, stages=[dict(n=n, label=label, count=sum(1 for r in rows if r["stage"] == n))
+                                   for n, label, _ in STAGES],
+                n_mainnet=sum(1 for r in rows if r["stage"] >= 4),
+                n_default=sum(1 for r in rows if r["stage"] == 5),
+                n_ranked=len(ranked), ranked_mainnet=[r["name"] for r in ranked if r["stage"] >= 4],
+                reviewed=max(r["reviewed"] for r in rows), repo=PQB, site=PQB_SITE)

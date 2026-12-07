@@ -22,16 +22,24 @@
         </div>
       </details>
       <details class="menu" data-menu>
-        <summary{% if here == 'inventory' %} class="here"{% endif %}>{{ _("Inventory") }}</summary>
-        <div class="menu-panel wide">
-          <p class="menu-h">{{ _("Where it stands") }}</p>
-          <a href="blockchains.html"><strong>{{ _("Blockchains") }}</strong><span>{{ _("Which chains have shipped post-quantum keys") }}</span></a>
-          <a href="tls.html"><strong>TLS</strong><span>{{ _("Key exchange and certificates, stack by stack") }}</span></a>
-          <a href="index.html#standards"><strong>{{ _("Standards") }}</strong><span>{{ _("NIST, IETF and CNSA 2.0 status") }}</span></a>
-          <p class="menu-h">{{ _("Scanners and datasets") }}</p>
-          <a href="scanners.html"><strong>{{ _("Scan your own code") }}</strong><span>{{ _("Open-source scanners that export a CBOM") }}</span></a>
-          <a href="scanners.html"><strong>{{ _("DeFi inventory") }}</strong><span>{{ _("A CBOM for each protocol") }}</span><em>{{ _("Coming soon") }}</em></a>
-          <a href="https://github.com/AppliedPQC/pqc-tls-bench"><strong>pqc-tls-bench</strong><span>{{ _("Handshake cost of post-quantum TLS") }}</span><em>{{ _("Coming soon") }}</em></a>
+        <summary{% if here in ('blockchains', 'tls', 'scanners') %} class="here"{% endif %}>{{ _("Inventory") }}</summary>
+        <div class="menu-panel inv">
+          <div class="menu-cols">
+            <div>
+              <p class="menu-h">{{ _("Who has moved") }}</p>
+              <a href="{{ p }}blockchains.html"{% if here == 'blockchains' %} aria-current="page"{% endif %}><strong>{{ _("Blockchains") }}</strong><span>{{ _("Which chains let holders sign post-quantum") }}</span></a>
+              <a href="{{ p }}tls.html"{% if here == 'tls' %} aria-current="page"{% endif %}><strong>TLS</strong><span>{{ _("Which stacks negotiate ML-KEM, and which issue post-quantum certificates") }}</span></a>
+            </div>
+            <div>
+              <p class="menu-h">{{ _("Check your own") }}</p>
+              <a href="{{ p }}scanners.html"{% if here == 'scanners' %} aria-current="page"{% endif %}><strong>{{ _("Scanners") }}</strong><span>{{ _("Open-source tools that find RSA and ECC in code and export a CBOM") }}</span></a>
+            </div>
+          </div>
+          <div class="menu-foot">
+            <p class="menu-h">{{ _("Our datasets, in progress") }}</p>
+            <a href="{{ p }}scanners.html#building">{{ _("DeFi CBOM") }}<em>{{ _("Design") }}</em></a>
+            <a href="{{ p }}scanners.html#building">{{ _("TLS handshake cost") }}<em>{{ _("Harness built") }}</em></a>
+          </div>
         </div>
       </details>
       <details class="menu" data-menu>

@@ -112,18 +112,6 @@ RAW = "https://raw.githubusercontent.com/AppliedPQC/AppliedPQC/main/sage/playgro
 BOOT = ('import urllib.request\n'
         'exec(urllib.request.urlopen("%s").read())' % RAW)
 
-STANDARDS = [
-    dict(name="ML-KEM", fips="FIPS 203", art="lattice",
-         blurb="21 of 21 algorithms. Key encapsulation at 512, 768 and 1024."),
-    dict(name="ML-DSA", fips="FIPS 204", art="ntt",
-         blurb="49 of 49 algorithms. Signatures at 44, 65 and 87."),
-    dict(name="SLH-DSA", fips="FIPS 205", art="merkle",
-         blurb="25 of 25 algorithms, all twelve approved parameter sets."),
-    dict(name="FN-DSA", fips="FIPS 206", art="gaussian",
-         blurb="18 of 18 Falcon algorithms. Still in development at NIST, so "
-               "validated against Falcon's own tests."),
-]
-
 env = Environment(loader=FileSystemLoader(TEMPLATES),
                   undefined=StrictUndefined,   # a typo'd variable fails the build
                   keep_trailing_newline=True)
@@ -446,7 +434,7 @@ def main():
 
     who = authors()
     people = contributors(dest)
-    feed = dashboard.changes()
+    pqb = dashboard.all_chains()
     today = datetime.date.today()
     base = dict(gh=GH, site=SITE, css=css("site.css"))
 
@@ -523,64 +511,60 @@ def main():
         ld = json.loads(book_ld) if code == "en" else {
             "@context": "https://schema.org", "@graph": []}
         ld["@graph"].insert(0, home_ld(code, _(HOME_TITLE), _(HOME_DESC), home_page))
-        # The English home page is the dashboard; the Chinese one keeps the
-        # explainer until the dashboard is translated.
         home_ctx = dict(base, **i18n.chrome(code, "index.html"), title=_(HOME_TITLE),
-                        css=css("site.css", "home.css"), main_class="home", here="home",
-                        n_listings=n_listings, pages=pages, posts=posts,
-                        standards=STANDARDS, people=people,
+                        css=css("site.css", "home.css", "dashboard.css"),
+                        main_class="home", here="home", people=people,
                         description=_(HOME_DESC),
                         og_type="website", og_title=_(HOME_OG_TITLE),
-                        jsonld=json.dumps(ld, ensure_ascii=False, separators=(",", ":")))
-        if code == "en":
-            home_ctx.update(
-                css=css("site.css", "home.css", "dashboard.css"),
-                fig=dashboard.figures(today), feed=feed, chains=dashboard.CHAINS, tls=dashboard.TLS,
-                standards_table=dashboard.STANDARDS, protocols=dashboard.PROTOCOLS,
-                deadlines=dashboard.DEADLINES, shipped=dashboard.SHIPPED, coming=dashboard.COMING,
-                today=dashboard.TODAY, faq=dashboard.FAQ, ef_bn254=dashboard.EF_BN254, agility=dashboard.AGILITY, stages=dashboard.LOOP, surfaces=dashboard.SURFACES,
-                bip361=dashboard.BIP361, today_year=today.year,
-                days_left=max(0, (datetime.date(2031, 1, 1) - today).days),
-                checked=datetime.date(*HOME_CHECKED).strftime("%-d %B %Y"))
-            template = "dashboard.html"
-        else:
-            template = "home.html"
+                        jsonld=json.dumps(ld, ensure_ascii=False, separators=(",", ":")),
+                        fig=dashboard.figures(today), chains=dashboard.CHAINS, pqb=pqb,
+                        tls=dashboard.TLS, standards_table=dashboard.STANDARDS,
+                        protocols=dashboard.PROTOCOLS, deadlines=dashboard.DEADLINES,
+                        shipped=dashboard.SHIPPED, coming=dashboard.COMING, today=dashboard.TODAY,
+                        faq=dashboard.FAQ, ef_bn254=dashboard.EF_BN254, agility=dashboard.AGILITY,
+                        stages=dashboard.LOOP, surfaces=dashboard.SURFACES, bip361=dashboard.BIP361,
+                        today_year=today.year,
+                        days_left=max(0, (datetime.date(2031, 1, 1) - today).days),
+                        checked=("%d年%d月%d日" % HOME_CHECKED if code == "zh"
+                                 else datetime.date(*HOME_CHECKED).strftime("%-d %B %Y")))
         open(os.path.join(dest, pre + "index.html"), "w").write(
-            env.get_template(template).render(home_ctx))
-        if code == "en":
-            fig = home_ctx["fig"]
-            trackers = [
-                ("blockchains.html", "Blockchains", "Blockchains",
-                 "The most exposed chain has shipped the least",
-                 "Bitcoin has the most value behind exposed public keys and the least shipped. "
-                 "%d chains already accept post-quantum keys, and the Ethereum Foundation now says "
-                 "BN254 should be treated as insecure." % len(fig["shipped_chains"]),
-                 "Post-Quantum Blockchains: Who Has Shipped",
-                 "Which blockchains have shipped post-quantum keys, how much bitcoin sits behind "
-                 "exposed public keys, and the BN254 advisory, checked against primary sources."),
-                ("tls.html", "TLS", "TLS",
-                 "Key exchange is on by default; certificates are next",
-                 "Hybrid ML-KEM key exchange ships on by default in browsers, operating systems and "
-                 "CDNs. Post-quantum certificates are the harder half: larger signatures, and a "
-                 "public PKI that is only starting to move.",
-                 "Post-Quantum TLS: Key Exchange and Certificates",
-                 "Post-quantum key exchange and certificates in %d TLS stacks, default or "
-                 "supported, with the RFCs behind them." % fig["n_tls"]),
-                ("scanners.html", "Scanners", "Scanners and datasets",
-                 "Coming soon: inventories you can check",
-                 "Numbers we measure ourselves, published with the data and the code that "
-                 "produced them. None is published yet; until then, open-source scanners you "
-                 "can run on your own code today.",
-                 "Post-Quantum Scanners and Datasets",
-                 "The post-quantum inventories AppliedPQC is building, how far each has got, and "
-                 "open-source scanners that export a CBOM today."),
-            ]
-            for page, crumb, label, heading, lede, title, desc in trackers:
-                open(os.path.join(dest, page), "w").write(env.get_template(page).render(
-                    home_ctx, **i18n.chrome(code, page, counterpart=False),
-                    title="%s — %s" % (title, BRAND), description=desc, og_title=title,
-                    og_type="website", jsonld=None, here="inventory",
-                    crumb=crumb, label=label, heading=heading, lede=lede))
+            env.get_template("dashboard.html").render(home_ctx))
+
+        fig = home_ctx["fig"]
+        trackers = [
+            ("blockchains.html", _("Blockchains"), _("Blockchains"),
+             _("The most exposed chain has shipped the least"),
+             _("Bitcoin has the most value behind exposed public keys and the least shipped. "
+               "%(n)d of %(of)d chains already let holders sign post-quantum on mainnet, and the "
+               "Ethereum Foundation now says BN254 should be treated as insecure.")
+             % dict(n=pqb["n_mainnet"], of=len(pqb["rows"])),
+             _("Blockchains and Post-Quantum Signatures: Who Has Shipped"),
+             _("Every blockchain with a network of its own, staged by how close its holders are to "
+               "signing post-quantum, with the BN254 advisory and how much bitcoin sits behind "
+               "exposed public keys.")),
+            ("tls.html", "TLS", "TLS",
+             _("Key exchange is on by default; certificates are next"),
+             _("Hybrid ML-KEM key exchange ships on by default in browsers, operating systems and "
+               "CDNs. Post-quantum certificates are the harder half: larger signatures, and a "
+               "public PKI that is only starting to move."),
+             _("Post-Quantum TLS: Key Exchange and Certificates"),
+             _("Post-quantum key exchange and certificates in %d TLS stacks, default or "
+               "supported, with the RFCs behind them.") % fig["n_tls"]),
+            ("scanners.html", _("Scanners"), _("Scanners and datasets"),
+             _("Coming soon: inventories you can check"),
+             _("Numbers we measure ourselves, published with the data and the code that "
+               "produced them. None is published yet; until then, open-source scanners you "
+               "can run on your own code today."),
+             _("Post-Quantum Scanners and Datasets"),
+             _("The post-quantum inventories AppliedPQC is building, how far each has got, and "
+               "open-source scanners that export a CBOM today.")),
+        ]
+        for page, crumb, label, heading, lede, ttl, desc in trackers:
+            open(os.path.join(dest, pre + page), "w").write(env.get_template(page).render(
+                home_ctx, **i18n.chrome(code, page),
+                title="%s — %s" % (ttl, BRAND), description=desc, og_title=ttl,
+                og_type="website", jsonld=None, here=page[:-5],
+                crumb=crumb, label=label, heading=heading, lede=lede))
 
         # --- chapter pages ------------------------------------------------
         tpl = env.get_template("chapter.html")

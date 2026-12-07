@@ -1,80 +1,80 @@
 {% extends "page.html" %}
 {% block content %}
+{%- set of = _("%(n)d of %(of)d") %}
 <section class="band hero" data-v="dark">
 <div class="band-inner">
 <div class="hero-copy">
-<p class="label">Post-quantum migration</p>
-<h1>Find the cryptography a quantum computer will break. Then replace it.</h1>
-<p class="lede">On a large enough quantum computer, Shor's algorithm breaks RSA and elliptic curves, SM2 included. NIST deprecates them after 2030 and disallows them after 2035. We show where they still run, which connections really negotiate ML-KEM, what cannot be upgraded, and what the switch to post-quantum costs.</p>
+<p class="label">{{ _("Post-quantum migration") }}</p>
+<h1>{{ _("Find the cryptography a quantum computer will break. Then replace it.") }}</h1>
+<p class="lede">{{ _("On a large enough quantum computer, Shor's algorithm breaks RSA and elliptic curves, SM2 included. NIST deprecates them after 2030 and disallows them after 2035. We show where they still run, which connections really negotiate ML-KEM, what cannot be upgraded, and what the switch to post-quantum costs.") }}</p>
 <div class="cta">
-<a class="button arrow" href="#agility">Plan the migration</a>
-<a class="button ghost" href="scanners.html">Scanners, coming soon</a>
+<a class="button arrow" href="#agility">{{ _("Plan the migration") }}</a>
+<a class="button ghost" href="{{ p }}scanners.html">{{ _("Scanners, coming soon") }}</a>
 </div>
 </div>
 <ul class="hero-figs">
-<li><strong>{{ fig.n_fips_final }} of {{ fig.n_fips }}</strong><span>post-quantum FIPS final: ML-KEM, ML-DSA, SLH-DSA</span></li>
-<li><strong>{{ fig.n_ke_default }} of {{ fig.n_tls }}</strong><span>tracked TLS stacks use hybrid ML-KEM by default</span></li>
-<li><strong>&gt;34%</strong><span>of bitcoin behind a public key already on chain</span></li>
-<li><strong data-days>{{ days_left }}</strong><span>days until RSA and ECC are deprecated</span></li>
+<li><strong>{{ of|format(n=fig.n_fips_final, of=fig.n_fips) }}</strong><span>{{ _("post-quantum FIPS final: ML-KEM, ML-DSA, SLH-DSA") }}</span></li>
+<li><strong>{{ of|format(n=fig.n_ke_default, of=fig.n_tls) }}</strong><span>{{ _("tracked TLS stacks use hybrid ML-KEM by default") }}</span></li>
+<li><strong>&gt;34%</strong><span>{{ _("of bitcoin behind a public key already on chain") }}</span></li>
+<li><strong data-days>{{ days_left }}</strong><span>{{ _("days until RSA and ECC are deprecated") }}</span></li>
 </ul>
-<figure class="arch" aria-label="What we are building: discovery surfaces feed a CBOM of quantum-vulnerable and post-quantum cryptography, which drives the migration">
+<figure class="arch" aria-label="{{ _("What we are building: discovery surfaces feed a CBOM of quantum-vulnerable and post-quantum cryptography, which drives the migration") }}">
 <ol class="arch-top">
 {%- for st in stages %}
-<li><a href="#agility">{{ st.stage }}<small>{{ st.sub }}</small></a></li>
+<li><a href="#agility">{{ _(st.stage) }}<small>{{ _(st.sub) }}</small></a></li>
 {%- endfor %}
 </ol>
 <div class="arch-bus" aria-hidden="true"></div>
 <div class="arch-mid">
-<p class="arch-side">Self-inventory<span>run it on your own systems</span></p>
-<div class="arch-core"><strong>CBOM</strong><span>every key and algorithm, quantum-safe or not</span></div>
-<p class="arch-side">Public datasets<span>published by AppliedPQC</span></p>
+<p class="arch-side">{{ _("Self-inventory") }}<span>{{ _("run it on your own systems") }}</span></p>
+<div class="arch-core"><strong>CBOM</strong><span>{{ _("every key and algorithm, quantum-safe or not") }}</span></div>
+<p class="arch-side">{{ _("Public datasets") }}<span>{{ _("published by AppliedPQC") }}</span></p>
 </div>
-<div class="arch-signals"><p>Cryptographic signals</p><p>RSA · ECDSA · SM2 · BN254 · ML-KEM · ML-DSA</p></div>
-<div class="arch-surfaces"><p>Discovery surfaces</p>
+<div class="arch-signals"><p>{{ _("Cryptographic signals") }}</p><p>RSA · ECDSA · SM2 · BN254 · ML-KEM · ML-DSA</p></div>
+<div class="arch-surfaces"><p>{{ _("Discovery surfaces") }}</p>
 <ul>
 {%- for x in surfaces %}
-<li>{{ x }}</li>
+<li>{{ _(x) }}</li>
 {%- endfor %}
 </ul></div>
-<figcaption>What we are building. None of it is published yet: <a href="scanners.html">status of each part</a>.</figcaption>
+<figcaption>{{ _("What we are building. None of it is published yet: <a href=\"%s\">status of each part</a>.")|format(p ~ "scanners.html") }}</figcaption>
 </figure>
 </div>
 </section>
 
 <div class="dash">
 <aside class="onpage" aria-labelledby="onpage-h">
-<p class="onpage-h" id="onpage-h">Sections</p>
+<p class="onpage-h" id="onpage-h">{{ _("Sections") }}</p>
 <ol>
-<li><a href="#agility">Migration loop</a></li>
-<li><a href="#standards">Standards</a></li>
-<li><a href="#deadlines">Deadlines</a></li>
-<li><a href="#shipped">Shipped</a></li>
-<li><a href="#changes">Changes</a></li>
-<li><a href="#faq">FAQ</a></li>
+<li><a href="#agility">{{ _("Migration loop") }}</a></li>
+<li><a href="#standards">{{ _("Standards") }}</a></li>
+<li><a href="#deadlines">{{ _("Deadlines") }}</a></li>
+<li><a href="#shipped">{{ _("Shipped") }}</a></li>
+<li><a href="#faq">{{ _("FAQ") }}</a></li>
 </ol>
 </aside>
 
 <section id="agility" class="plain">
 <header class="shead">
-<p class="label">Migration loop</p>
-<h2>Six post-quantum questions. One continuous loop.</h2>
-<p>Every move to post-quantum cryptography has to answer them, and answer them again when a standard changes. For each: what is public today, and what we are building.</p>
+<p class="label">{{ _("Migration loop") }}</p>
+<h2>{{ _("Six post-quantum questions. One continuous loop.") }}</h2>
+<p>{{ _("Every move to post-quantum cryptography has to answer them, and answer them again when a standard changes. For each: what is public today, and what we are building.") }}</p>
 </header>
 <div class="loop">
 {%- for st in stages %}
 <div class="stage s{{ loop.index }}">
-<p class="label ink">{{ st.stage }}</p>
-<h3>{{ st.title }}</h3>
+<p class="label ink">{{ _(st.stage) }}</p>
+<h3>{{ _(st.title) }}</h3>
 <ul class="chips">
-{%- for c in st.chips %}<li>{{ c }}</li>{% endfor %}
+{%- for c in st.chips %}<li>{{ _(c) }}</li>{% endfor %}
 </ul>
 {%- for i in st.qs %}{% set a = agility[i] %}
 <div class="q">
-<h4><span>{{ "%02d"|format(i + 1) }}</span> {{ a.q }}</h4>
-<p>{{ a.why }}</p>
+<h4><span>{{ "%02d"|format(i + 1) }}</span> {{ _(a.q) }}</h4>
+<p>{{ _(a.why) }}</p>
 <dl>
-<dt>Public today</dt><dd><a href="{{ a.now[1] }}">{{ a.now[0] }}</a></dd>
-<dt>Building</dt><dd><a href="scanners.html">{{ a.ours[0] }}</a> <span class="st {{ 'sup' if a.ours[1] == 'Harness built' else 'wait' }}">{{ a.ours[1] }}</span></dd>
+<dt>{{ _("Public today") }}</dt><dd><a href="{{ p ~ a.now[1] if a.now[1].endswith('.html') else a.now[1] }}">{{ _(a.now[0]) }}</a></dd>
+<dt>{{ _("Building") }}</dt><dd><a href="{{ p }}scanners.html">{{ _(a.ours[0]) }}</a> <span class="st {{ 'sup' if a.ours[1] == 'Harness built' else 'wait' }}">{{ _(a.ours[1]) }}</span></dd>
 </dl>
 </div>
 {%- endfor %}
@@ -85,40 +85,40 @@
 
 <div class="rows">
 <header class="shead">
-<p class="label">Where it stands</p>
-<h2>What is public today, checked against primary sources</h2>
+<p class="label">{{ _("Where it stands") }}</p>
+<h2>{{ _("What is public today, checked against primary sources") }}</h2>
 </header>
 <ul class="trackers">
-<li><a href="blockchains.html"><p class="label ink">Blockchains</p><strong>&gt;34%</strong><span>of bitcoin behind a public key already on chain; {{ fig.shipped_chains|length }} chains with post-quantum keys; BN254 now to be treated as insecure</span><em>{{ chains|length }} chains tracked</em></a></li>
-<li><a href="tls.html"><p class="label ink">TLS</p><strong>{{ fig.n_ke_default }} of {{ fig.n_tls }}</strong><span>tracked stacks use hybrid ML-KEM by default; {{ fig.n_certs }} support post-quantum certificates</span><em>{{ tls|length }} stacks tracked</em></a></li>
-<li><a href="scanners.html"><p class="label ink">Scanners</p><strong>{{ coming|length }} coming</strong><span>DeFi inventory, pqc-tls-bench and an adoption scan, plus open-source scanners you can run today</span><em>Status of each</em></a></li>
+<li><a href="{{ p }}blockchains.html"><p class="label ink">{{ _("Blockchains") }}</p><strong>&gt;34%</strong><span>{{ _("of bitcoin behind a public key already on chain; %d chains let holders sign post-quantum on mainnet; BN254 now to be treated as insecure")|format(pqb.n_mainnet) }}</span><em>{{ _("All %d chains")|format(pqb.rows|length) }}</em></a></li>
+<li><a href="{{ p }}tls.html"><p class="label ink">TLS</p><strong>{{ of|format(n=fig.n_ke_default, of=fig.n_tls) }}</strong><span>{{ _("tracked stacks use hybrid ML-KEM by default; %d support post-quantum certificates")|format(fig.n_certs) }}</span><em>{{ _("%d stacks tracked")|format(tls|length) }}</em></a></li>
+<li><a href="{{ p }}scanners.html"><p class="label ink">{{ _("Scanners") }}</p><strong>{{ _("%d coming")|format(coming|length) }}</strong><span>{{ _("DeFi inventory, pqc-tls-bench and an adoption scan, plus open-source scanners you can run today") }}</span><em>{{ _("Status of each") }}</em></a></li>
 </ul>
 
 <section id="standards" class="row">
 <div class="row-text">
-<p class="label">Standards</p>
-<h3>{{ fig.n_fips_final }} of {{ fig.n_fips }} post-quantum FIPS are final</h3>
-<p>Eight more signature schemes are in round 3 (<a href="https://csrc.nist.gov/pubs/ir/8610/final">NIST IR 8610</a>). HAWK was withdrawn in July 2026 after a key-recovery attack that <a href="https://www.anthropic.com/research/discovering-cryptographic-weaknesses">Anthropic's AI model found</a>; Falcon and ML-DSA are not affected.</p>
-<p>NSA's CNSA 2.0 accepts fewer: ML-KEM-1024, ML-DSA-87, and LMS or XMSS for firmware only. SLH-DSA is not approved for any use in US national security systems.</p>
-<p>China is choosing its own algorithms: 84 public-key candidates entered the first round of <a href="https://www.niccs.org.cn/symmbzyjy/tzgg/pc/content/2100859557292625920/content_2100859557292625920.html">its competition</a>, run by the Institute of Commercial Cryptography Standards, in September 2026, and the round ends in June 2027. China has set no migration deadline.</p>
-<a class="more" href="https://csrc.nist.gov/Projects/post-quantum-cryptography">NIST project</a>
+<p class="label">{{ _("Standards") }}</p>
+<h3>{{ _("%(n)d of %(of)d post-quantum FIPS are final")|format(n=fig.n_fips_final, of=fig.n_fips) }}</h3>
+<p>{{ _("Eight more signature schemes are in round 3 (<a href=\"https://csrc.nist.gov/pubs/ir/8610/final\">NIST IR 8610</a>). HAWK was withdrawn in July 2026 after a key-recovery attack that <a href=\"https://www.anthropic.com/research/discovering-cryptographic-weaknesses\">Anthropic's AI model found</a>; Falcon and ML-DSA are not affected.") }}</p>
+<p>{{ _("NSA's CNSA 2.0 accepts fewer: ML-KEM-1024, ML-DSA-87, and LMS or XMSS for firmware only. SLH-DSA is not approved for any use in US national security systems.") }}</p>
+<p>{{ _("China is choosing its own algorithms: 84 public-key candidates entered the first round of <a href=\"https://www.niccs.org.cn/symmbzyjy/tzgg/pc/content/2100859557292625920/content_2100859557292625920.html\">its competition</a>, run by the Institute of Commercial Cryptography Standards, in September 2026, and the round ends in June 2027. China has set no migration deadline.") }}</p>
+<a class="more" href="https://csrc.nist.gov/Projects/post-quantum-cryptography">{{ _("NIST project") }}</a>
 </div>
 <div class="row-panel"><div class="panel">
-<p class="panel-h">NIST<span>{{ standards_table|length }} documents</span></p>
+<p class="panel-h">NIST<span>{{ _("%d documents")|format(standards_table|length) }}</span></p>
 <table>
-<thead><tr><th>Standard</th><th>Algorithm</th><th>Status</th></tr></thead>
+<thead><tr><th>{{ _("Standard") }}</th><th>{{ _("Algorithm") }}</th><th>{{ _("Status") }}</th></tr></thead>
 <tbody>
 {%- for s in standards_table %}
-<tr><td>{{ s.doc }}</td><td>{{ s.alg }}<small>{{ s.kind }}</small></td><td><span class="st {{ s.st }}">{{ s.status }}</span> {{ s.year }}</td></tr>
+<tr><td>{{ _(s.doc) if s.doc == "FIPS to come" else s.doc }}</td><td>{{ s.alg }}<small>{{ _(s.kind) }}</small></td><td><span class="st {{ s.st }}">{{ _(s.status) }}</span> {{ s.year }}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
-<p class="panel-h sub2">Protocols<span>{{ protocols|length }} specifications</span></p>
+<p class="panel-h sub2">{{ _("Protocols") }}<span>{{ _("%d specifications")|format(protocols|length) }}</span></p>
 <table>
-<thead><tr><th>Where</th><th>Specification</th><th>What it adds</th></tr></thead>
+<thead><tr><th>{{ _("Where") }}</th><th>{{ _("Specification") }}</th><th>{{ _("What it adds") }}</th></tr></thead>
 <tbody>
 {%- for where, spec, adds in protocols %}
-<tr><td>{{ where }}</td><td>{{ spec }}</td><td class="wrap">{{ adds }}</td></tr>
+<tr><td>{{ _(where) if where == "US national security" else where }}</td><td>{{ spec }}</td><td class="wrap">{{ _(adds) }}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
@@ -127,23 +127,23 @@
 
 <section id="deadlines" class="row flip">
 <div class="row-text">
-<p class="label">Deadlines</p>
-<h3>2030 and 2035 are the dates that matter</h3>
-<p>NIST IR 8547 deprecates RSA, ECDSA and EdDSA after 2030 and disallows them after 2035. Governments have set their own dates around those two.</p>
-<p><strong>Hybrid?</strong> BSI and ANSSI call for it, NCSC prefers pure post-quantum, NSA does not require it, NIST accepts both.</p>
-<p class="sources">Sources: <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547</a> · <a href="https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/">EO 14412</a> · <a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf">OMB M-26-15</a> · <a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">EU roadmap</a> · <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> · <a href="https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/faq-pqc/">ANSSI</a> · NSA CNSA 2.0 FAQ v2.2 · <a href="https://www.cyber.gov.au/publication/planning-for-post-quantum-cryptography">ASD</a> · <a href="https://cyber.gc.ca/en/guidance/cryptographic-algorithms-unclassified-protected-and-protected-b-information-itsp40111">ITSP.40.111</a> · <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic, OpenAI</a> · <a href="https://www.niccs.org.cn/symmbzyjy/tzgg/pc/content/2100859557292625920/content_2100859557292625920.html">ICCS</a></p>
+<p class="label">{{ _("Deadlines") }}</p>
+<h3>{{ _("2030 and 2035 are the dates that matter") }}</h3>
+<p>{{ _("NIST IR 8547 deprecates RSA, ECDSA and EdDSA after 2030 and disallows them after 2035. Governments have set their own dates around those two.") }}</p>
+<p>{{ _("<strong>Hybrid?</strong> BSI and ANSSI call for it, NCSC prefers pure post-quantum, NSA does not require it, NIST accepts both.") }}</p>
+<p class="sources">{{ _("Sources:") }} <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547</a> · <a href="https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/">EO 14412</a> · <a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf">OMB M-26-15</a> · <a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">{{ _("EU roadmap") }}</a> · <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> · <a href="https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/faq-pqc/">ANSSI</a> · NSA CNSA 2.0 FAQ v2.2 · <a href="https://www.cyber.gov.au/publication/planning-for-post-quantum-cryptography">ASD</a> · <a href="https://cyber.gc.ca/en/guidance/cryptographic-algorithms-unclassified-protected-and-protected-b-information-itsp40111">ITSP.40.111</a> · <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic, OpenAI</a> · <a href="https://www.niccs.org.cn/symmbzyjy/tzgg/pc/content/2100859557292625920/content_2100859557292625920.html">ICCS</a></p>
 </div>
 <div class="row-panel"><div class="panel">
-<p class="panel-h">Until 1 January 2031<span>NIST IR 8547</span></p>
-<ol class="count" data-until="2031-01-01T00:00:00Z" aria-label="Time until 1 January 2031">
-<li><strong data-unit="d">{{ days_left }}</strong><span>days</span></li>
-<li><strong data-unit="h">00</strong><span>hours</span></li>
-<li><strong data-unit="m">00</strong><span>minutes</span></li>
-<li><strong data-unit="s">00</strong><span>seconds</span></li>
+<p class="panel-h">{{ _("Until 1 January 2031") }}<span>NIST IR 8547</span></p>
+<ol class="count" data-until="2031-01-01T00:00:00Z" aria-label="{{ _("Time until 1 January 2031") }}">
+<li><strong data-unit="d">{{ days_left }}</strong><span>{{ _("days") }}</span></li>
+<li><strong data-unit="h">00</strong><span>{{ _("hours") }}</span></li>
+<li><strong data-unit="m">00</strong><span>{{ _("minutes") }}</span></li>
+<li><strong data-unit="s">00</strong><span>{{ _("seconds") }}</span></li>
 </ol>
 <ol class="years">
 {%- for yr, hot, ev in deadlines %}
-<li class="{{ 'hot' if hot }}{{ ' past' if yr < today_year }}"><span class="yr">{{ yr }}</span><span class="ev">{{ ev }}</span></li>
+<li class="{{ 'hot' if hot }}{{ ' past' if yr < today_year }}"><span class="yr">{{ yr }}</span><span class="ev">{{ _(ev) }}</span></li>
 {%- endfor %}
 </ol>
 </div></div>
@@ -151,63 +151,45 @@
 
 <section id="shipped" class="row wide">
 <div class="row-text">
-<p class="label">Shipped</p>
-<h3>What has shipped</h3>
+<p class="label">{{ _("Shipped") }}</p>
+<h3>{{ _("What has shipped") }}</h3>
 </div>
 <div class="shipped">
 {%- for title, lead, items in shipped %}
 <div>
-<h4>{{ title }}</h4>
-{%- if lead %}<p>{{ lead }}</p>{% endif %}
+<h4>{{ _(title) }}</h4>
+{%- if lead %}<p>{{ _(lead) }}</p>{% endif %}
 <ul>
 {%- for i in items %}
-<li>{{ i }}</li>
+<li>{{ _(i) }}</li>
 {%- endfor %}
 </ul>
 </div>
 {%- endfor %}
 </div>
-<a class="more" href="{{ gh }}/awesome-pqc">Sources: awesome-pqc</a>
+<a class="more" href="{{ gh }}/awesome-pqc">{{ _("Sources: awesome-pqc") }}</a>
 </section>
 </div>
-
-<section id="changes" class="plain">
-<header class="dsec-h">
-<div><p class="label">Changes</p><h2>{{ feed["items"]|length }} change{{ "" if feed["items"]|length == 1 else "s" }} in the {{ feed.days }} days to {{ feed.until }}</h2></div>
-<a class="more" href="{{ gh }}">On GitHub</a>
-</header>
-<p class="sub">Commits to {% for r in feed.repos %}<a href="{{ gh }}/{{ r }}">{{ r }}</a>{{ " and " if not loop.last }}{% endfor %}, the sources this page is checked against.</p>
-{%- if feed["items"] %}
-<ul class="feed">
-{%- for c in feed["items"][:10] %}
-<li><time datetime="{{ c.date }}">{{ c.date }}</time><span class="tag">{{ c.repo }}</span><a href="{{ c.url }}">{{ c.title }}</a></li>
-{%- endfor %}
-</ul>
-{%- if feed["items"]|length > 10 %}<p class="sources">and {{ feed["items"]|length - 10 }} more.</p>{% endif %}
-{%- else %}
-<p>No changes in that window.</p>
-{%- endif %}
-</section>
 
 <section id="faq" class="plain">
 <header class="dsec-h">
-<div><p class="label">Questions</p><h2>What to do now, and what people ask</h2></div>
+<div><p class="label">{{ _("Questions") }}</p><h2>{{ _("What to do now, and what people ask") }}</h2></div>
 </header>
 <div class="cols">
 <div>
-<p class="takeaway"><strong>Key exchange first.</strong> Shor's algorithm on a quantum computer recovers private keys from RSA, ECDSA, EdDSA, Diffie-Hellman and X25519 public keys. Traffic recorded now can be decrypted later: <em>harvest now, decrypt later</em>. Signatures can wait longer, except long-lived keys such as firmware roots.</p>
+<p class="takeaway">{{ _("<strong>Key exchange first.</strong> Shor's algorithm on a quantum computer recovers private keys from RSA, ECDSA, EdDSA, Diffie-Hellman and X25519 public keys. Traffic recorded now can be decrypted later: <em>harvest now, decrypt later</em>. Signatures can wait longer, except long-lived keys such as firmware roots.") }}</p>
 <ol class="steps">
-<li><strong>Inventory.</strong> Find every use of RSA and elliptic curves. A clean scan is not proof.</li>
-<li><strong>Hybrid key exchange.</strong> Turn it on, and check middleboxes accept the larger handshake.</li>
-<li><strong>Test vectors.</strong> Test against NIST's ACVP vectors, not against yourself.</li>
-<li><strong>Signatures.</strong> Private PKI: ML-DSA certificates work today. Public: Merkle Tree Certificates, free from Cloudflare from Q1 2027.</li>
+<li>{{ _("<strong>Inventory.</strong> Find every use of RSA and elliptic curves. A clean scan is not proof.") }}</li>
+<li>{{ _("<strong>Hybrid key exchange.</strong> Turn it on, and check middleboxes accept the larger handshake.") }}</li>
+<li>{{ _("<strong>Test vectors.</strong> Test against NIST's ACVP vectors, not against yourself.") }}</li>
+<li>{{ _("<strong>Signatures.</strong> Private PKI: ML-DSA certificates work today. Public: Merkle Tree Certificates, free from Cloudflare from Q1 2027.") }}</li>
 </ol>
 </div>
 <div>
 {%- for q, a in faq %}
 <details>
-<summary>{{ q }}</summary>
-<p>{{ a }}</p>
+<summary>{{ _(q) }}</summary>
+<p>{{ _(a) }}</p>
 </details>
 {%- endfor %}
 </div>
@@ -216,12 +198,12 @@
 </div>
 
 <section class="ctaband"><div>
-<p class="label">Start here</p>
-<h2>Post-quantum migration starts with an inventory</h2>
-<p>The open-source scanners above work on your own code today, and the book covers what replaces each algorithm.</p>
+<p class="label">{{ _("Start here") }}</p>
+<h2>{{ _("Post-quantum migration starts with an inventory") }}</h2>
+<p>{{ _("Open-source scanners work on your own code today, and the book covers what replaces each algorithm.") }}</p>
 <div class="cta">
-<a class="button arrow" href="scanners.html">Scan your own code</a>
-<a class="button ghost" href="book.html">Read the book</a>
+<a class="button arrow" href="{{ p }}scanners.html">{{ _("Scan your own code") }}</a>
+<a class="button ghost" href="{{ p }}book.html">{{ _("Read the book") }}</a>
 </div>
 </div></section>
 
