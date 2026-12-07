@@ -267,3 +267,14 @@
   .shead p.label { color: #1c1918; margin-bottom: 1rem; }
   :root[data-theme="dark"] .label { border-color: #f6f1ea; box-shadow: 2px 2px 0 #f6f1ea; }
   :root[data-theme="dark"] .label.ink { box-shadow: 2px 2px 0 var(--teal-1); }
+  .hero-figs { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); max-width: 58rem; margin: 3.2rem auto 0; padding: 0; border-top: 1px solid #3a3431; border-bottom: 1px solid #3a3431; }
+  .hero-figs li { margin: 0; padding: 1.1rem 1rem; text-align: left; border-left: 1px solid #3a3431; }
+  .hero-figs li:first-child { border-left: 0; }
+  .hero-figs strong { display: block; font-family: var(--mono); font-weight: 400; font-size: 1.7rem; color: #bfe6e1; font-variant-numeric: tabular-nums; }
+  .hero-figs span { display: block; margin-top: 0.2rem; font-size: 0.82rem; color: #a39a91; }
+  .arch-top small { display: block; margin-top: 0.25rem; font-size: 0.66rem; font-weight: 400; text-transform: none; letter-spacing: 0; opacity: .75; }
+  @media (max-width: 40rem) {
+    .hero-figs { grid-template-columns: 1fr 1fr; }
+    .hero-figs li:nth-child(3) { border-left: 0; }
+    .hero-figs li:nth-child(n+3) { border-top: 1px solid #3a3431; }
+  }

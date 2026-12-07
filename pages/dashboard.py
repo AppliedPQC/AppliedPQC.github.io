@@ -181,13 +181,13 @@ AGILITY = [
 
 
 LOOP = [
-    dict(stage="Find", title="See every algorithm, key and certificate in use", qs=(0, 1),
+    dict(stage="Find", sub="RSA, ECC, SM2 in use", title="See every algorithm, key and certificate in use", qs=(0, 1),
          chips=("Source code", "Smart contracts", "Certificates", "Libraries")),
-    dict(stage="Verify", title="Check what connections actually negotiate", qs=(2,),
+    dict(stage="Verify", sub="ML-KEM really negotiated", title="Check what connections actually negotiate", qs=(2,),
          chips=("TLS endpoints", "Gateways", "Clients")),
-    dict(stage="Watch", title="Re-check when a standard or an advisory changes", qs=(4,),
+    dict(stage="Watch", sub="NIST, IETF, advisories", title="Re-check when a standard or an advisory changes", qs=(4,),
          chips=("NIST", "IETF", "CNSA 2.0", "Advisories")),
-    dict(stage="Plan", title="Know what cannot move, and what moving costs", qs=(3, 5),
+    dict(stage="Plan", sub="what cannot move, and the cost", title="Know what cannot move, and what moving costs", qs=(3, 5),
          chips=("Upgrade keys", "Appliances", "Latency", "Bytes")),
 ]
 

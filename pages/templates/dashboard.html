@@ -3,27 +3,33 @@
 <section class="band hero" data-v="dark">
 <div class="band-inner">
 <div class="hero-copy">
-<p class="label">Crypto-agility</p>
-<h1>Know what cryptography you run, and what it takes to change it</h1>
-<p class="lede">Where RSA, elliptic curves and SM2 still run, which connections really negotiate post-quantum key exchange, what cannot be upgraded, and what an upgrade costs. We track what is public, checked against primary sources, and are building the scanners and open datasets for the rest.</p>
+<p class="label">Post-quantum migration</p>
+<h1>Find the cryptography a quantum computer will break. Then replace it.</h1>
+<p class="lede">On a large enough quantum computer, Shor's algorithm breaks RSA and elliptic curves, SM2 included. NIST deprecates them after 2030 and disallows them after 2035. We show where they still run, which connections really negotiate ML-KEM, what cannot be upgraded, and what the switch to post-quantum costs.</p>
 <div class="cta">
-<a class="button arrow" href="#agility">The six questions</a>
+<a class="button arrow" href="#agility">Plan the migration</a>
 <a class="button ghost" href="#scanners">Scanners, coming soon</a>
 </div>
 </div>
-<figure class="arch" aria-label="What we are building: discovery surfaces feed a CBOM, which answers four kinds of question">
+<ul class="hero-figs">
+<li><strong>{{ fig.n_fips_final }} of {{ fig.n_fips }}</strong><span>post-quantum FIPS final: ML-KEM, ML-DSA, SLH-DSA</span></li>
+<li><strong>{{ fig.n_ke_default }} of {{ fig.n_tls }}</strong><span>tracked TLS stacks use hybrid ML-KEM by default</span></li>
+<li><strong>&gt;34%</strong><span>of bitcoin behind a public key already on chain</span></li>
+<li><strong data-days>{{ days_left }}</strong><span>days until RSA and ECC are deprecated</span></li>
+</ul>
+<figure class="arch" aria-label="What we are building: discovery surfaces feed a CBOM of quantum-vulnerable and post-quantum cryptography, which drives the migration">
 <ol class="arch-top">
 {%- for st in stages %}
-<li><a href="#agility">{{ st.stage }}</a></li>
+<li><a href="#agility">{{ st.stage }}<small>{{ st.sub }}</small></a></li>
 {%- endfor %}
 </ol>
 <div class="arch-bus" aria-hidden="true"></div>
 <div class="arch-mid">
 <p class="arch-side">Self-inventory<span>run it on your own systems</span></p>
-<div class="arch-core"><strong>CBOM</strong><span>CycloneDX 1.6, one per system</span></div>
+<div class="arch-core"><strong>CBOM</strong><span>every key and algorithm, quantum-safe or not</span></div>
 <p class="arch-side">Public datasets<span>published by AppliedPQC</span></p>
 </div>
-<div class="arch-signals"><p>Cryptographic signals</p><p>Algorithms · Keys · Certificates · Proofs</p></div>
+<div class="arch-signals"><p>Cryptographic signals</p><p>RSA · ECDSA · SM2 · BN254 · ML-KEM · ML-DSA</p></div>
 <div class="arch-surfaces"><p>Discovery surfaces</p>
 <ul>
 {%- for x in surfaces %}
@@ -39,7 +45,7 @@
 <aside class="onpage" aria-labelledby="onpage-h">
 <p class="onpage-h" id="onpage-h">Sections</p>
 <ol>
-<li><a href="#agility">Crypto-agility</a></li>
+<li><a href="#agility">Migration loop</a></li>
 <li><a href="#chains">Blockchains</a></li>
 <li><a href="#tls">TLS</a></li>
 <li><a href="#standards">Standards</a></li>
@@ -54,9 +60,9 @@
 
 <section id="agility" class="plain">
 <header class="shead">
-<p class="label">Crypto-agility</p>
-<h2>Six questions. One continuous loop.</h2>
-<p>Every migration has to answer them, and answer them again when a standard changes. For each: what is public today, and what we are building.</p>
+<p class="label">Migration loop</p>
+<h2>Six post-quantum questions. One continuous loop.</h2>
+<p>Every move to post-quantum cryptography has to answer them, and answer them again when a standard changes. For each: what is public today, and what we are building.</p>
 </header>
 <div class="loop">
 {%- for st in stages %}
@@ -286,7 +292,7 @@
 
 <section class="ctaband"><div>
 <p class="label">Start here</p>
-<h2>Crypto-agility starts with an inventory</h2>
+<h2>Post-quantum migration starts with an inventory</h2>
 <p>The open-source scanners above work on your own code today, and the book covers what replaces each algorithm.</p>
 <div class="cta">
 <a class="button arrow" href="#scanners">Scan your own code</a>
@@ -318,6 +324,7 @@
   function tick() {
     var s = Math.max(0, Math.floor((end - Date.now()) / 1000));
     el.d.textContent = Math.floor(s / 86400);
+    document.querySelectorAll('[data-days]').forEach(function (e) { e.textContent = Math.floor(s / 86400); });
     el.h.textContent = pad(Math.floor(s % 86400 / 3600));
     el.m.textContent = pad(Math.floor(s % 3600 / 60));
     el.s.textContent = pad(s % 60);
