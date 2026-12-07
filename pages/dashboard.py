@@ -148,6 +148,51 @@ COMING = [
          first="", link=None),
 ]
 
+
+CRYPTO_READINESS_KIT = "https://github.com/MDGrey33/crypto-readiness-kit"
+
+AGILITY = [
+    dict(q="Where do RSA, elliptic curves and SM2 still run?",
+         why="Every migration starts with an inventory, recorded as a CBOM: each algorithm, key and certificate, "
+             "and what depends on it.",
+         now=("Open-source scanners for your own code", "#scanners"), ours=("DeFi inventory", "Design")),
+    dict(q="What has already moved to post-quantum?",
+         why="Defaults changed in 2025 and 2026: most TLS stacks now offer hybrid key exchange, and a few "
+             "chains have post-quantum keys.",
+         now=("TLS stacks and chains we track", "#tls"), ours=("DeFi inventory", "Design")),
+    dict(q="Which connections actually negotiate it?",
+         why="Supported is not negotiated. If either side lacks it, the connection falls back to a classical "
+             "group, and nothing in the logs says so unless someone checks.",
+         now=("Defaults, stack by stack", "#tls"), ours=("Adoption scan", "Planned")),
+    dict(q="What cannot be upgraded?",
+         why="Contracts with no upgrade key, appliances, HSMs and firmware that will never get a new algorithm "
+             "have to be replaced or walled off.",
+         now=("A checklist for what scanners miss", CRYPTO_READINESS_KIT), ours=("DeFi inventory", "Design")),
+    dict(q="When a standard changes, what has to be replaced?",
+         why="It already happens: HAWK was withdrawn in July 2026, and in December 2026 the Ethereum "
+             "Foundation said BN254 should be treated as insecure. An inventory turns that news into a list "
+             "of components.",
+         now=("Standards and their status", "#standards"), ours=("DeFi inventory: BN254 first", "Design")),
+    dict(q="Will the upgrade hurt availability?",
+         why="An ML-DSA-44 signature is 2,420 bytes; ECDSA's is 64. Handshakes grow, take more CPU, and some "
+             "middleboxes drop them.",
+         now=("What has shipped, and where", "#shipped"), ours=("pqc-tls-bench", "Harness built")),
+]
+
+
+LOOP = [
+    dict(stage="Find", title="See every algorithm, key and certificate in use", qs=(0, 1),
+         chips=("Source code", "Smart contracts", "Certificates", "Libraries")),
+    dict(stage="Verify", title="Check what connections actually negotiate", qs=(2,),
+         chips=("TLS endpoints", "Gateways", "Clients")),
+    dict(stage="Watch", title="Re-check when a standard or an advisory changes", qs=(4,),
+         chips=("NIST", "IETF", "CNSA 2.0", "Advisories")),
+    dict(stage="Plan", title="Know what cannot move, and what moving costs", qs=(3, 5),
+         chips=("Upgrade keys", "Appliances", "Latency", "Bytes")),
+]
+
+SURFACES = ("Source code", "Smart contracts", "TLS endpoints", "Libraries", "On-chain keys", "Infrastructure")
+
 # Scanners other people publish, listed in awesome-pqc, for code you can scan yourself today.
 TODAY = [
     ("bloriner/plysec", "https://github.com/bloriner/plysec",

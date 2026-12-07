@@ -538,7 +538,7 @@ def main():
                 fig=dashboard.figures(today), feed=feed, chains=dashboard.CHAINS, tls=dashboard.TLS,
                 standards_table=dashboard.STANDARDS, protocols=dashboard.PROTOCOLS,
                 deadlines=dashboard.DEADLINES, shipped=dashboard.SHIPPED, coming=dashboard.COMING,
-                today=dashboard.TODAY, faq=dashboard.FAQ, ef_bn254=dashboard.EF_BN254,
+                today=dashboard.TODAY, faq=dashboard.FAQ, ef_bn254=dashboard.EF_BN254, agility=dashboard.AGILITY, stages=dashboard.LOOP, surfaces=dashboard.SURFACES,
                 bip361=dashboard.BIP361, today_year=today.year,
                 days_left=max(0, (datetime.date(2031, 1, 1) - today).days),
                 checked=datetime.date(*HOME_CHECKED).strftime("%-d %B %Y"))
