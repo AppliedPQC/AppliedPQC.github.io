@@ -281,3 +281,15 @@
     .hero-figs li:nth-child(n+3) { border-top: 1px solid #3a3431; }
   }
   .st.sup { background: none; color: var(--brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 45%, transparent); }
+
+  .plain a:not(.button), .rows a:not(.button), .hero .arch a, .ctaband a:not(.button) {
+    color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  }
+  .plain a:not(.button):hover, .rows a:not(.button):hover, .hero .arch a:hover { text-decoration-color: currentColor; }
+  .feed a, .tools a, .plain a.more, .rows a.more, .arch-top a { text-decoration: none !important; }
+  .feed a:hover, .tools a:hover, .plain a.more:hover, .rows a.more:hover { text-decoration: underline !important; }
+  .more { color: var(--fg) !important; }
+  .feed a { color: var(--fg); }
+  .q dd a, .build-h a { font-weight: 500; }
+  .panel a { color: #f6f1ea !important; }
