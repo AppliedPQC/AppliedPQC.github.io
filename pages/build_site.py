@@ -434,6 +434,7 @@ def main():
 
     who = authors()
     people = contributors(dest)
+    pqb = dashboard.all_chains()
     today = datetime.date.today()
     base = dict(gh=GH, site=SITE, css=css("site.css"))
 
@@ -516,7 +517,7 @@ def main():
                         description=_(HOME_DESC),
                         og_type="website", og_title=_(HOME_OG_TITLE),
                         jsonld=json.dumps(ld, ensure_ascii=False, separators=(",", ":")),
-                        fig=dashboard.figures(today), chains=dashboard.CHAINS,
+                        fig=dashboard.figures(today), chains=dashboard.CHAINS, pqb=pqb,
                         tls=dashboard.TLS, standards_table=dashboard.STANDARDS,
                         protocols=dashboard.PROTOCOLS, deadlines=dashboard.DEADLINES,
                         shipped=dashboard.SHIPPED, coming=dashboard.COMING, today=dashboard.TODAY,
@@ -534,11 +535,13 @@ def main():
             ("blockchains.html", _("Blockchains"), _("Blockchains"),
              _("The most exposed chain has shipped the least"),
              _("Bitcoin has the most value behind exposed public keys and the least shipped. "
-               "%d chains already accept post-quantum keys, and the Ethereum Foundation now says "
-               "BN254 should be treated as insecure.") % len(fig["shipped_chains"]),
-             _("Post-Quantum Blockchains: Who Has Shipped"),
-             _("Which blockchains have shipped post-quantum keys, how much bitcoin sits behind "
-               "exposed public keys, and the BN254 advisory, checked against primary sources.")),
+               "%(n)d of %(of)d chains already let holders sign post-quantum on mainnet, and the "
+               "Ethereum Foundation now says BN254 should be treated as insecure.")
+             % dict(n=pqb["n_mainnet"], of=len(pqb["rows"])),
+             _("Blockchains and Post-Quantum Signatures: Who Has Shipped"),
+             _("Every blockchain with a network of its own, staged by how close its holders are to "
+               "signing post-quantum, with the BN254 advisory and how much bitcoin sits behind "
+               "exposed public keys.")),
             ("tls.html", "TLS", "TLS",
              _("Key exchange is on by default; certificates are next"),
              _("Hybrid ML-KEM key exchange ships on by default in browsers, operating systems and "

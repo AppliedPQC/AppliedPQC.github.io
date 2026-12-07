@@ -2,12 +2,39 @@
 {% block figs %}
 <ul class="hero-figs">
 <li><strong>&gt;34%</strong><span>{{ _("of bitcoin sits behind a public key already on chain (<a href=\"%s\">BIP-361</a>, 1 March 2026)")|format(bip361) }}</span></li>
-<li><strong>{{ _("%d chains")|format(fig.shipped_chains|length) }}</strong><span>{{ _("with post-quantum keys shipped: %s")|format(fig.shipped_chains|join(", ")) }}</span></li>
-<li><strong>{{ chains|length }}</strong><span>{{ _("chains tracked") }}</span></li>
-<li><strong>BN254</strong><span>{{ _("to be treated as insecure, even against classical attackers") }}</span></li>
+<li><strong>{{ pqb.rows|length }}</strong><span>{{ _("chains with a network of their own, each staged from 0 to 5") }}</span></li>
+<li><strong>{{ pqb.n_mainnet }}</strong><span>{{ _("let holders sign post-quantum on mainnet; %d by default")|format(pqb.n_default) }}</span></li>
+<li><strong>{{ _("%(n)d of %(of)d")|format(n=pqb.ranked_mainnet|length, of=pqb.n_ranked) }}</strong><span>{{ _("chains in CoinGecko's top 200 that offer it, and only as an opt-in: %s")|format(pqb.ranked_mainnet|join(", ")) }}</span></li>
 </ul>
 {% endblock %}
 {% block body %}
+{%- set zh = lang == "zh-Hans" %}
+<section id="all" class="plain">
+<header class="shead">
+<p class="label">{{ _("All chains") }}</p>
+<h2>{{ _("How close each chain's holders are to signing post-quantum") }}</h2>
+<p>{{ _("Stages 3 to 5 need a post-quantum way to authorise spending on a public testnet or mainnet; a feature described only in a project's own documentation stops at stage 2. The stages record availability, not security: they do not assess the schemes or audit the code.") }}</p>
+</header>
+<div class="stages" role="group" aria-label="{{ _("Filter by stage") }}">
+<button type="button" data-stage="all" aria-pressed="true"><strong>{{ pqb.rows|length }}</strong><span>{{ _("All") }}</span></button>
+{%- for s in pqb.stages %}
+<button type="button" data-stage="{{ s.n }}" aria-pressed="false"><strong>{{ s.count }}</strong><span>{{ s.n }} · {{ _(s.label) }}</span></button>
+{%- endfor %}
+</div>
+<div class="panel chains">
+<p class="panel-h">{{ _("Chains") }}<span>{{ _("checked by the source up to %s")|format(pqb.reviewed) }}</span></p>
+<table>
+<thead><tr><th>{{ _("Stage") }}</th><th>{{ _("Chain") }}</th><th>{{ _("Layer") }}</th><th>{{ _("Signature scheme") }}</th><th>{{ _("Checked") }}</th></tr></thead>
+<tbody>
+{%- for c in pqb.rows %}
+<tr data-stage="{{ c.stage }}"><td><span class="st {{ c.st }}">{{ c.stage }} · {{ _(c.label) }}</span></td><td>{% if c.source %}<a href="{{ c.source }}">{{ c.zh_name if zh else c.name }}</a>{% else %}{{ c.zh_name if zh else c.name }}{% endif %}{% if c.ticker %} <small>{{ c.ticker }}</small>{% endif %}</td><td>{{ c.layer }}</td><td class="wrap">{{ c.algo.zh if zh else c.algo.en }}</td><td>{{ c.reviewed }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+<p class="credit">{{ _("Data:") }} <a href="{{ pqb.site }}">Post-Quantum Blockchains</a> · <a href="{{ pqb.repo }}">github.com/Balance0014/post-quantum-blockchains</a> · {{ _("by") }} <a href="https://x.com/balance0014">@balance0014</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {{ _("Read at build time and shown as published; the chain name links to the source's first primary source for that chain. Found through <a href=\"%s\">awesome-pqc</a>.")|format(gh ~ "/awesome-pqc#blockchain-and-consensus") }}</p>
+</section>
+
 <section id="bn254" class="plain row">
 <div class="row-text">
 <p class="label">{{ _("Advisory") }}</p>
@@ -19,7 +46,7 @@
 <a class="more" href="{{ p }}scanners.html">{{ _("DeFi inventory: coming soon") }}</a>
 </div>
 <div class="row-panel"><div class="panel">
-<p class="panel-h">{{ _("Chains") }}<span>{{ _("%d tracked")|format(chains|length) }}</span></p>
+<p class="panel-h">{{ _("Chains we follow closely") }}<span>{{ _("as of %s")|format(checked) }}</span></p>
 <table>
 <thead><tr><th>{{ _("Chain") }}</th><th>{{ _("Status") }}</th><th>{{ _("What") }}</th></tr></thead>
 <tbody>
@@ -30,4 +57,16 @@
 </table>
 </div></div>
 </section>
+<script>
+(function () {
+  var buttons = document.querySelectorAll('.stages button'), rows = document.querySelectorAll('.chains tbody tr');
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = b.getAttribute('data-stage');
+      buttons.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      rows.forEach(function (r) { r.hidden = s !== 'all' && r.getAttribute('data-stage') !== s; });
+    });
+  });
+})();
+</script>
 {% endblock %}

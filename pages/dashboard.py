@@ -2,8 +2,12 @@
 figures, a table and its sources.
 
 The figures above each table are counted from the table's own rows, so a
-headline cannot disagree with the rows under it.
+headline cannot disagree with the rows under it. The full chain list is read
+at build time from Post-Quantum Blockchains, whose data is CC BY 4.0.
 """
+
+import json
+import urllib.request
 
 EF_BN254 = "https://blog.ethereum.org/2026/12/06/bn254-security-warning"
 BIP361 = "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
@@ -16,7 +20,7 @@ CHAINS = [
               "validator keys (EIP-8450) and an ECDSA freeze (EIP-8425) proposed."),
     dict(name="GOAT Network", st="wait", status="In progress",
          what="Bitcoin L2. Consensus keys moving to ML-DSA-65, bridge to a hash-based STARK verifier."),
-    dict(name="Cosmos", st="ok", status="Released code", what="SDK v0.55: opt-in ML-DSA-65 keys."),
+    dict(name="Cosmos SDK", st="ok", status="Released code", what="SDK v0.55: opt-in ML-DSA-65 keys."),
     dict(name="Algorand", st="ok", status="Mainnet", what="Falcon-1024 accounts."),
     dict(name="NEAR", st="ok", status="Mainnet", what="ML-DSA-65 access keys."),
 ]
@@ -219,11 +223,45 @@ FAQ = [
 
 def figures(today):
     """Headline numbers, each counted from the rows it summarises."""
-    shipped_chains = [c["name"] for c in CHAINS if c["st"] == "ok"]
     ke_default = [r for r in TLS if r["ke"][0] == "ok"]
     certs = [r for r in TLS if r["cert"][0] in ("ok", "sup")]
     fips_final = [s for s in STANDARDS if s["fips"] and s["st"] == "ok"]
     ahead = [d for d in DEADLINES if d[0] >= today.year and d[1]]
-    return dict(shipped_chains=shipped_chains, n_tls=len(TLS), n_ke_default=len(ke_default),
+    return dict(n_tls=len(TLS), n_ke_default=len(ke_default),
                 n_certs=len(certs), n_fips_final=len(fips_final),
                 n_fips=len([s for s in STANDARDS if s["fips"]]), next_deadline=ahead[0] if ahead else None)
+
+
+PQB = "https://github.com/Balance0014/post-quantum-blockchains"
+PQB_SITE = "https://balance0014.github.io/post-quantum-blockchains/"
+PQB_DATA = "https://raw.githubusercontent.com/Balance0014/post-quantum-blockchains/main/data/chains.json"
+STAGES = [(5, "Mainnet default", "ok"), (4, "Mainnet opt-in", "sup"), (3, "Testnet", "wait"),
+          (2, "Proposal", "wait"), (1, "Research", "none"), (0, "No public work", "none")]
+
+
+def all_chains():
+    """Every chain in Post-Quantum Blockchains, most advanced first."""
+    try:
+        with urllib.request.urlopen(PQB_DATA, timeout=30) as response:
+            data = json.load(response)
+    except Exception as exc:
+        raise SystemExit("could not read %s\n%s" % (PQB_DATA, exc))
+    if data.get("schema_version") != 1:
+        raise SystemExit("%s changed schema to %r" % (PQB_DATA, data.get("schema_version")))
+    labels = {n: (label, st) for n, label, st in STAGES}
+    rows = []
+    for c in data["chains"]:
+        if c["stage"] not in labels or c["stage_label"] != labels[c["stage"]][0]:
+            raise SystemExit("%s: stage %r %r is not one of %s" % (c["name"], c["stage"], c["stage_label"], STAGES))
+        rows.append(dict(name=c["name"], zh_name=c.get("zh_name") or c["name"], ticker=c.get("ticker") or "",
+                         layer=c.get("layer") or "", stage=c["stage"], label=labels[c["stage"]][0],
+                         st=labels[c["stage"]][1], algo=c["algo"], rank=c.get("mcap_rank"),
+                         reviewed=c["last_reviewed"], source=(c.get("sources") or [None])[0]))
+    rows.sort(key=lambda r: (-r["stage"], r["rank"] or 10 ** 6, r["name"].lower()))
+    ranked = [r for r in rows if r["rank"]]
+    return dict(rows=rows, stages=[dict(n=n, label=label, count=sum(1 for r in rows if r["stage"] == n))
+                                   for n, label, _ in STAGES],
+                n_mainnet=sum(1 for r in rows if r["stage"] >= 4),
+                n_default=sum(1 for r in rows if r["stage"] == 5),
+                n_ranked=len(ranked), ranked_mainnet=[r["name"] for r in ranked if r["stage"] >= 4],
+                reviewed=max(r["reviewed"] for r in rows), repo=PQB, site=PQB_SITE)

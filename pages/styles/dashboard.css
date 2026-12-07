@@ -309,3 +309,13 @@
   .build.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; }
   @media (max-width: 64rem) { .trackers, .build.two { grid-template-columns: 1fr; } }
   .arch-top a { color: #1c1918 !important; }
+  .stages { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; margin: 0 0 1rem; }
+  .stages button { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 0.8rem 0.9rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+  .stages button:hover { border-color: var(--fg); }
+  .stages button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ink-fg); }
+  .stages strong { font-family: var(--mono); font-weight: 400; font-size: 1.6rem; line-height: 1.1; }
+  .stages span { font-family: var(--mono); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: .75; }
+  .panel.chains td.wrap { min-width: 18rem; }
+  .credit { margin: 0.9rem 0 0; font-size: 0.82rem; color: var(--muted); }
+  @media (max-width: 64rem) { .stages { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 40rem) { .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
