@@ -141,9 +141,6 @@ COMING = [
               "and writes a CycloneDX CBOM. <code>pqinv analyze</code> turns a CBOM into findings: the security "
               "margin each algorithm has left, the surface it sits on, who can fix it, and by when.",
          first="", link=DEFI_PQ_INVENTORY),
-    dict(area="TLS", name="Adoption scan", stage="Planned",
-         what="Which public sites accept a post-quantum key exchange, measured by us rather than quoted.",
-         first="", link=None),
 ]
 
 CHECK_CHAINS = [
@@ -187,7 +184,7 @@ AGILITY = [
     dict(q="Which connections actually negotiate it?",
          why="Supported is not negotiated. If either side lacks it, the connection falls back to a classical "
              "group, and nothing in the logs says so unless someone checks.",
-         now=("Defaults, stack by stack", "tls.html"), ours=("Adoption scan", "Planned", "scanners.html")),
+         now=("Defaults, stack by stack", "tls.html"), ours=None),
     dict(q="What cannot be upgraded?",
          why="Contracts with no upgrade key, appliances, HSMs and firmware that will never get a new algorithm "
              "have to be replaced or walled off.",
