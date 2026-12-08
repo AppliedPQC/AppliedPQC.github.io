@@ -28,7 +28,7 @@
 <div class="arch-mid">
 <p class="arch-side">{{ _("Self-inventory") }}<span>{{ _("run it on your own systems") }}</span></p>
 <div class="arch-core"><strong>CBOM</strong><span>{{ _("every key and algorithm, quantum-safe or not") }}</span></div>
-<p class="arch-side">{{ _("Public datasets") }}<span>{{ _("published by AppliedPQC") }}</span></p>
+<p class="arch-side">{{ _("Contract check") }}<span>{{ _("paste an address, see its risk") }}</span></p>
 </div>
 <div class="arch-signals"><p>{{ _("Cryptographic signals") }}</p><p>RSA · ECDSA · SM2 · BN254 · ML-KEM · ML-DSA</p></div>
 <div class="arch-surfaces"><p>{{ _("Discovery surfaces") }}</p>
@@ -93,7 +93,7 @@
 <ul class="trackers">
 <li><a href="{{ p }}blockchains.html"><p class="label ink">{{ _("Blockchains") }}</p><strong>&gt;34%</strong><span>{{ _("of bitcoin behind a public key already on chain; %d chains let holders sign post-quantum on mainnet; BN254 now to be treated as insecure")|format(pqb.n_mainnet) }}</span><em>{{ _("All %d chains")|format(pqb.rows|length) }}</em></a></li>
 <li><a href="{{ p }}tls.html"><p class="label ink">TLS</p><strong>{{ of|format(n=fig.n_ke_default, of=fig.n_tls) }}</strong><span>{{ _("tracked stacks use hybrid ML-KEM by default; %d support post-quantum certificates")|format(fig.n_certs) }}</span><em>{{ _("%d stacks tracked")|format(tls|length) }}</em></a></li>
-<li><a href="{{ p }}scanners.html"><p class="label ink">{{ _("Scanners") }}</p><strong>{{ _("%d to run today")|format(today|length) }}</strong><span>{{ _("Open-source scanners that find RSA and elliptic curves in your code and export a CBOM, plus the datasets we are building") }}</span><em>{{ _("Scan your own code") }}</em></a></li>
+<li><a href="{{ p }}scanners.html"><p class="label ink">{{ _("Scanners") }}</p><strong>{{ _("%d to run today")|format(today|length) }}</strong><span>{{ _("Open-source scanners that find RSA and elliptic curves in your code and export a CBOM, plus our contract check") }}</span><em>{{ _("Scan your own code") }}</em></a></li>
 </ul>
 
 <section id="standards" class="row">

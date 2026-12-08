@@ -552,22 +552,24 @@ def main():
              _("Post-Quantum TLS: Key Exchange and Certificates"),
              _("Post-quantum key exchange and certificates in %d TLS stacks, default or "
                "supported, with the RFCs behind them.") % fig["n_tls"]),
-            ("scanners.html", _("Scanners"), _("Scanners and datasets"),
+            ("scanners.html", _("Scanners"), _("Scanners"),
              _("Scan your own code today"),
              _("Open-source scanners that find RSA and elliptic curves in your code and export a "
-               "CBOM, ready to run now. Beside them, the datasets we are building: numbers we "
-               "measure ourselves, each to be published with its data and code."),
-             _("Post-Quantum Scanners and Datasets"),
-             _("The post-quantum inventories AppliedPQC is building, how far each has got, and "
-               "open-source scanners that export a CBOM today.")),
+               "CBOM, ready to run now. Beside them, what we are building, and a contract check "
+               "that runs in your browser."),
+             _("Post-Quantum Scanners"),
+             _("Open-source scanners that export a CBOM today, a contract check that runs in your "
+               "browser, and the post-quantum tools AppliedPQC is building.")),
             ("contract-check.html", _("Contract check"), _("Contract check"),
-             _("Which quantum-vulnerable cryptography does a contract call?"),
-             _("Paste a contract address. Your browser reads its bytecode from a public RPC node and lists "
-               "the elliptic-curve and pairing cryptography it calls, the signature checks it exposes, and "
-               "whether a proxy lets someone replace it. Nothing is sent to us."),
-             _("Check a Contract for Quantum-Vulnerable Cryptography"),
-             _("Paste an EVM contract address and see which elliptic-curve and pairing precompiles it calls: "
-               "ecrecover, BN254, BLS12-381, KZG and P-256. Read in your browser, with the detector of pqinv.")),
+             _("How exposed is your contract to a quantum computer?"),
+             _("Paste a contract or account address. Your browser reads it from a public RPC node and "
+               "rates its post-quantum risk: the elliptic-curve and pairing cryptography it relies on, "
+               "whether its code can change, and whether the key that controls it is already exposed. "
+               "Nothing is sent to us."),
+             _("Post-Quantum Risk Check for Smart Contracts"),
+             _("Paste an EVM contract or account address and get its post-quantum risk: ECDSA, BN254, "
+               "BLS12-381, KZG and P-256 in its code, whether it can be upgraded, and whether its upgrade "
+               "key's public key is on chain. Runs in your browser.")),
         ]
         for page, crumb, label, heading, lede, ttl, desc in trackers:
             open(os.path.join(dest, pre + page), "w").write(env.get_template(page).render(

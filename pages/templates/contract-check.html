@@ -6,7 +6,7 @@
 <section id="check" class="plain row">
 <div class="row-text">
 <p class="label">{{ _("Check") }}</p>
-<h3>{{ _("Paste a contract address") }}</h3>
+<h3>{{ _("Paste an address") }}</h3>
 <form class="probe" data-probe autocomplete="off" novalidate hidden>
 <label><span>{{ _("Chain") }}</span>
 <select name="chain">
@@ -16,12 +16,12 @@
 <option value="custom">{{ _("Another EVM chain, through your own RPC URL") }}</option>
 </select></label>
 <label data-rpc hidden><span>{{ _("RPC URL") }}</span><input name="rpc" type="url" placeholder="https://" spellcheck="false" autocapitalize="off" /></label>
-<label><span>{{ _("Contract address") }}</span><input name="address" placeholder="0x…" spellcheck="false" autocapitalize="off" /></label>
+<label><span>{{ _("Contract or account address") }}</span><input name="address" placeholder="0x…" spellcheck="false" autocapitalize="off" /></label>
 <button class="button" type="submit">{{ _("Check") }}</button>
 </form>
 <p class="try" data-try hidden>{{ _("Or try one on Ethereum:") }} {% for name, chain, addr in check_examples %}<button type="button" data-chain="{{ chain }}" data-address="{{ addr }}">{{ _(name) }}</button>{% endfor %}</p>
 <noscript><p>{{ _("The check runs in your browser, so it needs JavaScript.") }}</p></noscript>
-<p class="sources">{{ _("Your browser asks the chain's public RPC node for the contract's code, and for a proxy's implementation. The address goes to that node, not to us.") }}</p>
+<p class="sources">{{ _("Your browser asks the chain's public RPC node for the code, the proxy's implementation and the upgrade key. The address goes to that node, not to us.") }}</p>
 </div>
 <div class="row-panel"><div class="panel result" data-out aria-live="polite">
 <p class="panel-h">{{ _("Result") }}<span>{{ _("read in your browser") }}</span></p>
@@ -42,6 +42,7 @@
 <li><strong>P256VERIFY · 0x100</strong><span>{{ _("ECDSA on P-256: passkeys and secure enclaves") }}</span></li>
 <li><strong>permit · isValidSignature · validateUserOp</strong><span>{{ _("Entry points that check a user's own signature: EIP-2612, ERC-1271 and ERC-4337") }}</span></li>
 <li><strong>{{ _("Proxies") }}</strong><span>{{ _("EIP-1967, beacons, EIP-1822, ZeppelinOS, EIP-1167 clones and Safe. The implementation is read from the chain and checked too.") }}</span></li>
+<li><strong>{{ _("Upgrade keys") }}</strong><span>{{ _("The proxy's admin slot, or owner(), followed through a ProxyAdmin to an account or a Safe. An account that has sent a transaction has its public key on chain.") }}</span></li>
 <li><strong>{{ _("Linked libraries") }}</strong><span>{{ _("Contracts whose addresses are written into the code, such as linked libraries, are read and checked too.") }}</span></li>
 </ul>
 <p>{{ _("Shor's algorithm breaks all of these curves. BN254 has a second problem: <a href=\"%s\">the Ethereum Foundation</a> now says it should be treated as insecure even without a quantum computer.")|format(ef_bn254) }}</p>
@@ -51,7 +52,7 @@
 <ul class="tools">
 <li><strong>{{ _("Curve arithmetic written in Solidity") }}</strong><span>{{ _("A verifier that does its own field arithmetic, such as a P-256 verifier on a chain without P256VERIFY, calls no curve precompile. It may show up as modexp, which is a hint, not a finding.") }}</span></li>
 <li><strong>{{ _("Checks done by another contract") }}</strong><span>{{ _("A verifier whose address is kept in storage, rather than written into the code, shows nothing here. Check the verifier's address too.") }}</span></li>
-<li><strong>{{ _("Who can change it") }}</strong><span>{{ _("“Cannot be upgraded” is about the contract's own code. Its owner may still point it at a new verifier, and upgrade keys are usually ECDSA keys themselves. pqinv analyze follows those keys.") }}</span></li>
+<li><strong>{{ _("Who can change it") }}</strong><span>{{ _("“Cannot be upgraded” is about the contract's own code. Its owner may still point it at a new verifier. A timelock or a governor that holds an upgrade key is not followed further.") }}</span></li>
 </ul>
 <p class="panel-foot">{{ _("A clean scan is not proof: it means nothing matched, not that nothing is there.") }}</p>
 </div></div>
@@ -75,12 +76,29 @@
     connecting: {{ _("Asking the RPC node…")|tojson }},
     reading: {{ _("Reading the code of {a}…")|tojson }},
     analysing: {{ _("Following the code of {a}…")|tojson }},
+    keys: {{ _("Looking up who holds the upgrade key…")|tojson }},
     failed: {{ _("Could not read the chain: {e}")|tojson }},
     wrongChain: {{ _("That RPC node serves chain {got}, not chain {want}.")|tojson }},
     notHex: {{ _("The node returned something that is not bytecode.")|tojson }},
-    nAlgos: {{ _("quantum-vulnerable algorithms called")|tojson }},
-    nSites: {{ _("call sites")|tojson }},
-    nEntry: {{ _("signature entry points")|tojson }},
+    riskTitle: {{ _("{level} post-quantum risk")|tojson }},
+    riskNone: {{ _("No post-quantum risk found")|tojson }},
+    sev: { crit: {{ _("Critical")|tojson }}, high: {{ _("High")|tojson }}, med: {{ _("Medium")|tojson }}, low: {{ _("Low")|tojson }} },
+    rEoaRevealed: {{ _("An ordinary account: an ECDSA key on secp256k1. It has sent {n} transactions, so its public key is on chain, and a quantum computer could recover the private key and move everything the account holds.")|tojson }},
+    rEoaHidden: {{ _("No code at this address, and no transaction sent from it. If it is an account, its public key is not on chain yet; its first transaction will reveal it.")|tojson }},
+    rBn254: {{ _("It verifies BN254, which <a href=\"{ef}\">the Ethereum Foundation</a> says should be treated as insecure now, even before a quantum computer exists.")|tojson }},
+    rStuck: {{ _("It relies on {algos}, which Shor's algorithm breaks, and its code cannot change. There is no migration path: the way out is a new contract, and moving users and funds to it.")|tojson }},
+    rFixable: {{ _("It relies on {algos}, which Shor's algorithm breaks. Its code can be upgraded, so the fix is an upgrade to a post-quantum scheme.")|tojson }},
+    rUnsure: {{ _("It relies on {algos}, which Shor's algorithm breaks. Whether its code can change could not be determined.")|tojson }},
+    rElsewhere: {{ _("It accepts signatures through {names}, but checks them in code this page could not see. They are most likely ECDSA, which Shor's algorithm breaks.")|tojson }},
+    rModexp: {{ _("It calls modexp, which RSA verification uses, among much else. Check what it is for.")|tojson }},
+    rKeyRevealed: {{ _("Upgrades are controlled by {a}, an ordinary ECDSA account that has sent {n} transactions, so its public key is on chain. A quantum computer could recover the key and replace the contract's code.")|tojson }},
+    rKeyHidden: {{ _("Upgrades are controlled by {a}, an ordinary ECDSA account that has never sent a transaction, so its public key is not on chain yet. Its first transaction will reveal it.")|tojson }},
+    rKeySafe: {{ _("Upgrades need {t} of the {n} owners of the Safe at {a}. {r} of the owners are ordinary ECDSA accounts whose public keys are on chain.")|tojson }},
+    rSafeSelf: {{ _("This Safe needs {t} of its {n} owners to sign. {r} of the owners are ordinary ECDSA accounts whose public keys are on chain; a quantum computer that recovers {t} of those keys controls the Safe.")|tojson }},
+    rKeyContract: {{ _("Upgrades are controlled by the contract at {a}, such as a timelock or a governor, which this page does not follow.")|tojson }},
+    rKeyUnknown: {{ _("Its code can be upgraded, but this page could not find who holds the upgrade key.")|tojson }},
+    rPath: {{ _("Upgrade path: {path}.")|tojson }},
+    rNone: {{ _("No quantum-vulnerable cryptography found in its code.")|tojson }},
     algorithm: {{ _("Algorithm")|tojson }},
     through: {{ _("Called through")|tojson }},
     inCode: {{ _("Found in")|tojson }},
@@ -98,6 +116,11 @@
     ref: {{ _("named in the code")|tojson }},
     refAt: {{ _("{a}, named in the code")|tojson }},
     delegate: {{ _("EIP-7702 delegate")|tojson }},
+    admin: {{ _("upgrade admin")|tojson }},
+    key: {{ _("upgrade key")|tojson }},
+    kAcct: {{ _("account · {n} transactions")|tojson }},
+    kSafe: {{ _("Safe · {t} of {n}")|tojson }},
+    kContract: {{ _("contract")|tojson }},
     bytes: {{ _("{n} bytes")|tojson }},
     up: {{ _("Upgradeable")|tojson }},
     upNo: {{ _("Cannot be upgraded")|tojson }},
@@ -106,6 +129,7 @@
     upNoText: {{ _("The code has no DELEGATECALL or SELFDESTRUCT, so it stays as deployed. Moving it to post-quantum means a new contract, and moving its users and funds there.")|tojson }},
     upCloneText: {{ _("A minimal proxy always runs the same implementation, and that code has no DELEGATECALL or SELFDESTRUCT, so neither can change. Moving to post-quantum means new contracts.")|tojson }},
     upSafeText: {{ _("A Safe account: its owners can move it to new code with a transaction they sign.")|tojson }},
+    up7702Text: {{ _("The account's own key can point it at new code at any time.")|tojson }},
     upUnknownText: {{ _("The code can DELEGATECALL, so what it runs may change.")|tojson }},
     slotEmpty: {{ _("It carries the {kind} slot constant, but the slot is empty: most likely an implementation that its proxies upgrade (UUPS).")|tojson }},
     proxyKind: {
@@ -114,9 +138,7 @@
       eip1167: {{ _("EIP-1167 minimal proxy")|tojson }}, safe: {{ _("Safe proxy")|tojson }}
     },
     via: {{ _("via beacon {a}")|tojson }},
-    none: {{ _("No calls to elliptic-curve or pairing precompiles, and no signature entry points.")|tojson }},
     clean: {{ _("A clean scan is not proof: it means nothing matched, not that nothing is there.")|tojson }},
-    empty: {{ _("No code at this address on {chain}. Either nothing is deployed here, or it is an ordinary account: an ECDSA key on secp256k1, whose public key is on chain once it has sent a transaction.")|tojson }},
     eoa7702: {{ _("An ordinary account, an ECDSA key on secp256k1, that runs the code at {a} under EIP-7702. That code is checked below.")|tojson }},
     budget: {{ _("The search of {a} stopped at its budget, so calls seen within single blocks are included as well, and a few may be in code that never runs.")|tojson }},
     unreached: {{ _("{n} more precompile calls in {a} sit in code nothing jumps to, most often a child contract's creation code carried by a factory. They are not counted: check the child contracts.")|tojson }},
@@ -149,6 +171,11 @@
   var SELNAME = { '1626ba7e': 'isValidSignature', '20c13b0b': 'isValidSignature', d505accf: 'permit',
                   '19822f7c': 'validateUserOp', '3a871cdd': 'validateUserOp' };
   var UPGRADEABLE = { eip1967: 1, 'eip1967-beacon': 1, eip1822: 1, zeppelinos: 1 };
+  var ADMIN_SLOT = {
+    eip1967: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103',
+    zeppelinos: '0x10d6a54a4754c8869d6886b5f5d7fbfa5b4522237ea5c60d11bc4e7a1ff9390b'
+  };
+  var LEVELS = ['ok', 'low', 'med', 'high', 'crit'];
 
   function fmt(s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return k in o ? o[k] : m; }); }
   function esc(s) {
@@ -244,6 +271,58 @@
       '<p class="note busy">' + esc(text) + '</p>';
   }
 
+  async function ownerOf(call, block, a) {
+    try {
+      var r = await call('eth_call', [{ to: a, data: '0x8da5cb5b' }, block]);
+      return r && r.length === 66 ? addressOf(r) : null;
+    } catch (e) { return null; }
+  }
+
+  async function safeOf(call, block, a) {
+    try {
+      var t = await call('eth_call', [{ to: a, data: '0xe75235b8' }, block]);
+      if (!t || t.length !== 66) return null;
+      var threshold = parseInt(t, 16);
+      var d = String((await call('eth_call', [{ to: a, data: '0xa0e67e2b' }, block])) || '').slice(2);
+      if (d.length < 128) return null;
+      var off = parseInt(d.slice(0, 64), 16) * 2, n = parseInt(d.slice(off, off + 64), 16);
+      if (!threshold || !n || n > 200 || d.length < off + 64 + 64 * n) return null;
+      var owners = [];
+      for (var i = 0; i < n; i++) owners.push('0x' + d.slice(off + 64 + 64 * i + 24, off + 128 + 64 * i));
+      return { threshold: threshold, owners: owners };
+    } catch (e) { return null; }
+  }
+
+  async function account(call, block, a) {
+    var code = '0x';
+    try { code = String((await call('eth_getCode', [a, block])) || '0x').toLowerCase(); } catch (e) {}
+    if (code !== '0x' && !/^0xef0100/.test(code)) return { address: a, kind: 'contract' };
+    var n = 0;
+    try { n = parseInt(await call('eth_getTransactionCount', [a, block]), 16) || 0; } catch (e) {}
+    return { address: a, kind: 'eoa', nonce: n };
+  }
+
+  async function holder(call, block, a, depth) {
+    var node = await account(call, block, a);
+    if (node.kind === 'eoa') return node;
+    var safe = await safeOf(call, block, a);
+    if (safe) {
+      node.kind = 'safe';
+      node.threshold = safe.threshold;
+      node.total = safe.owners.length;
+      node.owners = await Promise.all(safe.owners.slice(0, 20).map(function (o) { return account(call, block, o); }));
+      return node;
+    }
+    if (depth < 2) {
+      var o = await ownerOf(call, block, a);
+      if (o && o !== a) {
+        node.kind = 'owned';
+        node.by = await holder(call, block, o, depth + 1);
+      }
+    }
+    return node;
+  }
+
   async function check(chain, address) {
     var call = rpcClient(chain.rpcs);
     status(T.connecting);
@@ -311,7 +390,26 @@
         } catch (e) {}
       }
     }
-    return { chain: chain, chainId: chainId, block: parseInt(block, 16), steps: steps };
+    var res = { chain: chain, chainId: chainId, block: parseInt(block, 16), steps: steps };
+    var s0 = steps[0];
+    if (s0.empty || s0.delegation) {
+      res.account = await account(call, block, s0.address);
+    } else if (s0.proxy && UPGRADEABLE[s0.proxy]) {
+      status(T.keys);
+      var who = null;
+      if (ADMIN_SLOT[s0.proxy]) {
+        try { who = addressOf(await call('eth_getStorageAt', [s0.address, ADMIN_SLOT[s0.proxy], block])); } catch (e) {}
+      }
+      if (!who && s0.beacon) who = await ownerOf(call, block, s0.beacon);
+      if (!who) who = await ownerOf(call, block, s0.address);
+      if (who) res.auth = await holder(call, block, who, 0);
+      else res.authMissing = true;
+    } else if (s0.proxy === 'safe') {
+      status(T.keys);
+      var self = await holder(call, block, s0.address, 2);
+      if (self.kind === 'safe') { res.auth = self; res.authSelf = true; }
+    }
+    return res;
   }
 
   function link(chain, a) {
@@ -319,28 +417,98 @@
     return chain.explorer ? '<a href="' + esc(chain.explorer + a) + '">' + t + '</a>' : t;
   }
 
+  function shortLink(chain, a) {
+    var t = '<code>' + esc(short(a)) + '</code>';
+    return chain.explorer ? '<a href="' + esc(chain.explorer + a) + '">' + t + '</a>' : t;
+  }
+
   function verdict(steps) {
     var s0 = steps[0];
-    if (s0.delegation) s0 = steps[1] || s0;
+    if (s0.delegation) return ['sup', T.up, T.up7702Text, 'up'];
     var last = steps[steps.length - 1];
     var leaf = last.f && !last.proxy && !last.f.delegatecall && !last.f.selfdestruct;
-    if (s0.proxy && UPGRADEABLE[s0.proxy]) return ['sup', T.up, T.upYesText];
-    if (s0.proxy === 'safe') return ['none', T.upUnknown, T.upSafeText];
-    if (s0.proxy === 'eip1167') return leaf ? ['wait', T.upNo, T.upCloneText] : ['none', T.upUnknown, T.upUnknownText];
-    if (s0.f && !s0.proxy && !s0.f.delegatecall && !s0.f.selfdestruct) return ['wait', T.upNo, T.upNoText];
-    return ['none', T.upUnknown, T.upUnknownText];
+    if (s0.proxy && UPGRADEABLE[s0.proxy]) return ['sup', T.up, T.upYesText, 'up'];
+    if (s0.proxy === 'safe') return ['none', T.upUnknown, T.upSafeText, 'unknown'];
+    if (s0.proxy === 'eip1167') return leaf ? ['wait', T.upNo, T.upCloneText, 'no'] : ['none', T.upUnknown, T.upUnknownText, 'unknown'];
+    if (s0.f && !s0.proxy && !s0.f.delegatecall && !s0.f.selfdestruct) return ['wait', T.upNo, T.upNoText, 'no'];
+    return ['none', T.upUnknown, T.upUnknownText, 'unknown'];
+  }
+
+  function keyRows(res) {
+    var rows = [], node = res.auth;
+    while (node) {
+      var last = node.kind !== 'owned';
+      var kind = node.kind === 'eoa' ? fmt(T.kAcct, { n: num(node.nonce) }) :
+                 node.kind === 'safe' ? fmt(T.kSafe, { t: node.threshold, n: node.total }) :
+                 node.kind === 'contract' ? T.kContract : '';
+      rows.push({ role: last ? T.key : T.admin, address: node.address, kind: kind });
+      node = node.by;
+    }
+    return res.authSelf ? [] : rows;
+  }
+
+  function assess(res, groups, keys, entries, modexp, u) {
+    var chain = res.chain, found = [];
+    function add(level, html) { found.push({ level: level, html: html }); }
+    if (res.account) {
+      if (res.account.nonce > 0) add(3, fmt(esc(T.rEoaRevealed), { n: num(res.account.nonce) }));
+      else if (res.steps[0].empty) add(1, esc(T.rEoaHidden));
+    }
+    var algos = esc(keys.map(function (k) { return groups[k].g.name; }).join(', '));
+    if (groups.bn254) add(4, fmt(T.rBn254, { ef: esc(EF) }));
+    if (keys.length) {
+      if (u === 'no') add(3, fmt(esc(T.rStuck), { algos: algos }));
+      else if (u === 'up') add(2, fmt(esc(T.rFixable), { algos: algos }));
+      else add(2, fmt(esc(T.rUnsure), { algos: algos }));
+    } else {
+      var names = [];
+      entries.forEach(function (e) {
+        if (e.kind === 'dispatch' && names.indexOf(SELNAME[e.sel]) < 0) names.push(SELNAME[e.sel]);
+      });
+      if (names.length) add(2, fmt(esc(T.rElsewhere), { names: esc(names.join(', ')) }));
+      else if (modexp) add(1, esc(T.rModexp));
+    }
+    if (res.auth) {
+      var node = res.auth, path = [];
+      while (node.kind === 'owned' && node.by) { path.push(node.address); node = node.by; }
+      var tail = path.length ? ' ' + fmt(esc(T.rPath), {
+        path: path.concat([node.address]).map(function (a) { return shortLink(chain, a); }).join(' → ')
+      }) : '';
+      var a = shortLink(chain, node.address);
+      if (node.kind === 'eoa') {
+        if (node.nonce > 0) add(3, fmt(esc(T.rKeyRevealed), { a: a, n: num(node.nonce) }) + tail);
+        else add(2, fmt(esc(T.rKeyHidden), { a: a }) + tail);
+      } else if (node.kind === 'safe') {
+        var r = node.owners.filter(function (o) { return o.kind === 'eoa' && o.nonce > 0; }).length;
+        add(r >= node.threshold ? 3 : 2, fmt(esc(res.authSelf ? T.rSafeSelf : T.rKeySafe),
+          { t: node.threshold, n: node.total, r: r, a: a }) + tail);
+      } else {
+        add(1, fmt(esc(T.rKeyContract), { a: a }) + tail);
+      }
+    } else if (res.authMissing) {
+      add(1, esc(T.rKeyUnknown));
+    }
+    found.sort(function (x, y) { return y.level - x.level; });
+    return found;
+  }
+
+  function riskBlock(found) {
+    var top = found.reduce(function (m, f) { return Math.max(m, f.level); }, 0);
+    var cls = LEVELS[top];
+    var h = '<div class="risk ' + cls + '"><strong>' + esc(top ? fmt(T.riskTitle, { level: T.sev[cls] }) : T.riskNone) + '</strong></div>';
+    h += '<ul class="findings">';
+    found.forEach(function (f) {
+      h += '<li><span class="st ' + LEVELS[f.level] + '">' + esc(T.sev[LEVELS[f.level]]) + '</span> ' + f.html + '</li>';
+    });
+    if (!found.length) h += '<li>' + esc(T.rNone) + '</li>';
+    return h + '</ul>';
   }
 
   function render(res) {
     var chain = res.chain, steps = res.steps, h = [];
     var where = chain.name || fmt(T.custom, { id: res.chainId });
     h.push('<p class="panel-h">' + esc(T.result) + '<span>' + esc(fmt(T.atBlock, { chain: where, block: num(res.block) })) + '</span></p>');
-    if (steps[0].empty) {
-      h.push('<p class="note">' + esc(fmt(T.empty, { chain: where })) + '</p>');
-      out.innerHTML = h.join('');
-      return;
-    }
-    var groups = {}, sites = 0, entries = [], notes = [];
+    var groups = {}, entries = [], notes = [], modexp = false;
     steps.forEach(function (s) {
       if (!s.f) return;
       var who = s.role === 'thisOne' ? T.thisOne : s.role === 'ref' ? fmt(T.refAt, { a: short(s.address) }) : T[s.role];
@@ -351,13 +519,15 @@
           var e = groups[g.key] || (groups[g.key] = { g: g, ops: {}, where: {} });
           e.ops[c.precompile] = (e.ops[c.precompile] || 0) + 1;
           e.where[who] = true;
-          sites += 1;
         });
       });
       s.f.selectors.forEach(function (kind, sel) {
         entries.push({ sel: hex(sel, 8).slice(2), kind: kind, who: who });
       });
-      if (s.f.calls.some(function (c) { return c.precompile === 'modexp'; })) notes.push(fmt(T.modexp, { a: short(s.address) }));
+      if (s.f.calls.some(function (c) { return c.precompile === 'modexp'; })) {
+        modexp = true;
+        notes.push(fmt(T.modexp, { a: short(s.address) }));
+      }
       if (s.f.explored === false) notes.push(fmt(T.budget, { a: short(s.address) }));
       var hidden = s.f.unreached.filter(function (c) { return c.precompile !== 'modexp'; }).length;
       if (hidden) notes.push(fmt(T.unreached, { n: num(hidden), a: short(s.address) }));
@@ -365,10 +535,12 @@
       if (s.beaconFail) notes.push(fmt(T.beaconFail, { a: short(s.beacon) }));
     });
     var keys = GROUPS.map(function (g) { return g.key; }).filter(function (k) { return groups[k]; });
-    var dispatched = entries.filter(function (e) { return e.kind === 'dispatch'; }).length;
-    h.push('<ul class="count"><li><strong>' + num(keys.length) + '</strong><span>' + esc(T.nAlgos) + '</span></li>' +
-           '<li><strong>' + num(sites) + '</strong><span>' + esc(T.nSites) + '</span></li>' +
-           '<li><strong>' + num(dispatched) + '</strong><span>' + esc(T.nEntry) + '</span></li></ul>');
+    var v = steps[0].empty ? null : verdict(steps);
+    h.push(riskBlock(assess(res, groups, keys, entries, modexp, v ? v[3] : null)));
+    if (steps[0].empty) {
+      out.innerHTML = h.join('');
+      return;
+    }
     if (steps[0].delegation) h.push('<p class="note">' + fmt(esc(T.eoa7702), { a: link(chain, steps[0].delegation) }) + '</p>');
     if (keys.length) {
       h.push('<table><thead><tr><th>' + esc(T.algorithm) + '</th><th>' + esc(T.through) + '</th><th>' + esc(T.inCode) +
@@ -396,16 +568,17 @@
       });
       h.push('</tbody></table>');
     }
-    if (!keys.length && !entries.length) h.push('<p class="note">' + esc(T.none) + '</p>');
-    var v = verdict(steps);
     h.push('<p class="note verdict"><span class="st ' + v[0] + '">' + esc(v[1]) + '</span> ' + esc(v[2]) + '</p>');
     notes.forEach(function (n) { h.push('<p class="note small">' + esc(n) + '</p>'); });
-    h.push('<p class="panel-h sub2">' + esc(T.contracts) + '</p><table><tbody>');
+    h.push('<p class="panel-h sub2">' + esc(T.contracts) + '</p><table class="reads"><tbody>');
     steps.forEach(function (s) {
       var kind = s.delegation ? 'EIP-7702' : s.proxy ? (T.proxyKind[s.proxy] || s.proxy) : '';
       if (s.beacon) kind += ' · ' + fmt(T.via, { a: short(s.beacon) });
       h.push('<tr><td>' + esc(s.role === 'thisOne' ? T.thisOne : T[s.role]) + '</td><td>' + link(chain, s.address) +
-             '</td><td>' + (s.f ? esc(fmt(T.bytes, { n: num(s.f.size) })) : '') + (kind ? '<small>' + esc(kind) + '</small>' : '') + '</td></tr>');
+             '</td><td class="who">' + (s.f ? esc(fmt(T.bytes, { n: num(s.f.size) })) : '') + (kind ? '<small>' + esc(kind) + '</small>' : '') + '</td></tr>');
+    });
+    keyRows(res).forEach(function (k) {
+      h.push('<tr><td>' + esc(k.role) + '</td><td>' + link(chain, k.address) + '</td><td class="who">' + esc(k.kind) + '</td></tr>');
     });
     h.push('</tbody></table>');
     if (!keys.length) h.push('<p class="panel-foot">' + esc(T.clean) + '</p>');

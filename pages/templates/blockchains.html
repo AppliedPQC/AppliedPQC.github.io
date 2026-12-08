@@ -42,8 +42,8 @@
 <ul class="items">
 <li class="warn"><strong>BN254</strong><span>{{ _("On 6 December 2026 the Ethereum Foundation said the curve <a href=\"%s\">\"should now be treated as insecure, including against classical, non-quantum attackers\"</a>. Tornado Cash users are advised to withdraw; RAILGUN and Privacy Pools also depend on it; rollups and bridges using BN254 proofs should re-examine their defence in depth. Ethereum L1 and ordinary wallets are not affected.")|format(ef_bn254) }}</span></li>
 </ul>
-<p>{{ _("Our first dataset is the contracts that depend on BN254: who can upgrade each one, and whether their keys are already exposed.") }}</p>
-<a class="more" href="{{ p }}scanners.html">{{ _("DeFi inventory: coming soon") }}</a>
+<p>{{ _("Paste a contract address to see whether it relies on BN254, whether it can be upgraded, and whether the key that upgrades it is already exposed.") }}</p>
+<a class="more" href="{{ p }}contract-check.html">{{ _("Check a contract") }}</a>
 </div>
 <div class="row-panel"><div class="panel">
 <p class="panel-h">{{ _("Chains we follow closely") }}<span>{{ _("as of %s")|format(checked) }}</span></p>

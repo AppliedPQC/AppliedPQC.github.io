@@ -129,18 +129,18 @@ STAGE_CLASS = {"Live": "ok", "Open source": "sup", "Design": "wait", "Planned": 
 
 DEFI_PQ_INVENTORY = "https://github.com/AppliedPQC/defi-pq-inventory"
 
-# Our own scanners and datasets; each says how far it has got.
+# Our own tools; each says how far it has got.
 COMING = [
     dict(area="Blockchains", name="Contract check", stage="Live",
-         what="Paste a contract address on an EVM chain. Your browser reads its bytecode and lists the "
-              "elliptic-curve and pairing cryptography it calls, the signature checks it exposes, and whether "
-              "a proxy lets someone replace it.",
+         what="Paste a contract or account address on an EVM chain and get its post-quantum risk: the "
+              "elliptic-curve and pairing cryptography it relies on, whether its code can change, and "
+              "whether the key that controls it is already exposed. It runs in your browser.",
          first="", link="contract-check.html"),
     dict(area="Blockchains", name="DeFi inventory", stage="Open source",
          what="<code>pqinv sweep</code> puts every contract on a chain through the same detectors at one block "
               "and writes a CycloneDX CBOM. <code>pqinv analyze</code> turns a CBOM into findings: the security "
               "margin each algorithm has left, the surface it sits on, who can fix it, and by when.",
-         first="First dataset: the contracts that depend on BN254.", link=DEFI_PQ_INVENTORY),
+         first="", link=DEFI_PQ_INVENTORY),
     dict(area="TLS", name="Adoption scan", stage="Planned",
          what="Which public sites accept a post-quantum key exchange, measured by us rather than quoted.",
          first="", link=None),
@@ -196,7 +196,7 @@ AGILITY = [
              "Foundation said BN254 should be treated as insecure. An inventory turns that news into a list "
              "of components.",
          now=("Standards and their status", "#standards"),
-         ours=("DeFi inventory: BN254 first", "Open source", "scanners.html")),
+         ours=("Contract check", "Live", "contract-check.html")),
     dict(q="Will the upgrade hurt availability?",
          why="An ML-DSA-44 signature is 2,420 bytes; ECDSA's is 64. Handshakes grow, take more CPU, and some "
              "middleboxes drop them.",
