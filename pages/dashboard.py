@@ -271,6 +271,10 @@ PQB_SITE = "https://balance0014.github.io/post-quantum-blockchains/"
 PQB_DATA = "https://raw.githubusercontent.com/%s/main/%s" % (PQB_REPO, PQB_PATH)
 STAGES = [(5, "Mainnet default", "ok"), (4, "Mainnet opt-in", "sup"), (3, "Testnet", "wait"),
           (2, "Proposal", "wait"), (1, "Research", "none"), (0, "No public work", "none")]
+LADDER = [("5", "Mainnet default", "ok"), ("4", "Mainnet opt-in", "sup"), ("3", "Testnet", "wait"),
+          ("devnet", "Devnet", "wait"), ("building", "In development", "wait"), ("2", "Proposal", "wait"),
+          ("1", "Research", "none")]
+STATUS_GROUP = {"Devnet": "devnet", "In development": "building"}
 
 EXTRA_CHAINS = [
     dict(name="GOAT Network", zh_name="GOAT Network", ticker="", layer="L2", status="In development",
@@ -293,8 +297,8 @@ UPDATED_CHAINS = {
 
 
 def all_chains():
-    """Every chain in Post-Quantum Blockchains, with EXTRA_CHAINS added and UPDATED_CHAINS applied while
-    the source still rates them below Testnet; most advanced first."""
+    """Every chain in Post-Quantum Blockchains with public post-quantum work, with EXTRA_CHAINS added and
+    UPDATED_CHAINS applied while the source still rates them below Testnet, ordered by LADDER."""
     try:
         with urllib.request.urlopen(PQB_DATA, timeout=30) as response:
             data = json.load(response)
@@ -308,28 +312,33 @@ def all_chains():
         if c["stage"] not in labels or c["stage_label"] != labels[c["stage"]][0]:
             raise SystemExit("%s: stage %r %r is not one of %s" % (c["name"], c["stage"], c["stage_label"], STAGES))
         rows.append(dict(name=c["name"], zh_name=c.get("zh_name") or c["name"], ticker=c.get("ticker") or "",
-                         layer=c.get("layer") or "", stage=c["stage"], label=labels[c["stage"]][0],
-                         st=labels[c["stage"]][1], algo=c["algo"], rank=c.get("mcap_rank"),
+                         layer=c.get("layer") or "", stage=c["stage"], group=str(c["stage"]),
+                         label=labels[c["stage"]][0], algo=c["algo"], rank=c.get("mcap_rank"),
                          reviewed=c["last_reviewed"], source=(c.get("sources") or [None])[0], ours=False))
     reviewed = max(r["reviewed"] for r in rows)
     updated = []
     for r in rows:
         u = UPDATED_CHAINS.get(r["name"])
         if u and r["stage"] < 3:
-            r.update(was_label=r["label"], was_stage=r["stage"],
-                     was_reviewed=r["reviewed"], stage=None, label=u["status"], st="wait", algo=u["algo"],
-                     reviewed=u["reviewed"], source=u["source"], ours=True)
+            r.update(was_label=r["label"], was_reviewed=r["reviewed"], stage=None, group=STATUS_GROUP[u["status"]],
+                     label=u["status"], algo=u["algo"], reviewed=u["reviewed"], source=u["source"], ours=True)
             updated.append(r)
     listed = {r["name"].lower() for r in rows}
     extra = [e for e in EXTRA_CHAINS if e["name"].lower() not in listed]
     for e in extra:
-        rows.append(dict(e, stage=None, label=e["status"], st="wait", rank=None, ours=True))
-    rows.sort(key=lambda r: (r["stage"] is None, -(r["stage"] or 0), r["rank"] or 10 ** 6, r["name"].lower()))
-    ranked = [r for r in rows if r["rank"]]
-    return dict(rows=rows, stages=[dict(n=n, label=label, count=sum(1 for r in rows if r["stage"] == n))
-                                   for n, label, _ in STAGES],
+        rows.append(dict(e, stage=None, group=STATUS_GROUP[e["status"]], label=e["status"], rank=None, ours=True))
+    ranked = sorted((r for r in rows if r["rank"]), key=lambda r: (-(r["stage"] or 0), r["rank"]))
+    n_all, n_none = len(rows), sum(1 for r in rows if r["stage"] == 0)
+    rows = [r for r in rows if r["stage"] != 0]
+    order = {key: i for i, (key, _, _) in enumerate(LADDER)}
+    st = {key: s for key, _, s in LADDER}
+    for r in rows:
+        r["st"] = st[r["group"]]
+    rows.sort(key=lambda r: (order[r["group"]], r["rank"] or 10 ** 6, r["name"].lower()))
+    return dict(rows=rows, stages=[dict(key=key, label=label, count=sum(1 for r in rows if r["group"] == key))
+                                   for key, label, _ in LADDER],
                 n_mainnet=sum(1 for r in rows if (r["stage"] or 0) >= 4),
                 n_default=sum(1 for r in rows if r["stage"] == 5),
                 n_ranked=len(ranked), ranked_mainnet=[r for r in ranked if (r["stage"] or 0) >= 4],
-                n_staged=sum(1 for r in rows if r["stage"] is not None),
+                n_all=n_all, n_none=n_none,
                 reviewed=reviewed, extra=extra, updated=updated, repo=PQB, site=PQB_SITE)

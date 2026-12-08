@@ -539,11 +539,11 @@ def main():
              _("Bitcoin has the most value behind exposed public keys and the least shipped. "
                "%(n)d of %(of)d chains already let holders sign post-quantum on mainnet, and the "
                "Ethereum Foundation now says BN254 should be treated as insecure.")
-             % dict(n=pqb["n_mainnet"], of=pqb["n_staged"]),
+             % dict(n=pqb["n_mainnet"], of=pqb["n_all"]),
              _("Blockchains and Post-Quantum Signatures: Who Has Shipped"),
-             _("Every blockchain with a network of its own, staged by how close its holders are to "
-               "signing post-quantum, with the BN254 advisory and how much bitcoin sits behind "
-               "exposed public keys.")),
+             _("Every blockchain with public post-quantum work, from research to mainnet, ordered by how "
+               "close its holders are to signing post-quantum, with the BN254 advisory and how much bitcoin "
+               "sits behind exposed public keys.")),
             ("tls.html", "TLS", "TLS",
              _("Key exchange is on by default; certificates are next"),
              _("Hybrid ML-KEM key exchange ships on by default in browsers, operating systems and "
