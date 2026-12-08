@@ -309,7 +309,7 @@
   .build.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5rem; }
   @media (max-width: 64rem) { .trackers, .build.two { grid-template-columns: 1fr; } }
   .arch-top a { color: #1c1918 !important; }
-  .stages { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.5rem; margin: 0 0 1rem; }
+  .stages { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.5rem; margin: 0 0 1rem; }
   .stages button { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 0.8rem 0.9rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
   .stages button:hover { border-color: var(--fg); }
   .stages button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ink-fg); }

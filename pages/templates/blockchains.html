@@ -2,7 +2,7 @@
 {% block figs %}
 <ul class="hero-figs">
 <li><strong>&gt;34%</strong><span>{{ _("of bitcoin sits behind a public key already on chain (<a href=\"%s\">BIP-361</a>, 1 March 2026)")|format(bip361) }}</span></li>
-<li><strong>{{ pqb.n_staged }}</strong><span>{{ _("chains with a network of their own, each staged from 0 to 5") }}</span></li>
+<li><strong>{{ pqb.rows|length }}</strong><span>{{ _("chains with public post-quantum work, from research to mainnet") }}</span></li>
 <li><strong>{{ pqb.n_mainnet }}</strong><span>{{ _("let holders sign post-quantum on mainnet; %d by default")|format(pqb.n_default) }}</span></li>
 <li><strong>{{ _("%(n)d of %(of)d")|format(n=pqb.ranked_mainnet|length, of=pqb.n_ranked) }}</strong><span>{{ _("chains in CoinGecko's top 200 that offer it, and only as an opt-in: %s")|format(pqb.ranked_mainnet|map(attribute="zh_name" if lang == "zh-Hans" else "name")|join("、" if lang == "zh-Hans" else ", ")) }}</span></li>
 </ul>
@@ -13,12 +13,12 @@
 <header class="shead">
 <p class="label">{{ _("All chains") }}</p>
 <h2>{{ _("How close each chain's holders are to signing post-quantum") }}</h2>
-<p>{{ _("Stages 3 to 5 need a post-quantum way to authorise spending on a public testnet or mainnet; a feature described only in a project's own documentation stops at stage 2. The stages record availability, not security: they do not assess the schemes or audit the code.") }}</p>
+<p>{{ _("Testnet and mainnet need a post-quantum way to authorise spending on a public network; a feature described only in a project's own documentation stops at Proposal. The stages record availability, not security: they do not assess the schemes or audit the code.") }}</p>
 </header>
 <div class="stages" role="group" aria-label="{{ _("Filter by stage") }}">
 <button type="button" data-stage="all" aria-pressed="true"><strong>{{ pqb.rows|length }}</strong><span>{{ _("All") }}</span></button>
 {%- for s in pqb.stages %}
-<button type="button" data-stage="{{ s.n }}" aria-pressed="false"><strong>{{ s.count }}</strong><span>{{ s.n }} · {{ _(s.label) }}</span></button>
+<button type="button" data-stage="{{ s.key }}" aria-pressed="false"><strong>{{ s.count }}</strong><span>{{ _(s.label) }}</span></button>
 {%- endfor %}
 </div>
 <div class="panel chains">
@@ -27,16 +27,16 @@
 <thead><tr><th>{{ _("Stage") }}</th><th>{{ _("Chain") }}</th><th>{{ _("Layer") }}</th><th>{{ _("Signature scheme") }}</th><th>{{ _("Checked") }}</th></tr></thead>
 <tbody>
 {%- for c in pqb.rows %}
-<tr data-stage="{{ "" if c.stage is none else c.stage }}"><td><span class="st {{ c.st }}">{% if c.stage is not none %}{{ c.stage }} · {% endif %}{{ _(c.label) }}</span></td><td>{% if c.source %}<a href="{{ c.source }}">{{ c.zh_name if zh else c.name }}</a>{% else %}{{ c.zh_name if zh else c.name }}{% endif %}{% if c.ours %}<sup title="{{ _("Added by AppliedPQC") }}">†</sup>{% endif %}{% if c.ticker %} <small>{{ c.ticker }}</small>{% endif %}</td><td>{{ c.layer }}</td><td class="wrap">{{ c.algo.zh if zh else c.algo.en }}</td><td>{{ c.reviewed }}</td></tr>
+<tr data-stage="{{ c.group }}"><td><span class="st {{ c.st }}">{{ _(c.label) }}</span></td><td>{% if c.source %}<a href="{{ c.source }}">{{ c.zh_name if zh else c.name }}</a>{% else %}{{ c.zh_name if zh else c.name }}{% endif %}{% if c.ours %}<sup title="{{ _("Added by AppliedPQC") }}">†</sup>{% endif %}{% if c.ticker %} <small>{{ c.ticker }}</small>{% endif %}</td><td>{{ c.layer }}</td><td class="wrap">{{ c.algo.zh if zh else c.algo.en }}</td><td>{{ c.reviewed }}</td></tr>
 {%- endfor %}
 </tbody>
 </table>
 </div>
-<p class="credit">{{ _("Data:") }} <a href="{{ pqb.site }}">Post-Quantum Blockchains</a> · <a href="{{ pqb.repo }}">github.com/Balance0014/post-quantum-blockchains</a> · {{ _("by") }} <a href="https://x.com/balance0014">@balance0014</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {{ _("Read at build time and shown as published; the chain name links to the source's first primary source for that chain. Found through <a href=\"%s\">awesome-pqc</a>.")|format(gh ~ "/awesome-pqc#blockchain-and-consensus") }}
+<p class="credit">{{ _("Data:") }} <a href="{{ pqb.site }}">Post-Quantum Blockchains</a> · <a href="{{ pqb.repo }}">github.com/Balance0014/post-quantum-blockchains</a> · {{ _("by") }} <a href="https://x.com/balance0014">@balance0014</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {{ _("Read at build time and shown as published; the chain name links to the source's first primary source for that chain. Found through <a href=\"%s\">awesome-pqc</a>.")|format(gh ~ "/awesome-pqc#blockchain-and-consensus") }}{% if not zh %} {% endif %}{{ _("The %d chains the source finds with no public post-quantum work are left out.")|format(pqb.n_none) }}
 {%- if pqb.extra or pqb.updated %}{% if not zh %} {% endif %}{{ _("† By AppliedPQC, not the source.") }}
 {%- if pqb.extra %}{% if not zh %} {% endif %}{{ _("Added: %s. The source lists a chain that launched with classical signatures only if it is in CoinGecko's top 200 or already offers post-quantum signatures on mainnet.")|format(pqb.extra|map(attribute="zh_name" if zh else "name")|join("、" if zh else ", ")) }}{% endif %}
-{%- if pqb.updated %}{% set ups = [] %}{% for u in pqb.updated %}{% set _x = ups.append(_("%(name)s (the source: %(stage)s, checked %(date)s)")|format(name=(u.zh_name if zh else u.name), stage=(u.was_stage ~ " · " ~ _(u.was_label)), date=u.was_reviewed)) %}{% endfor %}{% if not zh %} {% endif %}{{ _("Updated since the source's last check: %s.")|format(ups|join("、" if zh else "; ")) }}{% endif %}
-{%- if not zh %} {% endif %}{{ _("These rows show the status of the chain's post-quantum work, which does not yet let holders sign post-quantum, so they have no stage from 0 to 5. The chain name links to where the status comes from.") }}{% endif %}</p>
+{%- if pqb.updated %}{% set ups = [] %}{% for u in pqb.updated %}{% set _x = ups.append(_("%(name)s (the source: %(stage)s, checked %(date)s)")|format(name=(u.zh_name if zh else u.name), stage=_(u.was_label), date=u.was_reviewed)) %}{% endfor %}{% if not zh %} {% endif %}{{ _("Updated since the source's last check: %s.")|format(ups|join("、" if zh else "; ")) }}{% endif %}
+{%- if not zh %} {% endif %}{{ _("Devnet and In development are AppliedPQC's steps between the source's Testnet and Proposal: post-quantum code on a development network, or being built, that does not yet let holders sign post-quantum. The chain name links to where the status comes from.") }}{% endif %}</p>
 </section>
 
 <section id="bn254" class="plain row">
