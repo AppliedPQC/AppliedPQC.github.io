@@ -319,3 +319,6 @@
   .credit { margin: 0.9rem 0 0; font-size: 0.82rem; color: var(--muted); }
   @media (max-width: 64rem) { .stages { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 40rem) { .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .hero[data-v="dark"] .hero-copy h1 { max-width: none; text-wrap: balance; }
+  .hero-copy h1 .h1-lead { display: block; }
+  :lang(zh-Hans) .hero-copy h1 { word-break: keep-all; }
