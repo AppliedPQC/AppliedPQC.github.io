@@ -551,10 +551,10 @@ def main():
              _("Post-quantum key exchange and certificates in %d TLS stacks, default or "
                "supported, with the RFCs behind them.") % fig["n_tls"]),
             ("scanners.html", _("Scanners"), _("Scanners and datasets"),
-             _("Coming soon: inventories you can check"),
-             _("Numbers we measure ourselves, published with the data and the code that "
-               "produced them. None is published yet; until then, open-source scanners you "
-               "can run on your own code today."),
+             _("Scan your own code today"),
+             _("Open-source scanners that find RSA and elliptic curves in your code and export a "
+               "CBOM, ready to run now. Beside them, the datasets we are building: numbers we "
+               "measure ourselves, each to be published with its data and code."),
              _("Post-Quantum Scanners and Datasets"),
              _("The post-quantum inventories AppliedPQC is building, how far each has got, and "
                "open-source scanners that export a CBOM today.")),

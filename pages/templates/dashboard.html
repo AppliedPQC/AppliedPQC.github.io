@@ -9,7 +9,7 @@
 <p class="lede">{{ _("On a large enough quantum computer, Shor's algorithm breaks RSA and elliptic curves, SM2 included. NIST deprecates them after 2030 and disallows them after 2035. We show where they still run, which connections really negotiate ML-KEM, what cannot be upgraded, and what the switch to post-quantum costs.") }}</p>
 <div class="cta">
 <a class="button arrow" href="#agility">{{ _("Plan the migration") }}</a>
-<a class="button ghost" href="{{ p }}scanners.html">{{ _("Scanners, coming soon") }}</a>
+<a class="button ghost" href="{{ p }}scanners.html">{{ _("Scan your own code") }}</a>
 </div>
 </div>
 <ul class="hero-figs">
@@ -91,7 +91,7 @@
 <ul class="trackers">
 <li><a href="{{ p }}blockchains.html"><p class="label ink">{{ _("Blockchains") }}</p><strong>&gt;34%</strong><span>{{ _("of bitcoin behind a public key already on chain; %d chains let holders sign post-quantum on mainnet; BN254 now to be treated as insecure")|format(pqb.n_mainnet) }}</span><em>{{ _("All %d chains")|format(pqb.rows|length) }}</em></a></li>
 <li><a href="{{ p }}tls.html"><p class="label ink">TLS</p><strong>{{ of|format(n=fig.n_ke_default, of=fig.n_tls) }}</strong><span>{{ _("tracked stacks use hybrid ML-KEM by default; %d support post-quantum certificates")|format(fig.n_certs) }}</span><em>{{ _("%d stacks tracked")|format(tls|length) }}</em></a></li>
-<li><a href="{{ p }}scanners.html"><p class="label ink">{{ _("Scanners") }}</p><strong>{{ _("%d coming")|format(coming|length) }}</strong><span>{{ _("DeFi inventory, pqc-tls-bench and an adoption scan, plus open-source scanners you can run today") }}</span><em>{{ _("Status of each") }}</em></a></li>
+<li><a href="{{ p }}scanners.html"><p class="label ink">{{ _("Scanners") }}</p><strong>{{ _("%d to run today")|format(today|length) }}</strong><span>{{ _("Open-source scanners that find RSA and elliptic curves in your code and export a CBOM, plus the datasets we are building") }}</span><em>{{ _("Scan your own code") }}</em></a></li>
 </ul>
 
 <section id="standards" class="row">
