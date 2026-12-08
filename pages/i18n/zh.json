@@ -174,7 +174,6 @@
  "Hybrid groups such as X25519MLKEM768": "X25519MLKEM768 等混合组",
  "IETF": "IETF",
  "In development": "开发中",
- "In progress": "进行中",
  "Infrastructure": "基础设施",
  "Inventory": "盘点",
  "Is Classic McEliece recommended?": "Classic McEliece 推荐使用吗？",
@@ -460,6 +459,6 @@
  "{n} bytes": "{n} 字节",
  "{n} more precompile calls in {a} sit in code nothing jumps to, most often a child contract's creation code carried by a factory. They are not counted: check the child contracts.": "{a} 中还有 {n} 处预编译调用，位于没有任何跳转能到达的代码里，最常见的是工厂合约以数据形式携带的子合约创建代码。这些不计入结果：请直接检查子合约。",
  "“Cannot be upgraded” is about the contract's own code. Its owner may still point it at a new verifier. A timelock or a governor that holds an upgrade key is not followed further.": "“无法升级”只针对合约自身的代码。合约所有者仍可能把它指向新的验证合约。持有升级密钥的时间锁或治理合约不会再往下追踪。",
- "† Added by AppliedPQC and staged by the source's rules from the linked primary source: %s. The source lists a chain that launched with classical signatures only if it is in CoinGecko's top 200 or already offers post-quantum signatures on mainnet.": "† 由 AppliedPQC 补充，按来源的规则、依据所链接的一手资料定级：%s。对于以经典签名上线的链，来源只收录 CoinGecko 前 200 名，或主网已经提供抗量子签名的链。",
+ "† Added by AppliedPQC: %s. They are not in the source's data, which lists a chain that launched with classical signatures only if it is in CoinGecko's top 200 or already offers post-quantum signatures on mainnet. Their status is that of their post-quantum work, which covers validators or the sequencer, not yet holders' signatures, so they have no stage from 0 to 5. The chain name links to the primary source.": "† 由 AppliedPQC 补充：%s。它们不在来源数据中：对于以经典签名上线的链，来源只收录 CoinGecko 前 200 名，或主网已经提供抗量子签名的链。这里的状态是它们抗量子工作的进度，目前涉及验证者或排序器，还不涉及持币人的签名，所以不按 0 至 5 定级。链名链接到一手资料。",
  "← the playground": "← 在线演练"
 }

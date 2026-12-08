@@ -18,7 +18,7 @@ CHAINS = [
     dict(name="Ethereum", st="wait", status="Research, Draft EIPs",
          what="Hash-based signatures aggregated by leanVM. ML-DSA precompile (EIP-8355), post-quantum "
               "validator keys (EIP-8450) and an ECDSA freeze (EIP-8425) proposed."),
-    dict(name="GOAT Network", st="wait", status="In progress",
+    dict(name="GOAT Network", st="wait", status="In development",
          what="Bitcoin L2. Consensus keys moving to ML-DSA-65, bridge to a hash-based STARK verifier."),
     dict(name="Metis", st="wait", status="Devnet",
          what="Ethereum L2. A hybrid rollup with Ziren validity proofs has run on devnet since 11 November 2026; "
@@ -273,11 +273,11 @@ STAGES = [(5, "Mainnet default", "ok"), (4, "Mainnet opt-in", "sup"), (3, "Testn
           (2, "Proposal", "wait"), (1, "Research", "none"), (0, "No public work", "none")]
 
 EXTRA_CHAINS = [
-    dict(name="GOAT Network", zh_name="GOAT Network", ticker="", layer="L2", stage=1,
-         algo=dict(en="None for holders (ML-DSA-65 validator consensus keys, designed)",
-                   zh="持币人暂无（验证者共识密钥改用 ML-DSA-65，已完成设计）"),
+    dict(name="GOAT Network", zh_name="GOAT Network", ticker="", layer="L2", status="In development",
+         algo=dict(en="None for holders (ML-DSA-65 validator consensus keys, in development)",
+                   zh="持币人暂无（验证者共识密钥改用 ML-DSA-65，开发中）"),
          reviewed="2026-12-08", source="https://hackmd.io/@goatresearch/B1f3PRwFwGx"),
-    dict(name="Metis", zh_name="Metis", ticker="METIS", layer="L2", stage=1,
+    dict(name="Metis", zh_name="Metis", ticker="METIS", layer="L2", status="Devnet",
          algo=dict(en="None for holders (ML-DSA in the devnet sequencer, switched off)",
                    zh="持币人暂无（开发网排序器支持 ML-DSA，尚未启用）"),
          reviewed="2026-12-08",
@@ -307,12 +307,13 @@ def all_chains():
     listed = {r["name"].lower() for r in rows}
     extra = [e for e in EXTRA_CHAINS if e["name"].lower() not in listed]
     for e in extra:
-        rows.append(dict(e, label=labels[e["stage"]][0], st=labels[e["stage"]][1], rank=None, ours=True))
-    rows.sort(key=lambda r: (-r["stage"], r["rank"] or 10 ** 6, r["name"].lower()))
+        rows.append(dict(e, stage=None, label=e["status"], st="wait", rank=None, ours=True))
+    rows.sort(key=lambda r: (r["stage"] is None, -(r["stage"] or 0), r["rank"] or 10 ** 6, r["name"].lower()))
     ranked = [r for r in rows if r["rank"]]
     return dict(rows=rows, stages=[dict(n=n, label=label, count=sum(1 for r in rows if r["stage"] == n))
                                    for n, label, _ in STAGES],
-                n_mainnet=sum(1 for r in rows if r["stage"] >= 4),
+                n_mainnet=sum(1 for r in rows if (r["stage"] or 0) >= 4),
                 n_default=sum(1 for r in rows if r["stage"] == 5),
-                n_ranked=len(ranked), ranked_mainnet=[r for r in ranked if r["stage"] >= 4],
+                n_ranked=len(ranked), ranked_mainnet=[r for r in ranked if (r["stage"] or 0) >= 4],
+                n_staged=sum(1 for r in rows if r["stage"] is not None),
                 reviewed=reviewed, extra=extra, repo=PQB, site=PQB_SITE)
