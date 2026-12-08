@@ -330,6 +330,14 @@ def main():
         check(not re.search(r"color:\s*#", btn.group(0)),
               "Run button label uses a literal colour instead of a token")
 
+    broken = {}
+    for page in glob.glob(p("*.html")):
+        for href in re.findall(r'href="([^"#?:]+\.html)', read(page)):
+            if not os.path.exists(p(href)):
+                broken.setdefault(href, os.path.basename(page))
+    check(not broken, "%d internal links lead nowhere, e.g. %s" % (
+        len(broken), ", ".join("%s on %s" % kv for kv in sorted(broken.items())[:5])))
+
     # The feed is how this audience subscribes, and a page that does not
     # advertise it is a feed nobody finds.
     check(os.path.exists(p("feed.xml")), "no feed.xml")

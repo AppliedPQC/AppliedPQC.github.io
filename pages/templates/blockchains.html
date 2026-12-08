@@ -4,7 +4,7 @@
 <li><strong>&gt;34%</strong><span>{{ _("of bitcoin sits behind a public key already on chain (<a href=\"%s\">BIP-361</a>, 1 March 2026)")|format(bip361) }}</span></li>
 <li><strong>{{ pqb.rows|length }}</strong><span>{{ _("chains with a network of their own, each staged from 0 to 5") }}</span></li>
 <li><strong>{{ pqb.n_mainnet }}</strong><span>{{ _("let holders sign post-quantum on mainnet; %d by default")|format(pqb.n_default) }}</span></li>
-<li><strong>{{ _("%(n)d of %(of)d")|format(n=pqb.ranked_mainnet|length, of=pqb.n_ranked) }}</strong><span>{{ _("chains in CoinGecko's top 200 that offer it, and only as an opt-in: %s")|format(pqb.ranked_mainnet|join(", ")) }}</span></li>
+<li><strong>{{ _("%(n)d of %(of)d")|format(n=pqb.ranked_mainnet|length, of=pqb.n_ranked) }}</strong><span>{{ _("chains in CoinGecko's top 200 that offer it, and only as an opt-in: %s")|format(pqb.ranked_mainnet|map(attribute="zh_name" if lang == "zh-Hans" else "name")|join("、" if lang == "zh-Hans" else ", ")) }}</span></li>
 </ul>
 {% endblock %}
 {% block body %}

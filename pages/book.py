@@ -705,7 +705,7 @@ def build(root, dest, build, env, base, css, listings, chrome):
     warnings = {}
 
     def publish(ed, items, chapters, sources):
-        where = {k: ed["prefix"] + v for k, v in label_pages(sources, chapters).items()}
+        where = label_pages(sources, chapters)
         pre = preamble(root, ed)
         used = {k: 0 for k in floats}
         missing = []
