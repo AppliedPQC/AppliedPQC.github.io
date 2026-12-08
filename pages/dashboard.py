@@ -151,6 +151,8 @@ CHECK_CHAINS = [
          rpcs=["https://ethereum-rpc.publicnode.com", "https://eth.drpc.org"]),
     dict(id=1088, name="Metis", explorer="https://andromeda-explorer.metis.io/address/",
          rpcs=["https://metis-rpc.publicnode.com", "https://andromeda.metis.io/?owner=1088"]),
+    dict(id=2345, name="GOAT Network", explorer="https://explorer.goat.network/address/",
+         rpcs=["https://rpc.goat.network", "https://rpc.ankr.com/goat_mainnet"]),
     dict(id=42161, name="Arbitrum One", explorer="https://arbiscan.io/address/",
          rpcs=["https://arbitrum-one-rpc.publicnode.com", "https://arbitrum.drpc.org"]),
     dict(id=8453, name="Base", explorer="https://basescan.org/address/",
