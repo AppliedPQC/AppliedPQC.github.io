@@ -18,7 +18,7 @@ CHAINS = [
     dict(name="Ethereum", st="wait", status="Research, Draft EIPs",
          what="Hash-based signatures aggregated by leanVM. ML-DSA precompile (EIP-8355), post-quantum "
               "validator keys (EIP-8450) and an ECDSA freeze (EIP-8425) proposed."),
-    dict(name="GOAT Network", st="wait", status="In development",
+    dict(name="GOAT Network", st="wait", status="Proposal",
          what="Bitcoin L2. Consensus keys moving to ML-DSA-65, bridge to a hash-based STARK verifier."),
     dict(name="Metis", st="wait", status="Devnet",
          what="Ethereum L2. A hybrid rollup with Ziren validity proofs has run on devnet since 11 November 2026; "
@@ -272,14 +272,14 @@ PQB_DATA = "https://raw.githubusercontent.com/%s/main/%s" % (PQB_REPO, PQB_PATH)
 STAGES = [(5, "Mainnet default", "ok"), (4, "Mainnet opt-in", "sup"), (3, "Testnet", "wait"),
           (2, "Proposal", "wait"), (1, "Research", "none"), (0, "No public work", "none")]
 LADDER = [("5", "Mainnet default", "ok"), ("4", "Mainnet opt-in", "sup"), ("3", "Testnet", "wait"),
-          ("devnet", "Devnet", "wait"), ("building", "In development", "wait"), ("2", "Proposal", "wait"),
+          ("devnet", "Devnet", "wait"), ("2", "Proposal", "wait"),
           ("1", "Research", "none")]
-STATUS_GROUP = {"Devnet": "devnet", "In development": "building"}
+STATUS_GROUP = {"Devnet": "devnet", "Proposal": "2"}
 
 EXTRA_CHAINS = [
-    dict(name="GOAT Network", zh_name="GOAT Network", ticker="", layer="L2", status="In development",
-         algo=dict(en="None for holders (ML-DSA-65 validator consensus keys, in development)",
-                   zh="持币人暂无（验证者共识密钥改用 ML-DSA-65，开发中）"),
+    dict(name="GOAT Network", zh_name="GOAT Network", ticker="", layer="L2", status="Proposal",
+         algo=dict(en="None for holders (ML-DSA-65 validator consensus keys, specified)",
+                   zh="持币人暂无（验证者共识密钥改用 ML-DSA-65，已有规范）"),
          reviewed="2026-12-08", source="https://hackmd.io/@goatresearch/B1f3PRwFwGx"),
     dict(name="Metis", zh_name="Metis", ticker="METIS", layer="L2", status="Devnet",
          algo=dict(en="None for holders (ML-DSA in the devnet sequencer, switched off)",
@@ -320,13 +320,15 @@ def all_chains():
     for r in rows:
         u = UPDATED_CHAINS.get(r["name"])
         if u and r["stage"] < 3:
-            r.update(was_label=r["label"], was_reviewed=r["reviewed"], stage=None, group=STATUS_GROUP[u["status"]],
+            g = STATUS_GROUP[u["status"]]
+            r.update(was_label=r["label"], was_reviewed=r["reviewed"], stage=int(g) if g.isdigit() else None, group=g,
                      label=u["status"], algo=u["algo"], reviewed=u["reviewed"], source=u["source"], ours=True)
             updated.append(r)
     listed = {r["name"].lower() for r in rows}
     extra = [e for e in EXTRA_CHAINS if e["name"].lower() not in listed]
     for e in extra:
-        rows.append(dict(e, stage=None, group=STATUS_GROUP[e["status"]], label=e["status"], rank=None, ours=True))
+        g = STATUS_GROUP[e["status"]]
+        rows.append(dict(e, stage=int(g) if g.isdigit() else None, group=g, label=e["status"], rank=None, ours=True))
     ranked = sorted((r for r in rows if r["rank"]), key=lambda r: (-(r["stage"] or 0), r["rank"]))
     n_all, n_none = len(rows), sum(1 for r in rows if r["stage"] == 0)
     rows = [r for r in rows if r["stage"] != 0]

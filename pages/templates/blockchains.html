@@ -36,7 +36,7 @@
 {%- if pqb.extra or pqb.updated %}{% if not zh %} {% endif %}{{ _("† By AppliedPQC, not the source.") }}
 {%- if pqb.extra %}{% if not zh %} {% endif %}{{ _("Added: %s. The source lists a chain that launched with classical signatures only if it is in CoinGecko's top 200 or already offers post-quantum signatures on mainnet.")|format(pqb.extra|map(attribute="zh_name" if zh else "name")|join("、" if zh else ", ")) }}{% endif %}
 {%- if pqb.updated %}{% set ups = [] %}{% for u in pqb.updated %}{% set _x = ups.append(_("%(name)s (the source: %(stage)s, checked %(date)s)")|format(name=(u.zh_name if zh else u.name), stage=_(u.was_label), date=u.was_reviewed)) %}{% endfor %}{% if not zh %} {% endif %}{{ _("Updated since the source's last check: %s.")|format(ups|join("、" if zh else "; ")) }}{% endif %}
-{%- if not zh %} {% endif %}{{ _("Devnet and In development are AppliedPQC's steps between the source's Testnet and Proposal: post-quantum code on a development network, or being built, that does not yet let holders sign post-quantum. The chain name links to where the status comes from.") }}{% endif %}</p>
+{%- if not zh %} {% endif %}{{ _("Devnet is AppliedPQC's step between the source's Testnet and Proposal: post-quantum code running on a development network that does not yet let holders sign post-quantum. The chain name links to where the status comes from.") }}{% endif %}</p>
 </section>
 
 <section id="bn254" class="plain row">

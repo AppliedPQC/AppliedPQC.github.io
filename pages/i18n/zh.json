@@ -115,7 +115,7 @@
  "Defaults, stack by stack": "逐个协议栈的默认配置",
  "Design": "设计中",
  "Devnet": "开发网",
- "Devnet and In development are AppliedPQC's steps between the source's Testnet and Proposal: post-quantum code on a development network, or being built, that does not yet let holders sign post-quantum. The chain name links to where the status comes from.": "“开发网”和“开发中”是 AppliedPQC 加在来源的“测试网”与“提案”之间的两级：后量子代码已在开发网运行，或正在开发，但还不能让持币人用后量子签名。链名链接到状态的出处。",
+ "Devnet is AppliedPQC's step between the source's Testnet and Proposal: post-quantum code running on a development network that does not yet let holders sign post-quantum. The chain name links to where the status comes from.": "“开发网”是 AppliedPQC 加在来源的“测试网”与“提案”之间的一级：后量子代码已在开发网运行，但还不能让持币人用后量子签名。链名链接到状态的出处。",
  "Did the November 2026 lattice attack break ML-KEM?": "2026 年 11 月的格攻击攻破 ML-KEM 了吗？",
  "Discovery surfaces": "发现面",
  "Does NSA allow SLH-DSA?": "NSA 允许使用 SLH-DSA 吗？",
