@@ -27,18 +27,4 @@
 </div></div>
 <p class="sources">{{ _("Specs: <a href=\"https://www.rfc-editor.org/rfc/rfc10024.html\">RFC 10024</a> hybrid groups · <a href=\"https://www.rfc-editor.org/rfc/rfc9954.html\">RFC 9954</a> framework · <a href=\"https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/\">draft-ietf-tls-mlkem</a> ML-KEM alone, in the RFC Editor queue · <a href=\"https://www.rfc-editor.org/rfc/rfc10073.html\">RFC 10073</a> composite certificates. NIST will revise its TLS guidelines, SP 800-52, to add post-quantum algorithms.") }}</p>
 </section>
-<section id="measure" class="plain">
-<header class="shead">
-<p class="label">{{ _("Coming soon") }}</p>
-<h2>{{ _("Measured, not quoted") }}</h2>
-</header>
-<ul class="build two">
-{%- for s in coming if s.area == "TLS" %}
-<li>
-<p class="build-h"><strong>{% if s.link %}<a href="{{ p ~ s.link if s.link.endswith('.html') else s.link }}">{{ _(s.name) }}</a>{% else %}{{ _(s.name) }}{% endif %}</strong><span class="st {{ stage_class[s.stage] }}">{{ _(s.stage) }}</span></p>
-<p>{{ _(s.what) }}{% if s.first %} <em>{{ _(s.first) }}</em>{% endif %}</p>
-</li>
-{%- endfor %}
-</ul>
-</section>
 {% endblock %}
