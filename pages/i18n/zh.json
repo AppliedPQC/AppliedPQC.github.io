@@ -43,6 +43,7 @@
  "A verifier that does its own field arithmetic, such as a P-256 verifier on a chain without P256VERIFY, calls no curve precompile. It may show up as modexp, which is a hint, not a finding.": "自己做有限域运算的验证合约（比如在没有 P256VERIFY 的链上验证 P-256 签名）不调用任何曲线预编译。它可能以 modexp 的形式出现，但那只是线索，不算发现。",
  "A verifier whose address is kept in storage, rather than written into the code, shows nothing here. Check the verifier's address too.": "如果验证合约的地址存在存储里，而不是写在代码中，这里就看不到它。请把验证合约的地址也查一遍。",
  "About Us": "关于我们",
+ "Added by AppliedPQC": "由 AppliedPQC 补充",
  "Advisories": "安全公告",
  "Advisory": "安全公告",
  "Algorithm": "算法",
@@ -111,6 +112,7 @@
  "Defaults changed in 2025 and 2026: most TLS stacks now offer hybrid key exchange, and a few chains have post-quantum keys.": "默认配置在 2025 和 2026 年发生了变化：多数 TLS 协议栈已提供混合密钥交换，少数链已支持后量子密钥。",
  "Defaults, stack by stack": "逐个协议栈的默认配置",
  "Design": "设计中",
+ "Devnet": "开发网",
  "Did the November 2026 lattice attack break ML-KEM?": "2026 年 11 月的格攻击攻破 ML-KEM 了吗？",
  "Discovery surfaces": "发现面",
  "Does NSA allow SLH-DSA?": "NSA 允许使用 SLH-DSA 吗？",
@@ -138,6 +140,7 @@
  "Enter an address: 0x and 40 hexadecimal digits.": "请输入地址：0x 加 40 位十六进制数字。",
  "Enter the URL of an RPC node for that chain.": "请输入这条链的 RPC 节点地址。",
  "Entry points that check a user's own signature: EIP-2612, ERC-1271 and ERC-4337": "检查用户自己签名的入口：EIP-2612、ERC-1271 和 ERC-4337",
+ "Ethereum L2. A hybrid rollup with Ziren validity proofs has run on devnet since 11 November 2026; its sequencer supports ML-DSA, but only the elliptic-curve path is switched on. Testnet planned for Q1 2027.": "以太坊二层网络。采用 Ziren 有效性证明的混合 Rollup 自 2026 年 11 月 11 日起在开发网运行；排序器已支持 ML-DSA，但目前只启用了椭圆曲线路径。测试网计划于 2027 年第一季度上线。",
  "Every blockchain with a network of its own, staged by how close its holders are to signing post-quantum, with the BN254 advisory and how much bitcoin sits behind exposed public keys.": "所有拥有独立网络的区块链，按持有人离后量子签名还有多远分级；另有 BN254 安全警告，以及多少比特币的公钥已经暴露。",
  "Every code listing from %s, runnable in your browser: %d snippets, nothing to install.": "%s 一章的全部代码，可在浏览器中运行：共 %d 段，无需安装。",
  "Every code listing from this chapter of <em>Applied Post-Quantum Cryptography</em>: %d in total, %d runnable here. Edit any cell and press <strong>Run</strong>.": "《应用后量子密码学》本章的全部代码：共 %d 段，其中 %d 段可在此运行。编辑任意单元格，然后点击<strong>运行</strong>。",
@@ -457,5 +460,6 @@
  "{n} bytes": "{n} 字节",
  "{n} more precompile calls in {a} sit in code nothing jumps to, most often a child contract's creation code carried by a factory. They are not counted: check the child contracts.": "{a} 中还有 {n} 处预编译调用，位于没有任何跳转能到达的代码里，最常见的是工厂合约以数据形式携带的子合约创建代码。这些不计入结果：请直接检查子合约。",
  "“Cannot be upgraded” is about the contract's own code. Its owner may still point it at a new verifier. A timelock or a governor that holds an upgrade key is not followed further.": "“无法升级”只针对合约自身的代码。合约所有者仍可能把它指向新的验证合约。持有升级密钥的时间锁或治理合约不会再往下追踪。",
+ "† Added by AppliedPQC and staged by the source's rules from the linked primary source: %s. The source lists a chain that launched with classical signatures only if it is in CoinGecko's top 200 or already offers post-quantum signatures on mainnet.": "† 由 AppliedPQC 补充，按来源的规则、依据所链接的一手资料定级：%s。对于以经典签名上线的链，来源只收录 CoinGecko 前 200 名，或主网已经提供抗量子签名的链。",
  "← the playground": "← 在线演练"
 }
