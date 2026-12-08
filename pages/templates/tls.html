@@ -35,7 +35,7 @@
 <ul class="build two">
 {%- for s in coming if s.area == "TLS" %}
 <li>
-<p class="build-h"><strong>{% if s.link %}<a href="{{ s.link }}">{{ _(s.name) if " " in s.name else s.name }}</a>{% else %}{{ _(s.name) if " " in s.name else s.name }}{% endif %}</strong><span class="st {{ 'sup' if s.stage == 'Harness built' else 'wait' }}">{{ _(s.stage) }}</span></p>
+<p class="build-h"><strong>{% if s.link %}<a href="{{ p ~ s.link if s.link.endswith('.html') else s.link }}">{{ _(s.name) }}</a>{% else %}{{ _(s.name) }}{% endif %}</strong><span class="st {{ stage_class[s.stage] }}">{{ _(s.stage) }}</span></p>
 <p>{{ _(s.what) }}{% if s.first %} <em>{{ _(s.first) }}</em>{% endif %}</p>
 </li>
 {%- endfor %}

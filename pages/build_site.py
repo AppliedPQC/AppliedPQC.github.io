@@ -523,6 +523,8 @@ def main():
                         shipped=dashboard.SHIPPED, coming=dashboard.COMING, today=dashboard.TODAY,
                         faq=dashboard.FAQ, ef_bn254=dashboard.EF_BN254, agility=dashboard.AGILITY,
                         stages=dashboard.LOOP, surfaces=dashboard.SURFACES, bip361=dashboard.BIP361,
+                        stage_class=dashboard.STAGE_CLASS, inventory=dashboard.DEFI_PQ_INVENTORY,
+                        check_chains=dashboard.CHECK_CHAINS, check_examples=dashboard.CHECK_EXAMPLES,
                         today_year=today.year,
                         days_left=max(0, (datetime.date(2031, 1, 1) - today).days),
                         checked=("%d年%d月%d日" % HOME_CHECKED if code == "zh"
@@ -558,6 +560,14 @@ def main():
              _("Post-Quantum Scanners and Datasets"),
              _("The post-quantum inventories AppliedPQC is building, how far each has got, and "
                "open-source scanners that export a CBOM today.")),
+            ("contract-check.html", _("Contract check"), _("Contract check"),
+             _("Which quantum-vulnerable cryptography does a contract call?"),
+             _("Paste a contract address. Your browser reads its bytecode from a public RPC node and lists "
+               "the elliptic-curve and pairing cryptography it calls, the signature checks it exposes, and "
+               "whether a proxy lets someone replace it. Nothing is sent to us."),
+             _("Check a Contract for Quantum-Vulnerable Cryptography"),
+             _("Paste an EVM contract address and see which elliptic-curve and pairing precompiles it calls: "
+               "ecrecover, BN254, BLS12-381, KZG and P-256. Read in your browser, with the detector of pqinv.")),
         ]
         for page, crumb, label, heading, lede, ttl, desc in trackers:
             open(os.path.join(dest, pre + page), "w").write(env.get_template(page).render(
