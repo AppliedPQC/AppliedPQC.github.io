@@ -33,7 +33,10 @@
 </table>
 </div>
 <p class="credit">{{ _("Data:") }} <a href="{{ pqb.site }}">Post-Quantum Blockchains</a> · <a href="{{ pqb.repo }}">github.com/Balance0014/post-quantum-blockchains</a> · {{ _("by") }} <a href="https://x.com/balance0014">@balance0014</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {{ _("Read at build time and shown as published; the chain name links to the source's first primary source for that chain. Found through <a href=\"%s\">awesome-pqc</a>.")|format(gh ~ "/awesome-pqc#blockchain-and-consensus") }}
-{%- if pqb.extra %} {{ _("† Added by AppliedPQC: %s. They are not in the source's data, which lists a chain that launched with classical signatures only if it is in CoinGecko's top 200 or already offers post-quantum signatures on mainnet. Their status is that of their post-quantum work, which covers validators or the sequencer, not yet holders' signatures, so they have no stage from 0 to 5. The chain name links to the primary source.")|format(pqb.extra|map(attribute="zh_name" if zh else "name")|join("、" if zh else ", ")) }}{% endif %}</p>
+{%- if pqb.extra or pqb.updated %}{% if not zh %} {% endif %}{{ _("† By AppliedPQC, not the source.") }}
+{%- if pqb.extra %}{% if not zh %} {% endif %}{{ _("Added: %s. The source lists a chain that launched with classical signatures only if it is in CoinGecko's top 200 or already offers post-quantum signatures on mainnet.")|format(pqb.extra|map(attribute="zh_name" if zh else "name")|join("、" if zh else ", ")) }}{% endif %}
+{%- if pqb.updated %}{% set ups = [] %}{% for u in pqb.updated %}{% set _x = ups.append(_("%(name)s (the source: %(stage)s, checked %(date)s)")|format(name=(u.zh_name if zh else u.name), stage=(u.was_stage ~ " · " ~ _(u.was_label)), date=u.was_reviewed)) %}{% endfor %}{% if not zh %} {% endif %}{{ _("Updated since the source's last check: %s.")|format(ups|join("、" if zh else "; ")) }}{% endif %}
+{%- if not zh %} {% endif %}{{ _("These rows show the status of the chain's post-quantum work, which does not yet let holders sign post-quantum, so they have no stage from 0 to 5. The chain name links to where the status comes from.") }}{% endif %}</p>
 </section>
 
 <section id="bn254" class="plain row">

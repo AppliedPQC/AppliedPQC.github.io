@@ -284,9 +284,17 @@ EXTRA_CHAINS = [
          source="https://www.metis.io/blog/the-metis-post-quantum-hybrid-rollup-goes-live-on-devnet"),
 ]
 
+UPDATED_CHAINS = {
+    "Polygon PoS": dict(status="Devnet",
+                        algo=dict(en="None for holders yet (ML-DSA-65 verify precompile on devnet; Amoy testnet next)",
+                                  zh="持币人暂无（开发网已有 ML-DSA-65 验签预编译；下一步上 Amoy 测试网）"),
+                        reviewed="2026-12-08", source="https://www.tokenpost.com/news/technology/67772"),
+}
+
 
 def all_chains():
-    """Every chain in Post-Quantum Blockchains plus EXTRA_CHAINS, most advanced first."""
+    """Every chain in Post-Quantum Blockchains, with EXTRA_CHAINS added and UPDATED_CHAINS applied while
+    the source still rates them below Testnet; most advanced first."""
     try:
         with urllib.request.urlopen(PQB_DATA, timeout=30) as response:
             data = json.load(response)
@@ -304,6 +312,14 @@ def all_chains():
                          st=labels[c["stage"]][1], algo=c["algo"], rank=c.get("mcap_rank"),
                          reviewed=c["last_reviewed"], source=(c.get("sources") or [None])[0], ours=False))
     reviewed = max(r["reviewed"] for r in rows)
+    updated = []
+    for r in rows:
+        u = UPDATED_CHAINS.get(r["name"])
+        if u and r["stage"] < 3:
+            r.update(was_label=r["label"], was_stage=r["stage"],
+                     was_reviewed=r["reviewed"], stage=None, label=u["status"], st="wait", algo=u["algo"],
+                     reviewed=u["reviewed"], source=u["source"], ours=True)
+            updated.append(r)
     listed = {r["name"].lower() for r in rows}
     extra = [e for e in EXTRA_CHAINS if e["name"].lower() not in listed]
     for e in extra:
@@ -316,4 +332,4 @@ def all_chains():
                 n_default=sum(1 for r in rows if r["stage"] == 5),
                 n_ranked=len(ranked), ranked_mainnet=[r for r in ranked if (r["stage"] or 0) >= 4],
                 n_staged=sum(1 for r in rows if r["stage"] is not None),
-                reviewed=reviewed, extra=extra, repo=PQB, site=PQB_SITE)
+                reviewed=reviewed, extra=extra, updated=updated, repo=PQB, site=PQB_SITE)
