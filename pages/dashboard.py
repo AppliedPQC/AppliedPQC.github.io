@@ -20,6 +20,9 @@ CHAINS = [
               "validator keys (EIP-8450) and an ECDSA freeze (EIP-8425) proposed."),
     dict(name="GOAT Network", st="wait", status="In progress",
          what="Bitcoin L2. Consensus keys moving to ML-DSA-65, bridge to a hash-based STARK verifier."),
+    dict(name="Metis", st="wait", status="Devnet",
+         what="Ethereum L2. A hybrid rollup with Ziren validity proofs has run on devnet since 11 November 2026; "
+              "its sequencer supports ML-DSA, but only the elliptic-curve path is switched on. Testnet planned for Q1 2027."),
     dict(name="Cosmos SDK", st="ok", status="Released code", what="SDK v0.55: opt-in ML-DSA-65 keys."),
     dict(name="Algorand", st="ok", status="Mainnet", what="Falcon-1024 accounts."),
     dict(name="NEAR", st="ok", status="Mainnet", what="ML-DSA-65 access keys."),
