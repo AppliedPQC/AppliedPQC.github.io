@@ -272,9 +272,21 @@ PQB_DATA = "https://raw.githubusercontent.com/%s/main/%s" % (PQB_REPO, PQB_PATH)
 STAGES = [(5, "Mainnet default", "ok"), (4, "Mainnet opt-in", "sup"), (3, "Testnet", "wait"),
           (2, "Proposal", "wait"), (1, "Research", "none"), (0, "No public work", "none")]
 
+EXTRA_CHAINS = [
+    dict(name="GOAT Network", zh_name="GOAT Network", ticker="", layer="L2", stage=1,
+         algo=dict(en="None for holders (ML-DSA-65 validator consensus keys, designed)",
+                   zh="持币人暂无（验证者共识密钥改用 ML-DSA-65，已完成设计）"),
+         reviewed="2026-12-08", source="https://hackmd.io/@goatresearch/B1f3PRwFwGx"),
+    dict(name="Metis", zh_name="Metis", ticker="METIS", layer="L2", stage=1,
+         algo=dict(en="None for holders (ML-DSA in the devnet sequencer, switched off)",
+                   zh="持币人暂无（开发网排序器支持 ML-DSA，尚未启用）"),
+         reviewed="2026-12-08",
+         source="https://www.metis.io/blog/the-metis-post-quantum-hybrid-rollup-goes-live-on-devnet"),
+]
+
 
 def all_chains():
-    """Every chain in Post-Quantum Blockchains, most advanced first."""
+    """Every chain in Post-Quantum Blockchains plus EXTRA_CHAINS, most advanced first."""
     try:
         with urllib.request.urlopen(PQB_DATA, timeout=30) as response:
             data = json.load(response)
@@ -290,7 +302,12 @@ def all_chains():
         rows.append(dict(name=c["name"], zh_name=c.get("zh_name") or c["name"], ticker=c.get("ticker") or "",
                          layer=c.get("layer") or "", stage=c["stage"], label=labels[c["stage"]][0],
                          st=labels[c["stage"]][1], algo=c["algo"], rank=c.get("mcap_rank"),
-                         reviewed=c["last_reviewed"], source=(c.get("sources") or [None])[0]))
+                         reviewed=c["last_reviewed"], source=(c.get("sources") or [None])[0], ours=False))
+    reviewed = max(r["reviewed"] for r in rows)
+    listed = {r["name"].lower() for r in rows}
+    extra = [e for e in EXTRA_CHAINS if e["name"].lower() not in listed]
+    for e in extra:
+        rows.append(dict(e, label=labels[e["stage"]][0], st=labels[e["stage"]][1], rank=None, ours=True))
     rows.sort(key=lambda r: (-r["stage"], r["rank"] or 10 ** 6, r["name"].lower()))
     ranked = [r for r in rows if r["rank"]]
     return dict(rows=rows, stages=[dict(n=n, label=label, count=sum(1 for r in rows if r["stage"] == n))
@@ -298,4 +315,4 @@ def all_chains():
                 n_mainnet=sum(1 for r in rows if r["stage"] >= 4),
                 n_default=sum(1 for r in rows if r["stage"] == 5),
                 n_ranked=len(ranked), ranked_mainnet=[r for r in ranked if r["stage"] >= 4],
-                reviewed=max(r["reviewed"] for r in rows), repo=PQB, site=PQB_SITE)
+                reviewed=reviewed, extra=extra, repo=PQB, site=PQB_SITE)
