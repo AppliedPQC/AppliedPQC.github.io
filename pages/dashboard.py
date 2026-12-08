@@ -265,5 +265,5 @@ def all_chains():
                                    for n, label, _ in STAGES],
                 n_mainnet=sum(1 for r in rows if r["stage"] >= 4),
                 n_default=sum(1 for r in rows if r["stage"] == 5),
-                n_ranked=len(ranked), ranked_mainnet=[r["name"] for r in ranked if r["stage"] >= 4],
+                n_ranked=len(ranked), ranked_mainnet=[r for r in ranked if r["stage"] >= 4],
                 reviewed=max(r["reviewed"] for r in rows), repo=PQB, site=PQB_SITE)
