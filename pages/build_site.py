@@ -539,7 +539,7 @@ def main():
              _("Bitcoin has the most value behind exposed public keys and the least shipped. "
                "%(n)d of %(of)d chains already let holders sign post-quantum on mainnet, and the "
                "Ethereum Foundation now says BN254 should be treated as insecure.")
-             % dict(n=pqb["n_mainnet"], of=len(pqb["rows"])),
+             % dict(n=pqb["n_mainnet"], of=pqb["n_staged"]),
              _("Blockchains and Post-Quantum Signatures: Who Has Shipped"),
              _("Every blockchain with a network of its own, staged by how close its holders are to "
                "signing post-quantum, with the BN254 advisory and how much bitcoin sits behind "
