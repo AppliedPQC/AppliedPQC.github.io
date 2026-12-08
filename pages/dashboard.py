@@ -125,21 +125,48 @@ SHIPPED = [
     ]),
 ]
 
-# Our own scanners and datasets. None is published yet; each says how far it has got.
+STAGE_CLASS = {"Live": "ok", "Open source": "sup", "Design": "wait", "Planned": "wait"}
+
+DEFI_PQ_INVENTORY = "https://github.com/AppliedPQC/defi-pq-inventory"
+
+# Our own scanners and datasets; each says how far it has got.
 COMING = [
-    dict(area="Blockchains", name="DeFi inventory", stage="Design",
-         what="A CycloneDX CBOM for each DeFi protocol and L2: every contract that verifies an elliptic-curve "
-              "signature or a pairing-based proof, the keys that can upgrade it and whether their public keys "
-              "are already on chain, and who can fix each one.",
-         first="First dataset: the contracts that depend on BN254.", link=None),
-    dict(area="TLS", name="pqc-tls-bench", stage="Harness built",
-         what="Handshake CPU, latency and bytes for five TLS libraries and five gateways, under emulated "
-              "networks, with every negotiation checked.",
-         first="First published run: waiting for a quiet host.",
-         link="https://github.com/AppliedPQC/pqc-tls-bench"),
+    dict(area="Blockchains", name="Contract check", stage="Live",
+         what="Paste a contract address on an EVM chain. Your browser reads its bytecode and lists the "
+              "elliptic-curve and pairing cryptography it calls, the signature checks it exposes, and whether "
+              "a proxy lets someone replace it.",
+         first="", link="contract-check.html"),
+    dict(area="Blockchains", name="DeFi inventory", stage="Open source",
+         what="<code>pqinv sweep</code> puts every contract on a chain through the same detectors at one block "
+              "and writes a CycloneDX CBOM. <code>pqinv analyze</code> turns a CBOM into findings: the security "
+              "margin each algorithm has left, the surface it sits on, who can fix it, and by when.",
+         first="First dataset: the contracts that depend on BN254.", link=DEFI_PQ_INVENTORY),
     dict(area="TLS", name="Adoption scan", stage="Planned",
          what="Which public sites accept a post-quantum key exchange, measured by us rather than quoted.",
          first="", link=None),
+]
+
+CHECK_CHAINS = [
+    dict(id=1, name="Ethereum", explorer="https://etherscan.io/address/",
+         rpcs=["https://ethereum-rpc.publicnode.com", "https://eth.drpc.org"]),
+    dict(id=1088, name="Metis", explorer="https://andromeda-explorer.metis.io/address/",
+         rpcs=["https://metis-rpc.publicnode.com", "https://andromeda.metis.io/?owner=1088"]),
+    dict(id=42161, name="Arbitrum One", explorer="https://arbiscan.io/address/",
+         rpcs=["https://arbitrum-one-rpc.publicnode.com", "https://arbitrum.drpc.org"]),
+    dict(id=8453, name="Base", explorer="https://basescan.org/address/",
+         rpcs=["https://base-rpc.publicnode.com", "https://base.drpc.org"]),
+    dict(id=10, name="OP Mainnet", explorer="https://optimistic.etherscan.io/address/",
+         rpcs=["https://optimism-rpc.publicnode.com", "https://optimism.drpc.org"]),
+    dict(id=137, name="Polygon PoS", explorer="https://polygonscan.com/address/",
+         rpcs=["https://polygon-bor-rpc.publicnode.com", "https://polygon.drpc.org"]),
+    dict(id=56, name="BNB Smart Chain", explorer="https://bscscan.com/address/",
+         rpcs=["https://bsc-rpc.publicnode.com", "https://bsc.drpc.org"]),
+]
+
+CHECK_EXAMPLES = [
+    ("USDC", 1, "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"),
+    ("Permit2", 1, "0x000000000022D473030F116dDEE9F6B43aC78BA3"),
+    ("Tornado Cash verifier", 1, "0xce172ce1F20EC0B3728c9965470eaf994A03557A"),
 ]
 
 
@@ -149,28 +176,31 @@ AGILITY = [
     dict(q="Where do RSA, elliptic curves and SM2 still run?",
          why="Every migration starts with an inventory, recorded as a CBOM: each algorithm, key and certificate, "
              "and what depends on it.",
-         now=("Open-source scanners for your own code", "scanners.html"), ours=("DeFi inventory", "Design")),
+         now=("Open-source scanners for your own code", "scanners.html"),
+         ours=("Contract check", "Live", "contract-check.html")),
     dict(q="What has already moved to post-quantum?",
          why="Defaults changed in 2025 and 2026: most TLS stacks now offer hybrid key exchange, and a few "
              "chains have post-quantum keys.",
-         now=("TLS stacks and chains we track", "tls.html"), ours=("DeFi inventory", "Design")),
+         now=("TLS stacks and chains we track", "tls.html"), ours=("DeFi inventory", "Open source", "scanners.html")),
     dict(q="Which connections actually negotiate it?",
          why="Supported is not negotiated. If either side lacks it, the connection falls back to a classical "
              "group, and nothing in the logs says so unless someone checks.",
-         now=("Defaults, stack by stack", "tls.html"), ours=("Adoption scan", "Planned")),
+         now=("Defaults, stack by stack", "tls.html"), ours=("Adoption scan", "Planned", "scanners.html")),
     dict(q="What cannot be upgraded?",
          why="Contracts with no upgrade key, appliances, HSMs and firmware that will never get a new algorithm "
              "have to be replaced or walled off.",
-         now=("A checklist for what scanners miss", CRYPTO_READINESS_KIT), ours=("DeFi inventory", "Design")),
+         now=("A checklist for what scanners miss", CRYPTO_READINESS_KIT),
+         ours=("DeFi inventory", "Open source", "scanners.html")),
     dict(q="When a standard changes, what has to be replaced?",
          why="It already happens: HAWK was withdrawn in July 2026, and in December 2026 the Ethereum "
              "Foundation said BN254 should be treated as insecure. An inventory turns that news into a list "
              "of components.",
-         now=("Standards and their status", "#standards"), ours=("DeFi inventory: BN254 first", "Design")),
+         now=("Standards and their status", "#standards"),
+         ours=("DeFi inventory: BN254 first", "Open source", "scanners.html")),
     dict(q="Will the upgrade hurt availability?",
          why="An ML-DSA-44 signature is 2,420 bytes; ECDSA's is 64. Handshakes grow, take more CPU, and some "
              "middleboxes drop them.",
-         now=("What has shipped, and where", "#shipped"), ours=("pqc-tls-bench", "Harness built")),
+         now=("What has shipped, and where", "#shipped"), ours=None),
 ]
 
 

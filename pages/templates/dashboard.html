@@ -37,7 +37,7 @@
 <li>{{ _(x) }}</li>
 {%- endfor %}
 </ul></div>
-<figcaption>{{ _("What we are building. None of it is published yet: <a href=\"%s\">status of each part</a>.")|format(p ~ "scanners.html") }}</figcaption>
+<figcaption>{{ _("What we are building. The contract check is live and the DeFi inventory is open source: <a href=\"%s\">status of each part</a>.")|format(p ~ "scanners.html") }}</figcaption>
 </figure>
 </div>
 </section>
@@ -74,7 +74,9 @@
 <p>{{ _(a.why) }}</p>
 <dl>
 <dt>{{ _("Public today") }}</dt><dd><a href="{{ p ~ a.now[1] if a.now[1].endswith('.html') else a.now[1] }}">{{ _(a.now[0]) }}</a></dd>
-<dt>{{ _("Building") }}</dt><dd><a href="{{ p }}scanners.html">{{ _(a.ours[0]) }}</a> <span class="st {{ 'sup' if a.ours[1] == 'Harness built' else 'wait' }}">{{ _(a.ours[1]) }}</span></dd>
+{%- if a.ours %}
+<dt>{{ _("Building") }}</dt><dd><a href="{{ p ~ a.ours[2] }}">{{ _(a.ours[0]) }}</a> <span class="st {{ stage_class[a.ours[1]] }}">{{ _(a.ours[1]) }}</span></dd>
+{%- endif %}
 </dl>
 </div>
 {%- endfor %}

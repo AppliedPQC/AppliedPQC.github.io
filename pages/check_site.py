@@ -23,7 +23,7 @@ import sys
 LISTINGS = None
 # The blog is this site's own content, beside pages/.
 POSTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "blog")
-TRACKERS = ("blockchains.html", "tls.html", "scanners.html")
+TRACKERS = ("blockchains.html", "tls.html", "scanners.html", "contract-check.html")
 
 failures = []
 notes = []

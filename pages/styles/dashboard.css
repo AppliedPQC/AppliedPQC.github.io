@@ -322,3 +322,23 @@
   .hero[data-v="dark"] .hero-copy h1 { max-width: none; text-wrap: balance; }
   .hero-copy h1 .h1-lead { display: block; }
   :lang(zh-Hans) .hero-copy h1 { word-break: keep-all; }
+  .probe { display: grid; gap: 0.9rem; margin: 1.4rem 0 1rem; }
+  .probe label { display: grid; gap: 0.3rem; margin: 0; }
+  .probe label[hidden] { display: none; }
+  .probe label span { font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .probe input, .probe select { width: 100%; font: inherit; font-size: 0.95rem; padding: 0.55rem 0.75rem; border: 1px solid var(--rule); border-radius: var(--r); background: var(--surface); color: var(--fg); }
+  .probe input[name="address"], .probe input[name="rpc"] { font-family: var(--mono); font-size: 0.85rem; }
+  .probe input:focus, .probe select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .probe .button { justify-self: start; border-radius: var(--r); cursor: pointer; }
+  .probe .button[disabled] { opacity: .6; cursor: progress; }
+  .try { margin: 0 0 1.2rem; font-size: 0.88rem; color: var(--muted); }
+  .try button { font: inherit; font-size: 0.85rem; margin: 0.3rem 0.3rem 0 0; padding: 0.15rem 0.7rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--fg); cursor: pointer; }
+  .try button:hover { border-color: var(--fg); }
+  .result .note { margin: 0; padding: 0.85rem 1rem; border-bottom: 1px solid var(--ink-2); line-height: 1.5; }
+  .result .note.small { color: var(--ink-muted); font-size: 0.76rem; }
+  .result .note.busy { color: var(--ink-muted); }
+  .result .verdict .st { margin: 0 0.4rem 0 0; }
+  .result code { font-family: var(--mono); font-size: 0.76rem; padding: 0; background: none; color: inherit; }
+  .result td.who { white-space: normal; min-width: 8rem; }
+  .result td.ops span { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-muted); }
+  .panel .tools strong { display: block; color: #fff; font-weight: 600; }

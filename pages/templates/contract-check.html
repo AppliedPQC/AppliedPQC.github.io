@@ -1,0 +1,467 @@
+{% extends "tracker.html" %}
+{% block head %}
+<script src="pqdetect.js" defer></script>
+{% endblock %}
+{% block body %}
+<section id="check" class="plain row">
+<div class="row-text">
+<p class="label">{{ _("Check") }}</p>
+<h3>{{ _("Paste a contract address") }}</h3>
+<form class="probe" data-probe autocomplete="off" novalidate hidden>
+<label><span>{{ _("Chain") }}</span>
+<select name="chain">
+{%- for c in check_chains %}
+<option value="{{ c.id }}">{{ c.name }}</option>
+{%- endfor %}
+<option value="custom">{{ _("Another EVM chain, through your own RPC URL") }}</option>
+</select></label>
+<label data-rpc hidden><span>{{ _("RPC URL") }}</span><input name="rpc" type="url" placeholder="https://" spellcheck="false" autocapitalize="off" /></label>
+<label><span>{{ _("Contract address") }}</span><input name="address" placeholder="0x…" spellcheck="false" autocapitalize="off" /></label>
+<button class="button" type="submit">{{ _("Check") }}</button>
+</form>
+<p class="try" data-try hidden>{{ _("Or try one on Ethereum:") }} {% for name, chain, addr in check_examples %}<button type="button" data-chain="{{ chain }}" data-address="{{ addr }}">{{ _(name) }}</button>{% endfor %}</p>
+<noscript><p>{{ _("The check runs in your browser, so it needs JavaScript.") }}</p></noscript>
+<p class="sources">{{ _("Your browser asks the chain's public RPC node for the contract's code, and for a proxy's implementation. The address goes to that node, not to us.") }}</p>
+</div>
+<div class="row-panel"><div class="panel result" data-out aria-live="polite">
+<p class="panel-h">{{ _("Result") }}<span>{{ _("read in your browser") }}</span></p>
+<p class="note">{{ _("Nothing checked yet.") }}</p>
+</div></div>
+</section>
+
+<section id="how" class="plain row flip">
+<div class="row-text">
+<p class="label">{{ _("How it works") }}</p>
+<h3>{{ _("The detector of pqinv, in your browser") }}</h3>
+<p>{{ _("It is the code that <a href=\"%s\">pqinv sweep</a> runs over every contract on a chain, ported to JavaScript. A precompile call counts only when the precompile's address can be followed on a symbolic stack from the contract's entry point to the call, so a number that merely equals 1 or 8 is not reported.")|format(inventory) }}</p>
+<ul class="items">
+<li><strong>ecrecover · 0x01</strong><span>{{ _("ECDSA on secp256k1: Ethereum signatures, permits, meta-transactions") }}</span></li>
+<li><strong>ECADD, ECMUL, ECPAIRING · 0x06–0x08</strong><span>{{ _("BN254: Groth16 and PLONK verifiers, zk rollups, privacy pools") }}</span></li>
+<li><strong>BLS12-381 · 0x0b–0x11</strong><span>{{ _("EIP-2537: BLS signatures and proofs on BLS12-381") }}</span></li>
+<li><strong>{{ _("KZG point evaluation") }} · 0x0a</strong><span>{{ _("EIP-4844: blob commitments, on BLS12-381") }}</span></li>
+<li><strong>P256VERIFY · 0x100</strong><span>{{ _("ECDSA on P-256: passkeys and secure enclaves") }}</span></li>
+<li><strong>permit · isValidSignature · validateUserOp</strong><span>{{ _("Entry points that check a user's own signature: EIP-2612, ERC-1271 and ERC-4337") }}</span></li>
+<li><strong>{{ _("Proxies") }}</strong><span>{{ _("EIP-1967, beacons, EIP-1822, ZeppelinOS, EIP-1167 clones and Safe. The implementation is read from the chain and checked too.") }}</span></li>
+<li><strong>{{ _("Linked libraries") }}</strong><span>{{ _("Contracts whose addresses are written into the code, such as linked libraries, are read and checked too.") }}</span></li>
+</ul>
+<p>{{ _("Shor's algorithm breaks all of these curves. BN254 has a second problem: <a href=\"%s\">the Ethereum Foundation</a> now says it should be treated as insecure even without a quantum computer.")|format(ef_bn254) }}</p>
+</div>
+<div class="row-panel"><div class="panel">
+<p class="panel-h">{{ _("What it cannot see") }}</p>
+<ul class="tools">
+<li><strong>{{ _("Curve arithmetic written in Solidity") }}</strong><span>{{ _("A verifier that does its own field arithmetic, such as a P-256 verifier on a chain without P256VERIFY, calls no curve precompile. It may show up as modexp, which is a hint, not a finding.") }}</span></li>
+<li><strong>{{ _("Checks done by another contract") }}</strong><span>{{ _("A verifier whose address is kept in storage, rather than written into the code, shows nothing here. Check the verifier's address too.") }}</span></li>
+<li><strong>{{ _("Who can change it") }}</strong><span>{{ _("“Cannot be upgraded” is about the contract's own code. Its owner may still point it at a new verifier, and upgrade keys are usually ECDSA keys themselves. pqinv analyze follows those keys.") }}</span></li>
+</ul>
+<p class="panel-foot">{{ _("A clean scan is not proof: it means nothing matched, not that nothing is there.") }}</p>
+</div></div>
+</section>
+<script>
+(function () {
+  var form = document.querySelector('[data-probe]');
+  var out = document.querySelector('[data-out]');
+  var tryp = document.querySelector('[data-try]');
+  if (!form || !window.fetch || typeof BigInt === 'undefined') return;
+  var CHAINS = {{ check_chains|tojson }};
+  var EF = {{ ef_bn254|tojson }};
+  var LANG = {{ lang|tojson }};
+  var T = {
+    result: {{ _("Result")|tojson }},
+    inBrowser: {{ _("read in your browser")|tojson }},
+    atBlock: {{ _("{chain} · block {block}")|tojson }},
+    custom: {{ _("chain {id}")|tojson }},
+    badAddress: {{ _("Enter an address: 0x and 40 hexadecimal digits.")|tojson }},
+    badRpc: {{ _("Enter the URL of an RPC node for that chain.")|tojson }},
+    connecting: {{ _("Asking the RPC node…")|tojson }},
+    reading: {{ _("Reading the code of {a}…")|tojson }},
+    analysing: {{ _("Following the code of {a}…")|tojson }},
+    failed: {{ _("Could not read the chain: {e}")|tojson }},
+    wrongChain: {{ _("That RPC node serves chain {got}, not chain {want}.")|tojson }},
+    notHex: {{ _("The node returned something that is not bytecode.")|tojson }},
+    nAlgos: {{ _("quantum-vulnerable algorithms called")|tojson }},
+    nSites: {{ _("call sites")|tojson }},
+    nEntry: {{ _("signature entry points")|tojson }},
+    algorithm: {{ _("Algorithm")|tojson }},
+    through: {{ _("Called through")|tojson }},
+    inCode: {{ _("Found in")|tojson }},
+    status: {{ _("Status")|tojson }},
+    shor: {{ _("Broken by Shor")|tojson }},
+    efInsecure: {{ _("and <a href=\"{ef}\">insecure today</a>, says the Ethereum Foundation")|tojson }},
+    sigs: {{ _("signatures")|tojson }},
+    proofs: {{ _("proofs")|tojson }},
+    curveOps: {{ _("curve arithmetic")|tojson }},
+    blobs: {{ _("blob proofs")|tojson }},
+    entry: {{ _("Signature entry points")|tojson }},
+    contracts: {{ _("Contracts read")|tojson }},
+    thisOne: {{ _("this contract")|tojson }},
+    impl: {{ _("implementation")|tojson }},
+    ref: {{ _("named in the code")|tojson }},
+    refAt: {{ _("{a}, named in the code")|tojson }},
+    delegate: {{ _("EIP-7702 delegate")|tojson }},
+    bytes: {{ _("{n} bytes")|tojson }},
+    up: {{ _("Upgradeable")|tojson }},
+    upNo: {{ _("Cannot be upgraded")|tojson }},
+    upUnknown: {{ _("Undetermined")|tojson }},
+    upYesText: {{ _("Whoever holds the proxy's upgrade role can swap in new code, so a fix can ship without moving users. That role is usually held by an ECDSA key itself.")|tojson }},
+    upNoText: {{ _("The code has no DELEGATECALL or SELFDESTRUCT, so it stays as deployed. Moving it to post-quantum means a new contract, and moving its users and funds there.")|tojson }},
+    upCloneText: {{ _("A minimal proxy always runs the same implementation, and that code has no DELEGATECALL or SELFDESTRUCT, so neither can change. Moving to post-quantum means new contracts.")|tojson }},
+    upSafeText: {{ _("A Safe account: its owners can move it to new code with a transaction they sign.")|tojson }},
+    upUnknownText: {{ _("The code can DELEGATECALL, so what it runs may change.")|tojson }},
+    slotEmpty: {{ _("It carries the {kind} slot constant, but the slot is empty: most likely an implementation that its proxies upgrade (UUPS).")|tojson }},
+    proxyKind: {
+      eip1967: {{ _("EIP-1967 proxy")|tojson }}, "eip1967-beacon": {{ _("EIP-1967 beacon proxy")|tojson }},
+      eip1822: {{ _("EIP-1822 proxy")|tojson }}, zeppelinos: {{ _("ZeppelinOS proxy")|tojson }},
+      eip1167: {{ _("EIP-1167 minimal proxy")|tojson }}, safe: {{ _("Safe proxy")|tojson }}
+    },
+    via: {{ _("via beacon {a}")|tojson }},
+    none: {{ _("No calls to elliptic-curve or pairing precompiles, and no signature entry points.")|tojson }},
+    clean: {{ _("A clean scan is not proof: it means nothing matched, not that nothing is there.")|tojson }},
+    empty: {{ _("No code at this address on {chain}. Either nothing is deployed here, or it is an ordinary account: an ECDSA key on secp256k1, whose public key is on chain once it has sent a transaction.")|tojson }},
+    eoa7702: {{ _("An ordinary account, an ECDSA key on secp256k1, that runs the code at {a} under EIP-7702. That code is checked below.")|tojson }},
+    budget: {{ _("The search of {a} stopped at its budget, so calls seen within single blocks are included as well, and a few may be in code that never runs.")|tojson }},
+    unreached: {{ _("{n} more precompile calls in {a} sit in code nothing jumps to, most often a child contract's creation code carried by a factory. They are not counted: check the child contracts.")|tojson }},
+    modexp: {{ _("{a} also calls modexp (0x05). RSA verification uses it, but so does much else, so it is a hint, not a finding.")|tojson }},
+    beaconFail: {{ _("The beacon at {a} did not answer implementation().")|tojson }},
+    useHint: {{ _("calls it on another contract")|tojson }},
+    sel: {
+      "1626ba7e": {{ _("ERC-1271: says whether a signature is valid for this account")|tojson }},
+      "20c13b0b": {{ _("ERC-1271, old form: says whether a signature is valid for this account")|tojson }},
+      d505accf: {{ _("EIP-2612: accepts a token approval signed by the holder")|tojson }},
+      "19822f7c": {{ _("ERC-4337 v0.7: checks the account's own signature on a user operation")|tojson }},
+      "3a871cdd": {{ _("ERC-4337 v0.6: checks the account's own signature on a user operation")|tojson }}
+    }
+  };
+  var GROUPS = [
+    { key: 'secp256k1', name: 'ECDSA secp256k1', of: ['ecrecover'] },
+    { key: 'bn254', name: 'BN254', of: ['bn254-add', 'bn254-mul', 'bn254-pairing'] },
+    { key: 'bls', name: 'BLS12-381', of: ['bls12-381-g1-add', 'bls12-381-g1-msm', 'bls12-381-g2-add', 'bls12-381-g2-msm',
+                                         'bls12-381-pairing', 'bls12-381-map-fp-to-g1', 'bls12-381-map-fp2-to-g2'] },
+    { key: 'kzg', name: 'KZG · BLS12-381', of: ['kzg-point-evaluation'] },
+    { key: 'p256', name: 'ECDSA P-256', of: ['p256verify'] }
+  ];
+  var LABEL = {
+    'ecrecover': 'ecrecover', 'bn254-add': 'ECADD', 'bn254-mul': 'ECMUL', 'bn254-pairing': 'ECPAIRING',
+    'kzg-point-evaluation': 'POINT_EVALUATION', 'p256verify': 'P256VERIFY',
+    'bls12-381-g1-add': 'G1ADD', 'bls12-381-g1-msm': 'G1MSM', 'bls12-381-g2-add': 'G2ADD',
+    'bls12-381-g2-msm': 'G2MSM', 'bls12-381-pairing': 'PAIRING_CHECK',
+    'bls12-381-map-fp-to-g1': 'MAP_FP_TO_G1', 'bls12-381-map-fp2-to-g2': 'MAP_FP2_TO_G2'
+  };
+  var SELNAME = { '1626ba7e': 'isValidSignature', '20c13b0b': 'isValidSignature', d505accf: 'permit',
+                  '19822f7c': 'validateUserOp', '3a871cdd': 'validateUserOp' };
+  var UPGRADEABLE = { eip1967: 1, 'eip1967-beacon': 1, eip1822: 1, zeppelinos: 1 };
+
+  function fmt(s, o) { return s.replace(/\{(\w+)\}/g, function (m, k) { return k in o ? o[k] : m; }); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(n) { return Number(n).toLocaleString(LANG); }
+  function hex(n, w) { var h = n.toString(16); while (h.length < (w || 2)) h = '0' + h; return '0x' + h; }
+  function short(a) { return a.slice(0, 6) + '…' + a.slice(-4); }
+  function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+  var SLOT = {}, ADDR = {};
+  PQDetectReady(function () {
+    window.PQDetect.PROXY_SLOTS.forEach(function (kind, slot) {
+      var h = slot.toString(16);
+      while (h.length < 64) h = '0' + h;
+      SLOT[kind] = '0x' + h;
+    });
+    window.PQDetect.PRECOMPILES.forEach(function (name, a) { ADDR[name] = hex(Number(a)); });
+  });
+  function PQDetectReady(fn) {
+    if (window.PQDetect) fn();
+    else window.addEventListener('DOMContentLoaded', fn);
+  }
+
+  function rpcClient(urls) {
+    var id = 0, first = 0;
+    function post(url, method, params) {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = ctl && setTimeout(function () { ctl.abort(); }, 20000);
+      return fetch(url, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl ? ctl.signal : undefined,
+        body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method: method, params: params })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (j) {
+        if (j.error) { var e = new Error(j.error.message || 'RPC error'); e.rpc = true; throw e; }
+        return j.result;
+      }).finally(function () { if (timer) clearTimeout(timer); });
+    }
+    return async function (method, params) {
+      var last;
+      for (var k = 0; k < urls.length; k++) {
+        var n = (first + k) % urls.length;
+        try {
+          var res = await post(urls[n], method, params);
+          first = n;
+          return res;
+        } catch (e) {
+          last = e;
+          if (e.rpc) throw e;
+        }
+      }
+      throw last;
+    };
+  }
+
+  function addressLike(a) {
+    if (/^0{32}/.test(a) || /^f{40}$/.test(a)) return false;
+    for (var k = 0; k < 40; k += 2) {
+      var c = parseInt(a.substr(k, 2), 16);
+      if (c < 0x20 || c > 0x7e) return true;
+    }
+    return false;
+  }
+
+  function named(code) {
+    var b = code.slice(2), n = b.length >> 1, i = 0, found = [], wide = [];
+    while (i < n) {
+      var op = parseInt(b.substr(2 * i, 2), 16);
+      if (op === 0x73) {
+        var a20 = b.substr(2 * (i + 1), 40);
+        if (a20.length === 40 && addressLike(a20)) found.push('0x' + a20);
+      } else if (op === 0x7f) {
+        var w = b.substr(2 * (i + 1), 64);
+        if (w.length === 64 && /^0{24}/.test(w) && addressLike(w.slice(24))) wide.push('0x' + w.slice(24));
+      }
+      i += op >= 0x60 && op <= 0x7f ? op - 0x5e : 1;
+    }
+    return found.concat(wide).filter(function (a, k, all) { return all.indexOf(a) === k; });
+  }
+
+  function addressOf(word) {
+    if (!word || word.length < 42) return null;
+    var a = '0x' + word.slice(-40).toLowerCase();
+    return /^0x0{40}$/.test(a) ? null : a;
+  }
+
+  function status(text) {
+    out.innerHTML = '<p class="panel-h">' + esc(T.result) + '<span>' + esc(T.inBrowser) + '</span></p>' +
+      '<p class="note busy">' + esc(text) + '</p>';
+  }
+
+  async function check(chain, address) {
+    var call = rpcClient(chain.rpcs);
+    status(T.connecting);
+    var chainId = parseInt(await call('eth_chainId', []), 16);
+    if (chain.id && chainId !== chain.id) throw new Error(fmt(T.wrongChain, { got: chainId, want: chain.id }));
+    var block = await call('eth_blockNumber', []);
+    var steps = [], seen = {}, addr = address.toLowerCase();
+    for (var depth = 0; addr && depth < 5 && !seen[addr]; depth++) {
+      seen[addr] = true;
+      var step = { address: addr, role: depth === 0 ? 'thisOne' : (steps[steps.length - 1].delegation ? 'delegate' : 'impl') };
+      steps.push(step);
+      status(fmt(T.reading, { a: short(addr) }));
+      var code = String((await call('eth_getCode', [addr, block])) || '0x').toLowerCase();
+      if (code === '0x') { step.empty = true; break; }
+      var m = /^0xef0100([0-9a-f]{40})$/.exec(code);
+      if (m) { step.delegation = '0x' + m[1]; addr = step.delegation; continue; }
+      status(fmt(T.analysing, { a: short(addr) }));
+      await tick();
+      var f;
+      try { f = window.PQDetect.analyse(code); } catch (e) { throw new Error(T.notHex); }
+      step.f = f;
+      step.code = code;
+      step.proxy = f.proxy;
+      var next = null;
+      if (f.proxy === 'eip1167') {
+        next = f.implementation;
+      } else if (f.proxy && (SLOT[f.proxy] || f.proxy === 'safe')) {
+        var word = await call('eth_getStorageAt', [addr, f.proxy === 'safe' ? '0x0' : SLOT[f.proxy], block]);
+        var target = addressOf(word);
+        if (!target) {
+          step.slotEmpty = f.proxy;
+          step.proxy = null;
+        } else if (f.proxy === 'eip1967-beacon') {
+          step.beacon = target;
+          try {
+            next = addressOf(await call('eth_call', [{ to: target, data: '0x5c60da1b' }, block]));
+          } catch (e) { next = null; }
+          if (!next) step.beaconFail = true;
+        } else {
+          next = target;
+        }
+      }
+      step.next = next;
+      addr = next;
+    }
+    var refs = [];
+    steps.forEach(function (s) {
+      if (!s.code) return;
+      named(s.code).forEach(function (a) { if (!seen[a] && refs.indexOf(a) < 0) refs.push(a); });
+    });
+    refs = refs.slice(0, 12);
+    if (refs.length) {
+      status(fmt(T.reading, { a: refs.map(short).join(', ') }));
+      var codes = await Promise.all(refs.map(function (a) {
+        return call('eth_getCode', [a, block]).catch(function () { return '0x'; });
+      }));
+      for (var r = 0; r < refs.length; r++) {
+        var rc = String(codes[r] || '0x').toLowerCase();
+        if (rc === '0x' || /^0xef0100/.test(rc)) continue;
+        status(fmt(T.analysing, { a: short(refs[r]) }));
+        await tick();
+        try {
+          var rf = window.PQDetect.analyse(rc);
+          steps.push({ address: refs[r], role: 'ref', f: rf, proxy: rf.proxy });
+        } catch (e) {}
+      }
+    }
+    return { chain: chain, chainId: chainId, block: parseInt(block, 16), steps: steps };
+  }
+
+  function link(chain, a) {
+    var t = '<code>' + esc(a) + '</code>';
+    return chain.explorer ? '<a href="' + esc(chain.explorer + a) + '">' + t + '</a>' : t;
+  }
+
+  function verdict(steps) {
+    var s0 = steps[0];
+    if (s0.delegation) s0 = steps[1] || s0;
+    var last = steps[steps.length - 1];
+    var leaf = last.f && !last.proxy && !last.f.delegatecall && !last.f.selfdestruct;
+    if (s0.proxy && UPGRADEABLE[s0.proxy]) return ['sup', T.up, T.upYesText];
+    if (s0.proxy === 'safe') return ['none', T.upUnknown, T.upSafeText];
+    if (s0.proxy === 'eip1167') return leaf ? ['wait', T.upNo, T.upCloneText] : ['none', T.upUnknown, T.upUnknownText];
+    if (s0.f && !s0.proxy && !s0.f.delegatecall && !s0.f.selfdestruct) return ['wait', T.upNo, T.upNoText];
+    return ['none', T.upUnknown, T.upUnknownText];
+  }
+
+  function render(res) {
+    var chain = res.chain, steps = res.steps, h = [];
+    var where = chain.name || fmt(T.custom, { id: res.chainId });
+    h.push('<p class="panel-h">' + esc(T.result) + '<span>' + esc(fmt(T.atBlock, { chain: where, block: num(res.block) })) + '</span></p>');
+    if (steps[0].empty) {
+      h.push('<p class="note">' + esc(fmt(T.empty, { chain: where })) + '</p>');
+      out.innerHTML = h.join('');
+      return;
+    }
+    var groups = {}, sites = 0, entries = [], notes = [];
+    steps.forEach(function (s) {
+      if (!s.f) return;
+      var who = s.role === 'thisOne' ? T.thisOne : s.role === 'ref' ? fmt(T.refAt, { a: short(s.address) }) : T[s.role];
+      s.f.calls.forEach(function (c) {
+        if (c.precompile === 'modexp') return;
+        GROUPS.forEach(function (g) {
+          if (g.of.indexOf(c.precompile) < 0) return;
+          var e = groups[g.key] || (groups[g.key] = { g: g, ops: {}, where: {} });
+          e.ops[c.precompile] = (e.ops[c.precompile] || 0) + 1;
+          e.where[who] = true;
+          sites += 1;
+        });
+      });
+      s.f.selectors.forEach(function (kind, sel) {
+        entries.push({ sel: hex(sel, 8).slice(2), kind: kind, who: who });
+      });
+      if (s.f.calls.some(function (c) { return c.precompile === 'modexp'; })) notes.push(fmt(T.modexp, { a: short(s.address) }));
+      if (s.f.explored === false) notes.push(fmt(T.budget, { a: short(s.address) }));
+      var hidden = s.f.unreached.filter(function (c) { return c.precompile !== 'modexp'; }).length;
+      if (hidden) notes.push(fmt(T.unreached, { n: num(hidden), a: short(s.address) }));
+      if (s.slotEmpty) notes.push(fmt(T.slotEmpty, { kind: T.proxyKind[s.slotEmpty] || s.slotEmpty }));
+      if (s.beaconFail) notes.push(fmt(T.beaconFail, { a: short(s.beacon) }));
+    });
+    var keys = GROUPS.map(function (g) { return g.key; }).filter(function (k) { return groups[k]; });
+    var dispatched = entries.filter(function (e) { return e.kind === 'dispatch'; }).length;
+    h.push('<ul class="count"><li><strong>' + num(keys.length) + '</strong><span>' + esc(T.nAlgos) + '</span></li>' +
+           '<li><strong>' + num(sites) + '</strong><span>' + esc(T.nSites) + '</span></li>' +
+           '<li><strong>' + num(dispatched) + '</strong><span>' + esc(T.nEntry) + '</span></li></ul>');
+    if (steps[0].delegation) h.push('<p class="note">' + fmt(esc(T.eoa7702), { a: link(chain, steps[0].delegation) }) + '</p>');
+    if (keys.length) {
+      h.push('<table><thead><tr><th>' + esc(T.algorithm) + '</th><th>' + esc(T.through) + '</th><th>' + esc(T.inCode) +
+             '</th><th>' + esc(T.status) + '</th></tr></thead><tbody>');
+      keys.forEach(function (k) {
+        var e = groups[k];
+        var use = k === 'secp256k1' || k === 'p256' ? T.sigs : k === 'kzg' ? T.blobs :
+                  (e.ops['bn254-pairing'] || e.ops['bls12-381-pairing']) ? T.proofs : T.curveOps;
+        var ops = Object.keys(e.ops).map(function (o) {
+          return esc(LABEL[o] || o) + ' <span>' + ADDR[o] + (e.ops[o] > 1 ? ' ×' + e.ops[o] : '') + '</span>';
+        }).join('<br>');
+        var st = '<span class="st wait">' + esc(T.shor) + '</span>';
+        if (k === 'bn254') st += '<small>' + fmt(T.efInsecure, { ef: esc(EF) }) + '</small>';
+        h.push('<tr><td>' + esc(e.g.name) + '<small>' + esc(use) + '</small></td><td class="ops">' + ops + '</td><td class="who">' +
+               esc(Object.keys(e.where).join(', ')) + '</td><td class="wrap">' + st + '</td></tr>');
+      });
+      h.push('</tbody></table>');
+    }
+    if (entries.length) {
+      h.push('<p class="panel-h sub2">' + esc(T.entry) + '</p><table><tbody>');
+      entries.forEach(function (e) {
+        var what = e.kind === 'dispatch' ? T.sel[e.sel] : T.useHint;
+        h.push('<tr><td>' + esc(SELNAME[e.sel]) + '<small>0x' + e.sel + '</small></td><td class="wrap">' + esc(what) +
+               '</td><td class="who">' + esc(e.who) + '</td></tr>');
+      });
+      h.push('</tbody></table>');
+    }
+    if (!keys.length && !entries.length) h.push('<p class="note">' + esc(T.none) + '</p>');
+    var v = verdict(steps);
+    h.push('<p class="note verdict"><span class="st ' + v[0] + '">' + esc(v[1]) + '</span> ' + esc(v[2]) + '</p>');
+    notes.forEach(function (n) { h.push('<p class="note small">' + esc(n) + '</p>'); });
+    h.push('<p class="panel-h sub2">' + esc(T.contracts) + '</p><table><tbody>');
+    steps.forEach(function (s) {
+      var kind = s.delegation ? 'EIP-7702' : s.proxy ? (T.proxyKind[s.proxy] || s.proxy) : '';
+      if (s.beacon) kind += ' · ' + fmt(T.via, { a: short(s.beacon) });
+      h.push('<tr><td>' + esc(s.role === 'thisOne' ? T.thisOne : T[s.role]) + '</td><td>' + link(chain, s.address) +
+             '</td><td>' + (s.f ? esc(fmt(T.bytes, { n: num(s.f.size) })) : '') + (kind ? '<small>' + esc(kind) + '</small>' : '') + '</td></tr>');
+    });
+    h.push('</tbody></table>');
+    if (!keys.length) h.push('<p class="panel-foot">' + esc(T.clean) + '</p>');
+    out.innerHTML = h.join('');
+  }
+
+  var chainSel = form.elements.chain, rpcLabel = form.querySelector('[data-rpc]');
+  var button = form.querySelector('button[type=submit]');
+  function syncRpc() { rpcLabel.hidden = chainSel.value !== 'custom'; }
+  chainSel.addEventListener('change', syncRpc);
+
+  function selected() {
+    if (chainSel.value === 'custom') {
+      var url = form.elements.rpc.value.trim();
+      if (!/^https?:\/\/\S+$/.test(url)) return null;
+      return { id: 0, name: '', explorer: '', rpcs: [url] };
+    }
+    var id = Number(chainSel.value);
+    return CHAINS.filter(function (c) { return c.id === id; })[0];
+  }
+
+  async function run() {
+    var address = form.elements.address.value.trim();
+    if (!/^0x[0-9a-fA-F]{40}$/.test(address)) { status(T.badAddress); form.elements.address.focus(); return; }
+    var chain = selected();
+    if (!chain) { status(T.badRpc); form.elements.rpc.focus(); return; }
+    if (chain.id) {
+      try { history.replaceState(null, '', '?chain=' + chain.id + '&address=' + address); } catch (e) {}
+    }
+    button.disabled = true;
+    try {
+      render(await check(chain, address));
+    } catch (e) {
+      status(fmt(T.failed, { e: e && e.message ? e.message : String(e) }));
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  form.addEventListener('submit', function (e) { e.preventDefault(); run(); });
+  tryp.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      chainSel.value = b.getAttribute('data-chain');
+      syncRpc();
+      form.elements.address.value = b.getAttribute('data-address');
+      run();
+    });
+  });
+  form.hidden = false;
+  tryp.hidden = false;
+  PQDetectReady(function () {
+    var q = new URLSearchParams(location.search);
+    var c = q.get('chain'), a = q.get('address');
+    if (c && CHAINS.some(function (x) { return String(x.id) === c; })) chainSel.value = c;
+    if (a) { form.elements.address.value = a; run(); }
+  });
+})();
+</script>
+{% endblock %}
