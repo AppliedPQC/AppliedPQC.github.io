@@ -190,6 +190,24 @@
   }
   .menu-h:first-child { margin-top: 0.3rem; }
   .lang-switch svg { width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+  /* The repo card: the project's own numbers, in the topbar where every page
+     carries them. The star count is the ask; the rest is context. */
+  .gh-star {
+    display: inline-flex; align-items: center; gap: 0.35rem; height: 2rem; padding: 0 0.7rem;
+    border: 1px solid var(--rule); border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+    color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .gh-star:hover { color: var(--fg); border-color: var(--btn-border); text-decoration: none; }
+  .gh-star svg { width: 0.9rem; height: 0.9rem; fill: currentColor; }
+  .menu-panel a.repo-card { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; }
+  .menu-panel a.repo-card strong { flex: 1 1 auto; }
+  .menu-panel a.repo-card span { flex-basis: 100%; }
+  .menu-panel a.repo-card em {
+    display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .menu-panel a.repo-card em svg { width: 0.8rem; height: 0.8rem; fill: currentColor; }
   :lang(zh-Hans) em { font-style: normal; font-weight: 600; }
 
   /* Search filters the grid on this page; it is not a site-wide index, so it

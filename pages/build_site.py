@@ -67,6 +67,24 @@ def set_source(root):
 
 GH = "https://github.com/AppliedPQC"
 SITE = "https://appliedpqc.io"
+AWESOME_REPO = "awesome-pqc"
+
+
+def awesome_pqc():
+    """awesome-pqc's own numbers, for the card in the topbar.
+
+    The star count is the one number worth showing: it is the project's
+    social proof and the ask. Everything else on the card is static text, so
+    a failed fetch only costs the count, never the page.
+    """
+    try:
+        r = gh_api("/repos/AppliedPQC/%s" % AWESOME_REPO)
+        return dict(name=AWESOME_REPO, url=r["html_url"], stars=r["stargazers_count"],
+                    forks=r["forks_count"], description=r.get("description") or "")
+    except Exception as exc:                       # noqa: BLE001 - the card degrades
+        print("could not read %s from GitHub: %s" % (AWESOME_REPO, exc))
+        return dict(name=AWESOME_REPO, url="%s/%s" % (GH, AWESOME_REPO),
+                    stars=0, forks=0, description="")
 
 BRAND = "Applied PQC"
 HOME_TITLE = "Post-Quantum Cryptography: Where It Stands | Applied PQC"
@@ -435,8 +453,9 @@ def main():
     who = authors()
     people = contributors(dest)
     pqb = dashboard.all_chains()
+    awesome = awesome_pqc()
     today = datetime.date.today()
-    base = dict(gh=GH, site=SITE, css=css("site.css"))
+    base = dict(gh=GH, site=SITE, css=css("site.css"), awesome=awesome)
 
     # --- landing page -----------------------------------------------------
     book_ld = json.dumps({"@context": "https://schema.org", "@graph": [{
@@ -602,7 +621,7 @@ def main():
             open(path, "w").write(env.get_template("pandoc.html").render(
                 base, css=css("site.css", *extra_css), sagecell=sagecell,
                 mermaid=mermaid, math=math, here=here, p=pre, _=_, lang=ch["lang"],
-                alt_lang=ch["alt_lang"], alt_name=ch["alt_name"]))
+                alt_lang=ch["alt_lang"], alt_name=ch["alt_name"], awesome=awesome))
             return path
 
         play_tpl = pandoc_template("t-playground.html", True, ("playground.css",),

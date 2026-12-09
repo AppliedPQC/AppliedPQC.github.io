@@ -47,8 +47,18 @@
         <div class="menu-panel">
           <a href="https://x.com/AppliedPQC" rel="me"><strong>X: @AppliedPQC</strong><span>{{ _("New reports, releases and corrections") }}</span></a>
           <a href="{{ p }}index.html#contributors"><strong>{{ _("Contributors") }}</strong><span>{{ _("Everyone who has committed to, or opened an issue in, an AppliedPQC repository.") }}</span></a>
+          <a class="repo-card" href="{{ awesome.url }}">
+            <strong>{{ awesome.name }}</strong>
+            <span>{{ _("Star us on GitHub") }}</span>
+            <em>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
+              {{ awesome.stars }}
+            </em>
+          </a>
         </div>
       </details>
+      <a class="gh-star" href="{{ awesome.url }}" title="{{ awesome.name }}" aria-label="{{ awesome.name }}">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>{{ awesome.stars }}</a>
       <a class="lang-switch" href="{{ alt }}" hreflang="{{ alt_lang }}" lang="{{ alt_lang }}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9s1.3-6.3 3.8-9z"/></svg>{{ alt_name }}</a>
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="{{ _('Switch to dark mode') }}">
