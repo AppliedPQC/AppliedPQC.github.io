@@ -1,9 +1,28 @@
 <meta name="description" content="{{ description }}" />
 <meta name="color-scheme" content="light dark" />
-<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 {#- The bar is tinted to the icon's navy, so the browser chrome matches the
-    brand rather than the page background. -#}
+    brand rather than the page background. The script below rewrites it to the
+    dark value when the system is dark, so it has to come first. -#}
 <meta name="theme-color" content="#0e1c28" />
+{#- Dark mode follows the operating system, with no button to override it. The
+    data-theme attribute is kept because every stylesheet keys on it; this is
+    what sets it, and what keeps it in step when the system preference changes
+    while the page is open. -#}
+<script>
+(function () {
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  function apply(e) {
+    if (e.matches) document.documentElement.setAttribute("data-theme", "dark");
+    else document.documentElement.removeAttribute("data-theme");
+    var bar = document.querySelector('meta[name="theme-color"]');
+    if (bar) bar.setAttribute("content", e.matches ? "#0b0c0f" : "#0e1c28");
+    document.dispatchEvent(new CustomEvent("themechange", { detail: { dark: e.matches } }));
+  }
+  apply(mq);
+  if (mq.addEventListener) mq.addEventListener("change", apply);
+  else if (mq.addListener) mq.addListener(apply);
+})();
+</script>
 <link rel="canonical" href="{{ site }}/{{ page }}" />
 {%- for a in alternates %}
 <link rel="alternate" hreflang="{{ a.lang }}" href="{{ site }}/{{ a.page }}" />

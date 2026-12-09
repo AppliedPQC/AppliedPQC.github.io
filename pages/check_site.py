@@ -264,9 +264,8 @@ def main():
         name = os.path.basename(f)
         check("x.com/AppliedPQC" in h, "%s has no X link" % name)
         check('class="sitefooter"' in h, "%s has no footer" % name)
-        check("data-theme-toggle" in h and ':root[data-theme="dark"]' in h
-              and 'localStorage.getItem("theme")' in h,
-              "%s cannot switch between light and dark" % name)
+        check("prefers-color-scheme" in h and 'data-theme="dark"' in h,
+              "%s does not follow the system colour scheme" % name)
         check('class="button" href="apqc.pdf">Download the PDF' not in h,
               "%s: the PDF button is back in the topbar" % name)
         # Every page but the blog exists in both languages, and the switch in

@@ -338,8 +338,6 @@
  "Status": "状态",
  "Supported": "支持",
  "Supported is not negotiated. If either side lacks it, the connection falls back to a classical group, and nothing in the logs says so unless someone checks.": "支持不等于协商成功。只要任一方不支持，连接就会退回经典算法组，除非有人去查，日志里不会有任何提示。",
- "Switch to dark mode": "切换到深色模式",
- "Switch to light mode": "切换到浅色模式",
  "TLS endpoints": "TLS 端点",
  "TLS stacks": "TLS 协议栈",
  "TLS stacks and chains we track": "我们跟踪的 TLS 协议栈和区块链",
