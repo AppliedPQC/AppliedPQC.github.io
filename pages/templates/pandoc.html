@@ -48,7 +48,7 @@ $else$
 $body$
 $endif$
 </main>
-{% include "_footer.html" %}
+{% with alt="$altpage$" %}{% include "_footer.html" %}{% endwith %}
 {% include "_filter.html" %}
 </body>
 </html>
