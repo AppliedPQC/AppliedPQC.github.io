@@ -91,7 +91,7 @@ window.MathJax = {
 <script>
 (function () {
   var box = document.querySelector('[data-utterances]');
-  function theme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'github-dark' : 'github-light'; }
+  function theme() { return window.matchMedia("(prefers-color-scheme: dark)").matches ? 'github-dark' : 'github-light'; }
   var s = document.createElement('script');
   s.src = 'https://utteranc.es/client.js';
   s.async = true;
