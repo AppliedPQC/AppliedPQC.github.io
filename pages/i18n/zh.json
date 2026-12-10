@@ -164,7 +164,7 @@
  "For key exchange, probably: Apple OS 26, JDK 27, OpenSSH 10 and Cloudflare use a hybrid by default.": "只看密钥交换的话，大概率已经用上了：Apple OS 26、JDK 27、OpenSSH 10 和 Cloudflare 都默认采用混合方案。",
  "Found in": "所在合约",
  "France, NSA: PQC in new products. NIAP stops certifying products that haven't started the transition. Anthropic, OpenAI: their own migrations done in the first half. China: first round of its own algorithm competition ends": "法国、NSA：新产品须支持 PQC。NIAP 不再认证尚未开始迁移的产品。Anthropic、OpenAI：上半年完成自身迁移。中国：自主算法征集第一轮评估结束",
- "From lattices to deployment": "从格到部署",
+ "The four NIST standards, implemented and runnable": "四项 NIST 标准，已实现、可运行",
  "Gateways": "网关",
  "GitHub Action; a CycloneDX 1.6 CBOM that says what the scan could not see": "GitHub Action；生成 CycloneDX 1.6 CBOM，并注明扫描看不到的部分",
  "Hash-based signatures aggregated by leanVM. ML-DSA precompile (EIP-8355), post-quantum validator keys (EIP-8450) and an ECDSA freeze (EIP-8425) proposed.": "用 leanVM 聚合基于哈希的签名。另有 ML-DSA 预编译（EIP-8355）、后量子验证者密钥（EIP-8450）和 ECDSA 冻结（EIP-8425）三项提案。",
