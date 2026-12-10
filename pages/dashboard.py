@@ -223,6 +223,8 @@ SURFACES = ("Source code", "Smart contracts", "TLS endpoints", "Libraries", "On-
 TODAY = [
     ("bloriner/plysec", "https://github.com/bloriner/plysec",
      "Repositories in Python, TypeScript, Go, Java and Rust; exports a CycloneDX CBOM"),
+    ("cbomkit/cbomkit", "https://github.com/cbomkit/cbomkit",
+     "PQCA toolset: Java, Python, containers; exports CycloneDX CBOM"),
     ("johnInarti/pqc-readiness-action", "https://github.com/johnInarti/pqc-readiness-action",
      "GitHub Action; a CycloneDX 1.6 CBOM that says what the scan could not see"),
     ("StanimirTenev/qrp-mcp", "https://github.com/StanimirTenev/qrp-mcp",
