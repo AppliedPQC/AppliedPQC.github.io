@@ -296,7 +296,7 @@
  "Offline CLI and GitHub Action; checks migration end, writes per-location CBOM with evidence records": "离线 CLI 和 GitHub Action；检查迁移结束，生成带位置信息的 CBOM 和证据记录",
  "PQCA toolset: Java, Python, containers; exports CycloneDX CBOM": "PQCA 工具集：Java、Python、容器；导出 CycloneDX CBOM",
  "Repositories in Python, TypeScript, Go, Java and Rust; exports a CycloneDX CBOM": "支持 Python、TypeScript、Go、Java 和 Rust 仓库；导出 CycloneDX CBOM",
- "Single-binary scanner for 10 languages, live TLS/SSH, grades against CNSA 2.0; weekly public grading of 183 projects": "单二进制扫描器，支持 10 种语言，实时 TLS/SSH，按 CNSA 2.0 评分；每周公开评分 183 个项目",
+ "Single-binary scanner for 10 languages, live TLS/SSH, grades against CNSA 2.0; weekly public grading of 183 projects": "单二进制扫描器，支持 10 种语言，实时 TLS/SSH，按 CNSA 2.0 评分",
  "Research": "研究",
  "Research, Draft EIPs": "研究中，EIP 草案",
  "Result": "结果",
