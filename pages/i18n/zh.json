@@ -498,5 +498,8 @@
  "← the playground": "← 在线演练",
  "Account signatures only": "仅账户签名",
  "Falcon-1024 accounts on mainnet since v5.0.0 (August 2026). Consensus and VRF remain Ed25519; PQ VRF targeted for early 2027.": "自 v5.0.0（2026 年 8 月）起主网支持 Falcon-1024 账户。共识和 VRF 仍使用 Ed25519；抗量子 VRF 目标为 2027 年初。",
- "ML-DSA-65 access keys on mainnet since protocol 86 (July 2026). Block production and validator consensus still Ed25519; hybrid consensus targeted for Q1 2027.": "自协议 86（2026 年 7 月）起主网支持 ML-DSA-65 访问密钥。区块生产和验证者共识仍使用 Ed25519；混合共识目标为 2027 年第一季度。"
+ "ML-DSA-65 access keys on mainnet since protocol 86 (July 2026). Block production and validator consensus still Ed25519; hybrid consensus targeted for Q1 2027.": "自协议 86（2026 年 7 月）起主网支持 ML-DSA-65 访问密钥。区块生产和验证者共识仍使用 Ed25519；混合共识目标为 2027 年第一季度。",
+ "XMSS (hash-based, stateful) signatures by default since 2019. The longest-running post-quantum mainnet.": "自 2019 年起默认使用 XMSS（基于哈希，有状态）签名。运行时间最长的抗量子主网。",
+ "ML-DSA-65 account signatures and original Falcon-512/1024. Decentralized AI network, top 50 by market cap.": "ML-DSA-65 账户签名和原始 Falcon-512/1024。去中心化 AI 网络，市值前 50。",
+ "Falcon-512 account classes; STARK proofs. Top 100 L2 on Ethereum.": "Falcon-512 账户类；STARK 证明。以太坊前 100 的 L2。"
 }

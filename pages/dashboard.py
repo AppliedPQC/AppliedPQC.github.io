@@ -34,6 +34,15 @@ CHAINS = [
     dict(name="Sui", st="wait", status="Account signatures only",
          what="ML-DSA-65 account signatures enabled on mainnet 9 December 2026 (protocol 145). "
               "Consensus and zkLogin remain classical."),
+    dict(name="QRL", st="ok", status="Mainnet default",
+         what="XMSS (hash-based, stateful) signatures by default since 2019. "
+              "The longest-running post-quantum mainnet."),
+    dict(name="Bittensor", st="ok", status="Mainnet opt-in",
+         what="ML-DSA-65 account signatures and original Falcon-512/1024. "
+              "Decentralized AI network, top 50 by market cap."),
+    dict(name="Starknet", st="ok", status="Mainnet opt-in",
+         what="Falcon-512 account classes; STARK proofs. "
+              "Top 100 L2 on Ethereum."),
 ]
 
 TLS = [
