@@ -230,7 +230,7 @@
  "ML-DSA, SLH-DSA since 3.5": "3.5 起支持 ML-DSA、SLH-DSA",
  "ML-DSA, issued by AD CS": "ML-DSA，由 AD CS 签发",
  "ML-DSA-65 access keys.": "ML-DSA-65 访问密钥。",
- "ML-DSA-65 account signatures switched on for mainnet on 7 December 2026, protocol version 145.": "2026 年 12 月 7 日，主网启用 ML-DSA-65 账户签名，协议版本 145。",
+ "ML-DSA-65 account signatures enabled on mainnet 9 December 2026 (protocol 145). Consensus and zkLogin remain classical.": "2026 年 12 月 9 日主网启用 ML-DSA-65 账户签名（协议 145）。共识和 zkLogin 仍使用经典密码。",
  "ML-KEM": "ML-KEM",
  "ML-KEM and ML-DSA composites, and SLH-DSA": "ML-KEM 和 ML-DSA 复合方案，以及 SLH-DSA",
  "ML-KEM and hybrids": "ML-KEM 与混合方案",
@@ -495,5 +495,8 @@
  "{n} more precompile calls in {a} sit in code nothing jumps to, most often a child contract's creation code carried by a factory. They are not counted: check the child contracts.": "{a} 中还有 {n} 处预编译调用，位于没有任何跳转能到达的代码里，最常见的是工厂合约以数据形式携带的子合约创建代码。这些不计入结果：请直接检查子合约。",
  "“Cannot be upgraded” is about the contract's own code. Its owner may still point it at a new verifier. A timelock or a governor that holds an upgrade key is not followed further.": "“无法升级”只针对合约自身的代码。合约所有者仍可能把它指向新的验证合约。持有升级密钥的时间锁或治理合约不会再往下追踪。",
  "† By AppliedPQC, not the source.": "† 由 AppliedPQC 补充或更新，不是来源数据。",
- "← the playground": "← 在线演练"
+ "← the playground": "← 在线演练",
+ "Account signatures only": "仅账户签名",
+ "Falcon-1024 accounts on mainnet since v5.0.0 (August 2026). Consensus and VRF remain Ed25519; PQ VRF targeted for early 2027.": "自 v5.0.0（2026 年 8 月）起主网支持 Falcon-1024 账户。共识和 VRF 仍使用 Ed25519；抗量子 VRF 目标为 2027 年初。",
+ "ML-DSA-65 access keys on mainnet since protocol 86 (July 2026). Block production and validator consensus still Ed25519; hybrid consensus targeted for Q1 2027.": "自协议 86（2026 年 7 月）起主网支持 ML-DSA-65 访问密钥。区块生产和验证者共识仍使用 Ed25519；混合共识目标为 2027 年第一季度。"
 }

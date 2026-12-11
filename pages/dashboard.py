@@ -25,10 +25,15 @@ CHAINS = [
          what="Ethereum L2. A hybrid rollup with Ziren validity proofs has run on devnet since 11 November 2026; "
               "its sequencer supports ML-DSA, but only the elliptic-curve path is switched on. Testnet planned for Q1 2027."),
     dict(name="Cosmos SDK", st="ok", status="Released code", what="SDK v0.55: opt-in ML-DSA-65 keys. Build on v0.55.2."),
-    dict(name="Algorand", st="ok", status="Mainnet", what="Falcon-1024 accounts."),
-    dict(name="NEAR", st="ok", status="Mainnet", what="ML-DSA-65 access keys."),
-    dict(name="Sui", st="ok", status="Mainnet",
-         what="ML-DSA-65 account signatures switched on for mainnet on 7 December 2026, protocol version 145."),
+    dict(name="Algorand", st="wait", status="Account signatures only",
+         what="Falcon-1024 accounts on mainnet since v5.0.0 (August 2026). "
+              "Consensus and VRF remain Ed25519; PQ VRF targeted for early 2027."),
+    dict(name="NEAR", st="wait", status="Account signatures only",
+         what="ML-DSA-65 access keys on mainnet since protocol 86 (July 2026). "
+              "Block production and validator consensus still Ed25519; hybrid consensus targeted for Q1 2027."),
+    dict(name="Sui", st="wait", status="Account signatures only",
+         what="ML-DSA-65 account signatures enabled on mainnet 9 December 2026 (protocol 145). "
+              "Consensus and zkLogin remain classical."),
 ]
 
 TLS = [
