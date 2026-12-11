@@ -282,7 +282,7 @@
  "Open-source scanners work on your own code today, and the book covers what replaces each algorithm.": "开源扫描器现在就能检查你自己的代码，本书则讲清了每个算法该用什么替换。",
  "Open-source tools that find RSA and ECC in code and export a CBOM": "找出代码中的 RSA 与 ECC 并导出 CBOM 的开源工具",
  "Or try one on Ethereum:": "或试试以太坊上的这几个：",
- "CBOM toolset donated by IBM to PQCA: Java, Python, containers; exports CycloneDX CBOM": "IBM 捐赠给 PQCA 的 CBOM 工具集：Java、Python、容器；导出 CycloneDX CBOM",
+ "IBM's CBOM toolset, now under PQCA: Java, Python and Go source, plus containers; exports CycloneDX CBOM": "IBM 的 CBOM 工具集，现隶属 PQCA：Java、Python 和 Go 源码，以及容器；导出 CycloneDX CBOM",
  "Paste a contract address to see whether it relies on BN254, whether it can be upgraded, and whether the key that upgrades it is already exposed.": "粘贴一个合约地址，查看它是否依赖 BN254、能否升级，以及升级它的密钥是否已经暴露。",
  "Paste a contract or account address on an EVM chain and get its post-quantum risk: the elliptic-curve and pairing cryptography it relies on, whether its code can change, and whether the key that controls it is already exposed. It runs in your browser.": "粘贴一个 EVM 链上的合约或账户地址，得到它的后量子风险：它依赖的椭圆曲线和配对密码、代码能否更改，以及控制它的密钥是否已经暴露。在浏览器中运行。",
  "Paste a contract or account address, get its post-quantum risk": "粘贴合约或账户地址，查看它的后量子风险",
