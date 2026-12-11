@@ -238,7 +238,7 @@ TODAY = [
     ("bloriner/plysec", "https://github.com/bloriner/plysec",
      "Repositories in Python, TypeScript, Go, Java and Rust; exports a CycloneDX CBOM"),
     ("cbomkit/cbomkit", "https://github.com/cbomkit/cbomkit",
-     "PQCA toolset: Java, Python, containers; exports CycloneDX CBOM"),
+     "CBOM toolset donated by IBM to PQCA: Java, Python, containers; exports CycloneDX CBOM"),
     ("CBOM Lab", "https://www.cbomlab.com/cbom-generator",
      "Free web tool: scans one domain from the outside, no agent or sign-up; CycloneDX 1.6 CBOM"),
     ("g1mn/pqproof", "https://github.com/g1mn/pqproof",
