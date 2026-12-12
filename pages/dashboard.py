@@ -14,25 +14,42 @@ BIP361 = "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
 
 CHAINS = [
     dict(name="Bitcoin", st="wait", status="Draft BIPs",
-         what="BIP-360 and BIP-361 drafted. Over 34% of bitcoin sits behind an exposed public key."),
+         what="BIP-360 and BIP-361 drafted. Over 34% of bitcoin sits behind an exposed public key. On 7 December "
+              "ten developers posted a design for an upgrade: a SHRINCS output type, plus a P-521 option."),
     dict(name="Ethereum", st="wait", status="Research, Draft EIPs",
-         what="Hash-based signatures aggregated by leanVM. ML-DSA precompile (EIP-8355), post-quantum "
-              "validator keys (EIP-8450) and an ECDSA freeze (EIP-8425) proposed."),
+         what="Hash-based signatures aggregated by leanVM. EIP-8483, a post-quantum validator key registry, merged "
+              "3 December, and EIP-8530 would replace BLS with XMSS. ML-DSA precompiles and an ECDSA freeze still proposed."),
     dict(name="GOAT Network", st="wait", status="Proposal",
          what="Bitcoin L2. Consensus keys moving to ML-DSA-65, bridge to a hash-based STARK verifier."),
     dict(name="Metis", st="wait", status="Devnet",
          what="Ethereum L2. A hybrid rollup with Ziren validity proofs has run on devnet since 11 November 2026; "
               "its sequencer supports ML-DSA, but only the elliptic-curve path is switched on. Testnet planned for Q1 2027."),
-    dict(name="Cosmos SDK", st="ok", status="Released code", what="SDK v0.55: opt-in ML-DSA-65 keys."),
-    dict(name="Algorand", st="ok", status="Mainnet", what="Falcon-1024 accounts."),
-    dict(name="NEAR", st="ok", status="Mainnet", what="ML-DSA-65 access keys."),
+    dict(name="Cosmos SDK", st="ok", status="Released code", what="SDK v0.55: opt-in ML-DSA-65 keys. Build on v0.55.2."),
+    dict(name="Algorand", st="wait", status="Account signatures only",
+         what="Falcon-1024 accounts on mainnet since v5.0.0 (August 2026). "
+              "Consensus and VRF remain Ed25519; PQ VRF targeted for early 2027."),
+    dict(name="NEAR", st="wait", status="Account signatures only",
+         what="ML-DSA-65 access keys on mainnet since protocol 86 (July 2026). "
+              "Block production and validator consensus still Ed25519; hybrid consensus targeted for Q1 2027."),
+    dict(name="Sui", st="wait", status="Account signatures only",
+         what="ML-DSA-65 account signatures enabled on mainnet 9 December 2026 (protocol 145). "
+              "Consensus and zkLogin remain classical."),
+    dict(name="QRL", st="ok", status="Mainnet default",
+         what="XMSS (hash-based, stateful) signatures by default since 2019. "
+              "The longest-running post-quantum mainnet."),
+    dict(name="Bittensor", st="ok", status="Mainnet opt-in",
+         what="ML-DSA-65 account signatures and original Falcon-512/1024. "
+              "Decentralized AI network, top 50 by market cap."),
+    dict(name="Starknet", st="ok", status="Mainnet opt-in",
+         what="Falcon-512 account classes; STARK proofs. "
+              "Top 100 L2 on Ethereum."),
 ]
 
 TLS = [
     dict(who="<strong>Apple</strong> OS 26", ke=("ok", "Default", "X25519MLKEM768"), cert=("none", "—", "")),
     dict(who="<strong>Java</strong> JDK 27", ke=("ok", "Default", "X25519MLKEM768"), cert=("none", "—", "")),
-    dict(who="<strong>Cloudflare</strong>", ke=("ok", "Default", "to origins, about 45 billion connections a day"),
-         cert=("wait", "Planned", "public MTC CA, free from Q1 2027")),
+    dict(who="<strong>Cloudflare</strong>", ke=("ok", "Default", "73% of human connections post-quantum encrypted"),
+         cert=("wait", "Planned", "first MTCs early 2027, fully post-quantum by end of 2027")),
     dict(who="<strong>Windows</strong>", ke=("sup", "Supported", "hybrid, and ML-KEM since October 2026"),
          cert=("sup", "Supported", "ML-DSA, issued by AD CS")),
     dict(who="<strong>Akamai</strong>", ke=("ok", "Default", "client to edge; opt-in to origin"),
@@ -42,7 +59,7 @@ TLS = [
     dict(who="<strong>Chrome</strong>", ke=("sup", "Supported", "ML-KEM in BoringSSL"),
          cert=("wait", "Planned", "MTC root store, phases through Q3 2027")),
     dict(who="<strong>Let's Encrypt</strong>", ke=("none", "—", ""),
-         cert=("wait", "Planned", "Merkle Tree Certificates, chosen June 2026")),
+         cert=("wait", "Planned", "Merkle Tree Certificates with ML-DSA, aiming for early February 2027")),
     dict(who="<strong>Go</strong>", ke=("sup", "Supported", "ML-KEM since 1.24, ML-KEM-1024 in 1.27"),
          cert=("sup", "Supported", "ML-DSA in 1.27")),
     dict(who="<strong>OpenSSL</strong>", ke=("sup", "Supported", "ML-KEM since 3.5"),
@@ -50,6 +67,8 @@ TLS = [
     dict(who="<strong>wolfSSL</strong>", ke=("none", "—", ""),
          cert=("sup", "Supported", "SLH-DSA in 5.9.4, all 12 parameter sets")),
     dict(who="<strong>s2n-tls</strong>", ke=("sup", "Supported", "hybrid"), cert=("none", "—", "")),
+    dict(who="<strong>strongSwan</strong>", ke=("sup", "Supported", "ML-KEM in IKEv2"),
+         cert=("ok", "Default", "ML-DSA authentication and composites in 6.2.0")),
 ]
 
 STANDARDS = [
@@ -65,6 +84,10 @@ STANDARDS = [
          year="2025", fips=False),
     dict(doc='<a href="https://csrc.nist.gov/pubs/sp/800/208/final">SP 800-208</a>', alg="LMS, XMSS",
          kind="Stateful hash-based signatures", st="ok", status="Final", year="", fips=False),
+    dict(doc='<a href="https://csrc.nist.gov/pubs/sp/800/227/final">SP 800-227</a>', alg="ML-KEM and hybrids",
+         kind="Key encapsulation practice", st="ok", status="Final", year="2025", fips=False),
+    dict(doc='<a href="https://csrc.nist.gov/pubs/sp/800/230/ipd">SP 800-230</a>', alg="SLH-DSA, more sets",
+         kind="Stateless signatures for rare use", st="wait", status="Draft", year="2026", fips=False),
 ]
 
 PROTOCOLS = [
@@ -82,6 +105,9 @@ PROTOCOLS = [
             '<a href="https://www.rfc-editor.org/rfc/rfc9882.html">9882</a>, '
             '<a href="https://www.rfc-editor.org/rfc/rfc9936.html">9936</a>',
      "S/MIME and code signing"),
+    ("IPsec", '<a href="https://www.rfc-editor.org/rfc/rfc9370.html">RFC 9370</a>, '
+              '<a href="https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-mlkem/">ML-KEM draft</a>',
+     "Multiple key exchanges, so a KEM too large for IKE_SA_INIT fits alongside a classical one"),
     ("JOSE, COSE", '<a href="https://www.rfc-editor.org/rfc/rfc9964.html">RFC 9964</a>',
      "ML-DSA for tokens and attestations"),
     ("US national security", '<a href="https://datatracker.ietf.org/doc/draft-becker-cnsa2-tls-profile/">'
@@ -118,8 +144,10 @@ SHIPPED = [
         "<strong>OpenSSL</strong> 3.5+: ML-KEM, ML-DSA, SLH-DSA",
         "<strong>Go</strong> 1.24+: <code>crypto/mlkem</code>; 1.27 adds <code>crypto/mldsa</code>",
         "<strong>rustls</strong>: hybrid by default, ML-DSA certificates since 0.23.44",
+        "<strong>liboqs</strong> 0.17.0: adds SQIsign, SDitH, QR-UOV and FAEST, and ten security fixes",
+        "<strong>strongSwan</strong> 6.2.0: ML-DSA in X.509 and IKEv2 authentication",
         "<strong>Cloud KMS</strong>: ML-KEM keys in AWS KMS, ML-DSA and SLH-DSA signing in Google Cloud KMS",
-        "<strong>AWS-LC</strong>, <strong>BoringSSL</strong>, <strong>liboqs</strong>, <strong>Bouncy Castle</strong>",
+        "<strong>AWS-LC</strong>, <strong>BoringSSL</strong>, <strong>Bouncy Castle</strong>",
     ]),
     ("Authentication: the harder half", "An ML-DSA-44 signature is 2,420 bytes. ECDSA's is 64.", [
         "<strong>Web PKI</strong>: Chrome and Let's Encrypt chose Merkle Tree Certificates",
@@ -224,7 +252,7 @@ TODAY = [
     ("bloriner/plysec", "https://github.com/bloriner/plysec",
      "Repositories in Python, TypeScript, Go, Java and Rust; exports a CycloneDX CBOM"),
     ("cbomkit/cbomkit", "https://github.com/cbomkit/cbomkit",
-     "PQCA toolset: Java, Python, containers; exports CycloneDX CBOM"),
+     "IBM's CBOM toolset, now under PQCA: Java, Python and Go source, plus containers; exports CycloneDX CBOM"),
     ("CBOM Lab", "https://www.cbomlab.com/cbom-generator",
      "Free web tool: scans one domain from the outside, no agent or sign-up; CycloneDX 1.6 CBOM"),
     ("g1mn/pqproof", "https://github.com/g1mn/pqproof",
