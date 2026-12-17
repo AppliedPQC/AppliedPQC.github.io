@@ -316,11 +316,11 @@ EXTRA_CHAINS = [
     dict(name="GOAT Network", zh_name="GOAT Network", ticker="", layer="L2", status="Proposal",
          algo=dict(en="None for holders (ML-DSA-65 validator consensus keys, specified)",
                    zh="持币人暂无（验证者共识密钥改用 ML-DSA-65，已有规范）"),
-         reviewed="2026-12-08", source="https://hackmd.io/@goatresearch/B1f3PRwFwGx"),
+         reviewed="2026-12-17", source="https://hackmd.io/@goatresearch/B1f3PRwFwGx"),
     dict(name="Metis", zh_name="Metis", ticker="METIS", layer="L2", status="Devnet",
          algo=dict(en="None for holders (ML-DSA in the devnet sequencer, switched off)",
                    zh="持币人暂无（开发网排序器支持 ML-DSA，尚未启用）"),
-         reviewed="2026-12-08",
+         reviewed="2026-12-17",
          source="https://www.metis.io/blog/the-metis-post-quantum-hybrid-rollup-goes-live-on-devnet"),
 ]
 
@@ -328,7 +328,7 @@ UPDATED_CHAINS = {
     "Polygon PoS": dict(status="Devnet",
                         algo=dict(en="None for holders yet (ML-DSA-65 verify precompile on devnet; Amoy testnet next)",
                                   zh="持币人暂无（开发网已有 ML-DSA-65 验签预编译；下一步上 Amoy 测试网）"),
-                        reviewed="2026-12-08", source="https://www.tokenpost.com/news/technology/67772"),
+                        reviewed="2026-12-17", source="https://www.tokenpost.com/news/technology/67772"),
 }
 
 
