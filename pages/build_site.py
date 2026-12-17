@@ -42,6 +42,7 @@ import urllib.request
 import art
 import book
 import dashboard
+import dashboard_adapters
 import i18n
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -525,6 +526,11 @@ def main():
                         stages=dashboard.LOOP, surfaces=dashboard.SURFACES, bip361=dashboard.BIP361,
                         stage_class=dashboard.STAGE_CLASS, inventory=dashboard.DEFI_PQ_INVENTORY,
                         check_chains=dashboard.CHECK_CHAINS, check_examples=dashboard.CHECK_EXAMPLES,
+                        ecdlp=dashboard.fetch_ecdlp_curves(),
+                        chains_to_dashboard=dashboard_adapters.chains_to_dashboard,
+                        tls_to_dashboard=dashboard_adapters.tls_to_dashboard,
+                        standards_to_dashboard=dashboard_adapters.standards_to_dashboard,
+                        protocols_to_dashboard=dashboard_adapters.protocols_to_dashboard,
                         today_year=today.year,
                         days_left=max(0, (datetime.date(2031, 1, 1) - today).days),
                         checked=("%d年%d月%d日" % HOME_CHECKED if code == "zh"

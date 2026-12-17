@@ -8,9 +8,13 @@ at build time from Post-Quantum Blockchains, whose data is CC BY 4.0.
 
 import json
 import urllib.request
+import logging
+
+logger = logging.getLogger(__name__)
 
 EF_BN254 = "https://blog.ethereum.org/2026/12/06/bn254-security-warning"
 BIP361 = "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"
+ECDLP_API = "https://ecdlp.live/api/overview"
 
 CHAINS = [
     dict(name="Bitcoin", st="wait", status="Draft BIPs",
@@ -380,3 +384,28 @@ def all_chains():
                 n_ranked=len(ranked), ranked_mainnet=[r for r in ranked if (r["stage"] or 0) >= 4],
                 n_all=n_all, n_none=n_none,
                 reviewed=reviewed, extra=extra, updated=updated, repo=PQB, site=PQB_SITE)
+
+
+def fetch_ecdlp_curves():
+    """Fetch real-time curve security status from ECDLP.live API.
+    
+    Returns dict with curves, totalVerifiedBreaks, beaconRound, utcDate.
+    Returns None if API is unavailable (graceful degradation).
+    """
+    try:
+        req = urllib.request.Request(ECDLP_API, headers={
+            'User-Agent': 'AppliedPQC/1.0 (https://appliedpqc.io)'
+        })
+        with urllib.request.urlopen(req, timeout=10) as response:
+            data = json.load(response)
+            curves = data.get("curves", [])
+            return {
+                "curves": curves,
+                "totalVerifiedBreaks": data.get("totalVerifiedBreaks", 0),
+                "beaconRound": data.get("beacon", {}).get("round", 0),
+                "utcDate": data.get("beacon", {}).get("utcDate", ""),
+                "breachedCanaries": data.get("breachedCanaries", []),
+            }
+    except Exception as e:
+        logger.warning(f"Failed to fetch ECDLP data: {e}")
+        return None
