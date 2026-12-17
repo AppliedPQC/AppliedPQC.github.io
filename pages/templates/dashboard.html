@@ -96,6 +96,97 @@
 <li><a href="{{ p }}scanners.html"><p class="label ink">{{ _("Scanners") }}</p><strong>{{ _("%d to run today")|format(today|length) }}</strong><span>{{ _("Open-source scanners that find RSA and elliptic curves in your code and export a CBOM, plus our contract check") }}</span><em>{{ _("Scan your own code") }}</em></a></li>
 </ul>
 
+{# Blockchain PQC Status Dashboard #}
+{% with dashboard=chains_to_dashboard(chains) %}
+  {% include "_dashboard_card.html" %}
+{% endwith %}
+
+{# TLS PQC Support Dashboard #}
+{% with dashboard=tls_to_dashboard(tls) %}
+  {% include "_dashboard_card.html" %}
+{% endwith %}
+
+{# NIST PQC Standards Dashboard #}
+{% with dashboard=standards_to_dashboard(standards_table) %}
+  {% include "_dashboard_card.html" %}
+{% endwith %}
+
+{% if ecdlp %}
+<section id="curve-security" class="plain">
+  <header class="shead">
+    <p class="label">{{ _("Curve Security Status") }}</p>
+    <h2>{{ _("Real-time elliptic curve security monitoring") }}</h2>
+    <p>{{ _("Based on the December 2026 subexponential attack (Kaiyi Zhang, L_q[1/2, sqrt(12)]). 
+             Curves below the production line are vulnerable to quantum attacks.") }}</p>
+  </header>
+  
+  <div class="curve-dashboard">
+    <div class="curve-stats">
+      <div class="stat-card">
+        <strong>{{ ecdlp.totalVerifiedBreaks }}</strong>
+        <span>{{ _("Verified breaks") }}</span>
+      </div>
+      <div class="stat-card">
+        <strong>{{ ecdlp.breachedCanaries|length }}</strong>
+        <span>{{ _("Breached canaries") }}</span>
+      </div>
+      <div class="stat-card">
+        <strong>{{ ecdlp.curves|selectattr("belowProductionLine")|list|length }}</strong>
+        <span>{{ _("Curves below production line") }}</span>
+      </div>
+    </div>
+    
+    <div class="curve-table-container">
+      <table class="curve-table">
+        <thead>
+          <tr>
+            <th>{{ _("Curve") }}</th>
+            <th>{{ _("Track") }}</th>
+            <th>{{ _("Bits") }}</th>
+            <th>{{ _("Effective Security") }}</th>
+            <th>{{ _("Status") }}</th>
+            <th>{{ _("Daily Solves") }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {%- for curve in ecdlp.curves %}
+          <tr class="{{ 'vulnerable' if curve.belowProductionLine else 'safe' }}">
+            <td><strong>{{ curve.displayName }}</strong></td>
+            <td>{{ curve.track }}</td>
+            <td>{{ curve.bits }}</td>
+            <td>{{ curve.effectiveSecurityBits }} bits</td>
+            <td>
+              {% if curve.belowProductionLine %}
+                <span class="st bad">{{ _("Below Production") }}</span>
+              {% else %}
+                <span class="st ok">{{ _("Above Production") }}</span>
+              {% endif %}
+            </td>
+            <td>{{ curve.dailySolveCount }}</td>
+          </tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+    
+    <p class="source">
+      {{ _("Data source:") }} 
+      <a href="https://ecdlp.live" target="_blank">ECDLP.live</a> · 
+      {{ _("Last updated:") }} {{ ecdlp.utcDate }} · 
+      {{ _("Beacon round:") }} {{ ecdlp.beaconRound }}
+    </p>
+  </div>
+</section>
+{% else %}
+<section id="curve-security" class="plain">
+  <header class="shead">
+    <p class="label">{{ _("Curve Security Status") }}</p>
+    <h2>{{ _("Elliptic curve security monitoring") }}</h2>
+    <p class="error">{{ _("Unable to fetch real-time data from ECDLP.live. Please check your connection.") }}</p>
+  </header>
+</section>
+{% endif %}
+
 <section id="standards" class="row">
 <div class="row-text">
 <p class="label">{{ _("Standards") }}</p>
