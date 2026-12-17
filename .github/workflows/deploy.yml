@@ -15,20 +15,28 @@ name: Build and deploy the site
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '17 * * * *'      # hourly, offset off the hour
+  # Pull requests build but never deploy. Without this the only build gate was
+  # the push to main, so a pull request could merge with strings no Chinese
+  # translation covers -- or any other build failure -- and break the live site
+  # after the fact. #84 did exactly that; the failure surfaced on main, not on
+  # the pull request that caused it.
+  pull_request:
   # A manual run always rebuilds: the source check below applies only to the
   # scheduled poll, so asking for a build by hand always gets one.
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'      # hourly, offset off the hour
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
+# The deploy job serialises on `pages`; a pull request build must not sit in
+# that queue, or an open PR would hold up a real deployment.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   SOURCE_REPO: AppliedPQC/AppliedPQC
@@ -55,6 +63,14 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # A pull request build validates the site and stops. Reporting
+          # build=false here is what keeps the deploy job (which keys on this
+          # output) from publishing an unmerged branch to GitHub Pages.
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "pull_request: building to validate, not to deploy."
+            exit 0
+          fi
           sha="$(git -C source rev-parse HEAD)"
           echo "source_sha=$sha" >> "$GITHUB_OUTPUT"
           # The book is not the only thing the site renders: posts listed in
