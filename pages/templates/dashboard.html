@@ -97,20 +97,6 @@
 </ul>
 
 {# Blockchain PQC Status Dashboard #}
-{% with dashboard=chains_to_dashboard(chains) %}
-  {% include "_dashboard_card.html" %}
-{% endwith %}
-
-{# TLS PQC Support Dashboard #}
-{% with dashboard=tls_to_dashboard(tls) %}
-  {% include "_dashboard_card.html" %}
-{% endwith %}
-
-{# NIST PQC Standards Dashboard #}
-{% with dashboard=standards_to_dashboard(standards_table) %}
-  {% include "_dashboard_card.html" %}
-{% endwith %}
-
 {% if ecdlp %}
 <section id="curve-security" class="plain">
   <header class="shead">
