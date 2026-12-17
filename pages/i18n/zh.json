@@ -352,7 +352,6 @@
  "Sources: awesome-pqc": "来源：awesome-pqc",
  "Specification": "规范",
  "Specs: <a href=\"https://www.rfc-editor.org/rfc/rfc10024.html\">RFC 10024</a> hybrid groups · <a href=\"https://www.rfc-editor.org/rfc/rfc9954.html\">RFC 9954</a> framework · <a href=\"https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/\">draft-ietf-tls-mlkem</a> ML-KEM alone, in the RFC Editor queue · <a href=\"https://www.rfc-editor.org/rfc/rfc10073.html\">RFC 10073</a> composite certificates. NIST will revise its TLS guidelines, SP 800-52, to add post-quantum algorithms.": "规范：<a href=\"https://www.rfc-editor.org/rfc/rfc10024.html\">RFC 10024</a> 混合组 · <a href=\"https://www.rfc-editor.org/rfc/rfc9954.html\">RFC 9954</a> 框架 · <a href=\"https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/\">draft-ietf-tls-mlkem</a> 纯 ML-KEM，已进入 RFC Editor 队列 · <a href=\"https://www.rfc-editor.org/rfc/rfc10073.html\">RFC 10073</a> 复合证书。NIST 将修订其 TLS 指南 SP 800-52，加入后量子算法。",
- "Sponsored by ZKM": "由 ZKM 赞助",
  "Stacks": "协议栈",
  "Stage": "阶段",
  "Standard": "标准",
