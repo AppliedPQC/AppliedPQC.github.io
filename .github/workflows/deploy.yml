@@ -47,6 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       build: ${{ steps.decide.outputs.build }}
+      deploy: ${{ steps.decide.outputs.deploy }}
     steps:
       - name: Check out the site repository
         uses: actions/checkout@v4
@@ -63,33 +64,36 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # A pull request build validates the site and stops. Reporting
-          # build=false here is what keeps the deploy job (which keys on this
-          # output) from publishing an unmerged branch to GitHub Pages.
+          # A pull request builds the site to validate it, but never deploys:
+          # `deploy` is set false, and that alone is what the deploy job keys
+          # on. `build` stays true so the build and check steps still run --
+          # gating them here too would pass a broken pull request without ever
+          # building it, which is the failure this trigger exists to catch.
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "build=false" >> "$GITHUB_OUTPUT"
-            echo "pull_request: building to validate, not to deploy."
-            exit 0
-          fi
-          sha="$(git -C source rev-parse HEAD)"
-          echo "source_sha=$sha" >> "$GITHUB_OUTPUT"
-          # The book is not the only thing the site renders: posts listed in
-          # blog/sources.json are pulled from other AppliedPQC repositories at
-          # build time. Keying this check on the book alone left edits to those
-          # posts permanently unpublished, so the key covers every repository
-          # the build reads.
-          key="$(python3 pages/content_key.py "$sha" blog/sources.json)"
-          echo "content_key=$key" >> "$GITHUB_OUTPUT"
-          live="$(curl -sf --max-time 20 https://appliedpqc.io/build-info.json \
-                  | python3 -c 'import json,sys; print(json.load(sys.stdin).get("content_key",""))' \
-                  2>/dev/null || true)"
-          echo "live key is ${live:-<none>}, computed key is $key (book $sha)"
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$key" = "$live" ]; then
-            echo "build=false" >> "$GITHUB_OUTPUT"
-            echo "Nothing the site reads has changed; skipping before any install."
-          else
             echo "build=true" >> "$GITHUB_OUTPUT"
-          fi
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "pull_request: building to validate, not to deploy."
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            sha="$(git -C source rev-parse HEAD)"
+            echo "source_sha=$sha" >> "$GITHUB_OUTPUT"
+            # The book is not the only thing the site renders: posts listed in
+            # blog/sources.json are pulled from other AppliedPQC repositories at
+            # build time. Keying this check on the book alone left edits to those
+            # posts permanently unpublished, so the key covers every repository
+            # the build reads.
+            key="$(python3 pages/content_key.py "$sha" blog/sources.json)"
+            echo "content_key=$key" >> "$GITHUB_OUTPUT"
+            live="$(curl -sf --max-time 20 https://appliedpqc.io/build-info.json \
+                    | python3 -c 'import json,sys; print(json.load(sys.stdin).get("content_key",""))' \
+                    2>/dev/null || true)"
+            echo "live key is ${live:-<none>}, computed key is $key (book $sha)"
+            if [ "${{ github.event_name }}" = "schedule" ] && [ "$key" = "$live" ]; then
+              echo "build=false" >> "$GITHUB_OUTPUT"
+              echo "Nothing the site reads has changed; skipping before any install."
+            else
+              echo "build=true" >> "$GITHUB_OUTPUT"
+            fi
 
       - name: Install TeX Live
         if: steps.decide.outputs.build == 'true'
@@ -130,7 +134,7 @@ jobs:
           python3 pages/build_site.py --source source site
 
       - name: Record what was built
-        if: steps.decide.outputs.build == 'true'
+        if: steps.decide.outputs.deploy == 'true'
         run: |
           set -euo pipefail
           printf '{\n "source_repo": "%s",\n "source_sha": "%s",\n "content_key": "%s",\n "built_by": "%s",\n "run": "%s"\n}\n' \
@@ -144,14 +148,14 @@ jobs:
         run: python3 pages/check_site.py --source source site
 
       - name: Upload Pages artifact
-        if: steps.decide.outputs.build == 'true'
+        if: steps.decide.outputs.deploy == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
   deploy:
     needs: build
-    if: needs.build.outputs.build == 'true'
+    if: needs.build.outputs.build == 'true' && needs.build.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
