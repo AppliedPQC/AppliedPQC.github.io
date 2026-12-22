@@ -19,10 +19,12 @@ ECDLP_API = "https://ecdlp.live/api/overview"
 CHAINS = [
     dict(name="Bitcoin", st="wait", status="Draft BIPs",
          what="BIP-360 and BIP-361 drafted. Over 34% of bitcoin sits behind an exposed public key. On 7 December "
-              "ten developers posted a design for an upgrade: a SHRINCS output type, plus a P-521 option."),
+              "ten developers posted a design for an upgrade: a SHRINCS output type, plus a P-521 option. SHRINCS "
+              "became BIP 363 on 15 December."),
     dict(name="Ethereum", st="wait", status="Research, Draft EIPs",
          what="Hash-based signatures aggregated by leanVM. EIP-8483, a post-quantum validator key registry, merged "
-              "3 December, and EIP-8530 would replace BLS with XMSS. ML-DSA precompiles and an ECDSA freeze still proposed."),
+              "3 December, and EIP-8530 would replace BLS with XMSS. Draft precompiles now cover ML-DSA (EIP-8051) and, "
+              "since 16 December, SLH-DSA (EIP-8538). An ECDSA freeze is still proposed."),
     dict(name="GOAT Network", st="wait", status="Proposal",
          what="Bitcoin L2. Consensus keys moving to ML-DSA-65, bridge to a hash-based STARK verifier."),
     dict(name="Metis", st="wait", status="Devnet",
@@ -31,7 +33,11 @@ CHAINS = [
     dict(name="Cosmos SDK", st="ok", status="Released code", what="SDK v0.55: opt-in ML-DSA-65 keys. Build on v0.55.2."),
     dict(name="Algorand", st="wait", status="Account signatures only",
          what="Falcon-1024 accounts on mainnet since v5.0.0 (August 2026). "
+              "v5.1.2 (14 December) adds ML-DSA account code, switched off. "
               "Consensus and VRF remain Ed25519; PQ VRF targeted for early 2027."),
+    dict(name="Zcash", st="ok", status="Mainnet opt-in",
+         what="Hash-based transparent spends since NU8 activated on 17 December 2026. The scheme, Bonsai, is "
+              "Zcash's own and not a NIST standard; shielded pools are unchanged."),
     dict(name="NEAR", st="wait", status="Account signatures only",
          what="ML-DSA-65 access keys on mainnet since protocol 86 (July 2026). "
               "Block production and validator consensus still Ed25519; hybrid consensus targeted for Q1 2027."),
@@ -58,17 +64,23 @@ TLS = [
          cert=("sup", "Supported", "ML-DSA, issued by AD CS")),
     dict(who="<strong>Akamai</strong>", ke=("ok", "Default", "client to edge; opt-in to origin"),
          cert=("none", "—", "")),
+    dict(who="<strong>Fastly</strong>", ke=("ok", "Default", "client to edge; to origin by default in Compute"),
+         cert=("none", "—", "")),
     dict(who="<strong>rustls</strong>", ke=("ok", "Default", "since 0.23.27; ML-KEM-1024 in 0.23.37"),
          cert=("ok", "Default", "ML-DSA since 0.23.44, private PKI")),
-    dict(who="<strong>Chrome</strong>", ke=("sup", "Supported", "ML-KEM in BoringSSL"),
-         cert=("wait", "Planned", "MTC root store, phases through Q3 2027")),
+    dict(who="<strong>Chrome</strong>", ke=("ok", "Default", "hybrid since Chrome 124, ML-KEM since 131"),
+         cert=("sup", "Supported", "ML-DSA for private PKI since Chrome 150; public MTC root store phases "
+                                   "through Q3 2027")),
+    dict(who="<strong>Firefox</strong>", ke=("ok", "Default", "since Firefox 132; 52% of its handshakes"),
+         cert=("sup", "Supported", "ML-DSA for private PKI since November 2026")),
     dict(who="<strong>Let's Encrypt</strong>", ke=("none", "—", ""),
-         cert=("wait", "Planned", "Merkle Tree Certificates with ML-DSA, aiming for early February 2027")),
-    dict(who="<strong>Go</strong>", ke=("sup", "Supported", "ML-KEM since 1.24, ML-KEM-1024 in 1.27"),
+         cert=("wait", "Planned", "Merkle Tree Certificates with ML-DSA-44 on staging since 16 December; "
+                                 "production aimed for early February 2027")),
+    dict(who="<strong>Go</strong>", ke=("ok", "Default", "X25519MLKEM768 preferred since 1.24"),
          cert=("sup", "Supported", "ML-DSA in 1.27")),
-    dict(who="<strong>OpenSSL</strong>", ke=("sup", "Supported", "ML-KEM since 3.5"),
+    dict(who="<strong>OpenSSL</strong>", ke=("ok", "Default", "X25519MLKEM768 key share since 3.5"),
          cert=("sup", "Supported", "ML-DSA, SLH-DSA since 3.5")),
-    dict(who="<strong>wolfSSL</strong>", ke=("none", "—", ""),
+    dict(who="<strong>wolfSSL</strong>", ke=("sup", "Supported", "hybrid groups; MLKEM1024X448 added in 5.9.6"),
          cert=("sup", "Supported", "SLH-DSA in 5.9.4, all 12 parameter sets")),
     dict(who="<strong>s2n-tls</strong>", ke=("sup", "Supported", "hybrid"), cert=("none", "—", "")),
     dict(who="<strong>strongSwan</strong>", ke=("sup", "Supported", "ML-KEM in IKEv2"),
@@ -113,7 +125,7 @@ PROTOCOLS = [
               '<a href="https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-mlkem/">ML-KEM draft</a>',
      "Multiple key exchanges, so a KEM too large for IKE_SA_INIT fits alongside a classical one"),
     ("JOSE, COSE", '<a href="https://www.rfc-editor.org/rfc/rfc9964.html">RFC 9964</a>',
-     "ML-DSA for tokens and attestations"),
+     "ML-DSA for tokens and attestations; an SLH-DSA draft was approved on 17 December 2026"),
     ("US national security", '<a href="https://datatracker.ietf.org/doc/draft-becker-cnsa2-tls-profile/">'
                              'CNSA 2.0 profiles</a>',
      "NSA's TLS, SSH, IPsec, PKIX, S/MIME and CMC profiles: ML-KEM-1024 and ML-DSA-87 only"),
@@ -125,23 +137,25 @@ DEADLINES = [
     (2024, False, "FIPS 203, 204 and 205 published"),
     (2026, False, "EU: national roadmaps and first steps. NSA: move to CNSA 2.0 immediately"),
     (2027, False, "France, NSA: PQC in new products. NIAP stops certifying products that haven't started the "
-                  "transition. Anthropic, OpenAI: their own migrations done in the first half. China: first "
-                  "round of its own algorithm competition ends"),
+                  "transition. Chrome: stops trusting ECDSA P-256 CA keys on 15 March. Anthropic, OpenAI: their "
+                  "own migrations done in the first half. China: first round of its own algorithm competition ends"),
     (2028, False, "UK: migration plan done"),
     (2030, True, "NIST deprecates RSA and ECC. US high-value systems: PQC key exchange. NSA: equipment without "
                  "CNSA 2.0 phased out. EU: high-risk systems migrated. Australia: classical public-key crypto "
                  "ends"),
     (2031, False, "US high-value systems: PQC signatures. NSA: CNSA 2.0 algorithms mandated. UK: priority "
-                  "migrations done. Singapore: critical infrastructure migrated"),
+                  "migrations done. Canada: high-priority systems migrated. Singapore: critical infrastructure "
+                  "migrated"),
     (2035, True, "NIST disallows them. US, EU, UK and Canada: migration complete"),
 ]
 
 SHIPPED = [
     ("Key exchange: on by default", None, [
         "<strong>OpenSSH</strong> 10.0+: <code>mlkem768x25519-sha256</code>",
-        "<strong>TLS</strong>: default in Apple OS 26, JDK 27, Cloudflare and rustls",
+        "<strong>TLS</strong>: default in Apple OS 26, JDK 27, Chrome, Firefox, Go, OpenSSL 3.5, Cloudflare and rustls",
         "<strong>Windows</strong> 11 24H2, Server 2025: ML-KEM and ML-DSA in TLS since the October 2026 update",
         "<strong>Akamai</strong>: hybrid by default from client to edge, opt-in to origin",
+        "<strong>Fastly</strong>: hybrid from client to edge, and to origins by default in Compute",
         "<strong>Signal</strong>: Kyber-1024 in key agreement, ML-KEM-768 in the ratchet",
     ]),
     ("Libraries", None, [
@@ -151,12 +165,18 @@ SHIPPED = [
         "<strong>liboqs</strong> 0.17.0: adds SQIsign, SDitH, QR-UOV and FAEST, and ten security fixes",
         "<strong>strongSwan</strong> 6.2.0: ML-DSA in X.509 and IKEv2 authentication",
         "<strong>Cloud KMS</strong>: ML-KEM keys in AWS KMS, ML-DSA and SLH-DSA signing in Google Cloud KMS",
-        "<strong>AWS-LC</strong>, <strong>BoringSSL</strong>, <strong>Bouncy Castle</strong>",
+        "<strong>AWS-LC</strong> 5.19.0: SLH-DSA joins ML-KEM and ML-DSA in the FIPS module",
+        "<strong>libsodium</strong> 1.0.23: ML-DSA-44 and SLH-DSA signatures, beside ML-KEM768 and X-Wing",
+        "<strong>wolfSSL</strong> 5.9.6: experimental HQC, and a fix for an ML-KEM timing leak on Cortex-M3",
+        "<strong>BoringSSL</strong>, <strong>Bouncy Castle</strong>",
     ]),
     ("Authentication: the harder half", "An ML-DSA-44 signature is 2,420 bytes. ECDSA's is 64.", [
-        "<strong>Web PKI</strong>: Chrome and Let's Encrypt chose Merkle Tree Certificates",
+        "<strong>Web PKI</strong>: Chrome and Let's Encrypt chose Merkle Tree Certificates; Let's Encrypt has "
+        "issued them on staging since 16 December 2026",
+        "<strong>Let's Encrypt</strong>: ML-DSA-44 ACME account keys in production since 14 December 2026",
         "<strong>OpenSSH</strong> 10.6: ML-DSA-44 + Ed25519 keys and CAs",
-        "<strong>Private PKI</strong>: ML-DSA certificates work today",
+        "<strong>Private PKI</strong>: ML-DSA certificates work today, in Chrome 150+ and Firefox too",
+        "<strong>Android</strong> 17: ML-DSA in verified boot, Keystore and app signing",
     ]),
 ]
 
@@ -259,10 +279,15 @@ TODAY = [
      "IBM's CBOM toolset, now under PQCA: Java, Python and Go source, plus containers; exports CycloneDX CBOM"),
     ("CBOM Lab", "https://www.cbomlab.com/cbom-generator",
      "Free web tool: scans one domain from the outside, no agent or sign-up; CycloneDX 1.6 CBOM"),
+    ("cybrsoldier/quantum-check", "https://github.com/cybrsoldier/quantum-check",
+     "Source, compiled Java, .NET and Go, containers and live servers; merges supplier lists into a CycloneDX 1.7 "
+     "CBOM and publishes its accuracy test"),
     ("g1mn/pqproof", "https://github.com/g1mn/pqproof",
      "Offline CLI and GitHub Action; checks migration end, writes per-location CBOM with evidence records"),
     ("johnInarti/pqc-readiness-action", "https://github.com/johnInarti/pqc-readiness-action",
      "GitHub Action; a CycloneDX 1.6 CBOM that says what the scan could not see"),
+    ("offsetsecurity/cipherhorizon", "https://github.com/offsetsecurity/cipherhorizon",
+     "Self-hosted; scans live TLS and SSH endpoints on a schedule, rates each L0 to L4, one CycloneDX 1.7 CBOM"),
     ("qshiftlabs/qshift", "https://github.com/qshiftlabs/qshift",
      "Single-binary scanner for 10 languages, live TLS/SSH, grades against CNSA 2.0; weekly public grading of 183 projects"),
     ("StanimirTenev/qrp-mcp", "https://github.com/StanimirTenev/qrp-mcp",
@@ -275,7 +300,7 @@ FAQ = [
     ('Where is FN-DSA (Falcon)?',
      "NIST lists FIPS 206 as in development. Implementations follow the round-3 Falcon specification, as Algorand's Falcon-1024 accounts do."),
     ('Does my connection already use post-quantum cryptography?',
-     'For key exchange, probably: Apple OS 26, JDK 27, OpenSSH 10 and Cloudflare use a hybrid by default.'),
+     'For key exchange, probably: Chrome, Firefox, Apple OS 26, JDK 27, Go, OpenSSL 3.5, OpenSSH 10 and Cloudflare use a hybrid by default.'),
     ('Should I use a hybrid or post-quantum alone?',
      'BSI and ANSSI say hybrid, NCSC says post-quantum alone, NIST accepts both. For signatures, see RFC 9955.'),
     ('Did the November 2026 lattice attack break ML-KEM?',
@@ -399,8 +424,17 @@ def fetch_ecdlp_curves():
         with urllib.request.urlopen(req, timeout=10) as response:
             data = json.load(response)
             curves = data.get("curves", [])
+            breached = {b if isinstance(b, str) else b.get("id") or b.get("curveId") or b.get("curve_id")
+                        for b in data.get("breachedCanaries", [])}
+            production = [dict(c, broken=c.get("id") in breached) for c in curves if c.get("belowProductionLine")]
+            solved = [c for c in curves if c.get("totalCurveSolves") and not c.get("belowProductionLine")]
+            hardest = max(solved, key=lambda c: c.get("effectiveSecurityBits", 0), default=None)
             return {
                 "curves": curves,
+                "production": production,
+                "n_broken": sum(1 for c in production if c["broken"]),
+                "hardest": hardest,
+                "solvedToday": sum(c.get("dailySolveCount", 0) for c in curves),
                 "totalVerifiedBreaks": data.get("totalVerifiedBreaks", 0),
                 "beaconRound": data.get("beacon", {}).get("round", 0),
                 "utcDate": data.get("beacon", {}).get("utcDate", ""),
