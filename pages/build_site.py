@@ -76,7 +76,7 @@ HOME_DESC = ("Where post-quantum cryptography stands: NIST standards, the RFCs "
              "in TLS, SSH and blockchains.")
 STATIC = os.path.join(HERE, "static")
 
-HOME_CHECKED = (2026, 11, 7)
+HOME_CHECKED = (2026, 12, 22)
 
 
 def checked_iso():
