@@ -47,6 +47,9 @@
 <p class="onpage-h" id="onpage-h">{{ _("Sections") }}</p>
 <ol>
 <li><a href="#agility">{{ _("Migration loop") }}</a></li>
+{%- if ecdlp and ecdlp.production %}
+<li><a href="#curves">{{ _("Curves") }}</a></li>
+{%- endif %}
 <li><a href="#standards">{{ _("Standards") }}</a></li>
 <li><a href="#deadlines">{{ _("Deadlines") }}</a></li>
 <li><a href="#shipped">{{ _("Shipped") }}</a></li>
@@ -96,82 +99,34 @@
 <li><a href="{{ p }}scanners.html"><p class="label ink">{{ _("Scanners") }}</p><strong>{{ _("%d to run today")|format(today|length) }}</strong><span>{{ _("Open-source scanners that find RSA and elliptic curves in your code and export a CBOM, plus our contract check") }}</span><em>{{ _("Scan your own code") }}</em></a></li>
 </ul>
 
-{# Blockchain PQC Status Dashboard #}
-{% if ecdlp %}
-<section id="curve-security" class="plain">
-  <header class="shead">
-    <p class="label">{{ _("Curve Security Status") }}</p>
-    <h2>{{ _("Real-time elliptic curve security monitoring") }}</h2>
-    <p>{{ _("Based on the December 2026 subexponential attack (Kaiyi Zhang, L_q[1/2, sqrt(12)]). 
-             Curves below the production line are vulnerable to quantum attacks.") }}</p>
-  </header>
-  
-  <div class="curve-dashboard">
-    <div class="curve-stats">
-      <div class="stat-card">
-        <strong>{{ ecdlp.totalVerifiedBreaks }}</strong>
-        <span>{{ _("Verified breaks") }}</span>
-      </div>
-      <div class="stat-card">
-        <strong>{{ ecdlp.breachedCanaries|length }}</strong>
-        <span>{{ _("Breached canaries") }}</span>
-      </div>
-      <div class="stat-card">
-        <strong>{{ ecdlp.curves|selectattr("belowProductionLine")|list|length }}</strong>
-        <span>{{ _("Curves below production line") }}</span>
-      </div>
-    </div>
-    
-    <div class="curve-table-container">
-      <table class="curve-table">
-        <thead>
-          <tr>
-            <th>{{ _("Curve") }}</th>
-            <th>{{ _("Track") }}</th>
-            <th>{{ _("Bits") }}</th>
-            <th>{{ _("Effective Security") }}</th>
-            <th>{{ _("Status") }}</th>
-            <th>{{ _("Daily Solves") }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {%- for curve in ecdlp.curves %}
-          <tr class="{{ 'vulnerable' if curve.belowProductionLine else 'safe' }}">
-            <td><strong>{{ curve.displayName }}</strong></td>
-            <td>{{ curve.track }}</td>
-            <td>{{ curve.bits }}</td>
-            <td>{{ curve.effectiveSecurityBits }} bits</td>
-            <td>
-              {% if curve.belowProductionLine %}
-                <span class="st bad">{{ _("Below Production") }}</span>
-              {% else %}
-                <span class="st ok">{{ _("Above Production") }}</span>
-              {% endif %}
-            </td>
-            <td>{{ curve.dailySolveCount }}</td>
-          </tr>
-          {%- endfor %}
-        </tbody>
-      </table>
-    </div>
-    
-    <p class="source">
-      {{ _("Data source:") }} 
-      <a href="https://ecdlp.live" target="_blank">ECDLP.live</a> · 
-      {{ _("Last updated:") }} {{ ecdlp.utcDate }} · 
-      {{ _("Beacon round:") }} {{ ecdlp.beaconRound }}
-    </p>
-  </div>
+{%- if ecdlp and ecdlp.production %}
+<section id="curves" class="row flip">
+<div class="row-text">
+<p class="label">{{ _("Curves") }}</p>
+<h3>{{ _("%(n)d of %(of)d production curves broken classically")|format(n=ecdlp.n_broken, of=ecdlp.production|length) }}</h3>
+<p>{{ _("<a href=\"https://ecdlp.live\">ECDLP.live</a> runs an open challenge: solve a discrete logarithm on a listed curve and prove it with a signature. %d solves are verified so far, all on small challenge curves.")|format(ecdlp.totalVerifiedBreaks) }}{% if ecdlp.hardest %} {{ _("The hardest one solved is %(name)s, at %(bits)d bits of security.")|format(name=ecdlp.hardest.displayName, bits=ecdlp.hardest.effectiveSecurityBits) }}{% endif %}</p>
+<p>{{ _("That is the classical picture. Shor's algorithm on a large enough quantum computer breaks every curve in this table whatever its size, which is why they are being replaced.") }}</p>
+<a class="more" href="https://ecdlp.live">ECDLP.live</a>
+</div>
+<div class="row-panel"><div class="panel">
+<p class="panel-h">{{ _("Production curves") }}<span>{{ _("%d watched")|format(ecdlp.production|length) }}</span></p>
+<ol class="count">
+<li><strong>{{ ecdlp.n_broken }}</strong><span>{{ _("broken") }}</span></li>
+<li><strong>{{ ecdlp.solvedToday }}</strong><span>{{ _("solves today") }}</span></li>
+<li><strong>{{ ecdlp.totalVerifiedBreaks }}</strong><span>{{ _("verified solves") }}</span></li>
+</ol>
+<table>
+<thead><tr><th>{{ _("Curve") }}</th><th>{{ _("Classical cost") }}</th><th>{{ _("Status") }}</th></tr></thead>
+<tbody>
+{%- for c in ecdlp.production %}
+<tr><td>{{ c.displayName }}<small>{{ _("Pairing-friendly") if c.track == "pairing" else _("Prime field") }}</small></td><td>{{ c.expectedRhoOps }}</td><td><span class="st {{ 'bad' if c.broken else 'ok' }}">{{ _("Broken") if c.broken else _("Unbroken") }}</span></td></tr>
+{%- endfor %}
+</tbody>
+</table>
+<p class="panel-foot">{{ _("Source: ECDLP.live, %(date)s, drand round %(round)s")|format(date=ecdlp.utcDate, round=ecdlp.beaconRound) }}</p>
+</div></div>
 </section>
-{% else %}
-<section id="curve-security" class="plain">
-  <header class="shead">
-    <p class="label">{{ _("Curve Security Status") }}</p>
-    <h2>{{ _("Elliptic curve security monitoring") }}</h2>
-    <p class="error">{{ _("Unable to fetch real-time data from ECDLP.live. Please check your connection.") }}</p>
-  </header>
-</section>
-{% endif %}
+{%- endif %}
 
 <section id="standards" class="row">
 <div class="row-text">

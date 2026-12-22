@@ -399,8 +399,17 @@ def fetch_ecdlp_curves():
         with urllib.request.urlopen(req, timeout=10) as response:
             data = json.load(response)
             curves = data.get("curves", [])
+            breached = {b if isinstance(b, str) else b.get("id") or b.get("curveId") or b.get("curve_id")
+                        for b in data.get("breachedCanaries", [])}
+            production = [dict(c, broken=c.get("id") in breached) for c in curves if c.get("belowProductionLine")]
+            solved = [c for c in curves if c.get("totalCurveSolves") and not c.get("belowProductionLine")]
+            hardest = max(solved, key=lambda c: c.get("effectiveSecurityBits", 0), default=None)
             return {
                 "curves": curves,
+                "production": production,
+                "n_broken": sum(1 for c in production if c["broken"]),
+                "hardest": hardest,
+                "solvedToday": sum(c.get("dailySolveCount", 0) for c in curves),
                 "totalVerifiedBreaks": data.get("totalVerifiedBreaks", 0),
                 "beaconRound": data.get("beacon", {}).get("round", 0),
                 "utcDate": data.get("beacon", {}).get("utcDate", ""),
