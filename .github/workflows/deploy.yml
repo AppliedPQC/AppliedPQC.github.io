@@ -74,7 +74,6 @@ jobs:
             echo "deploy=false" >> "$GITHUB_OUTPUT"
             echo "pull_request: building to validate, not to deploy."
           else
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
             sha="$(git -C source rev-parse HEAD)"
             echo "source_sha=$sha" >> "$GITHUB_OUTPUT"
             # The book is not the only thing the site renders: posts listed in
@@ -89,10 +88,15 @@ jobs:
                     2>/dev/null || true)"
             echo "live key is ${live:-<none>}, computed key is $key (book $sha)"
             if [ "${{ github.event_name }}" = "schedule" ] && [ "$key" = "$live" ]; then
+              # Nothing is built, so there is nothing to record, upload or
+              # deploy: `deploy` must be false too, or the steps keyed on it
+              # run against a site directory that was never created.
               echo "build=false" >> "$GITHUB_OUTPUT"
+              echo "deploy=false" >> "$GITHUB_OUTPUT"
               echo "Nothing the site reads has changed; skipping before any install."
             else
               echo "build=true" >> "$GITHUB_OUTPUT"
+              echo "deploy=true" >> "$GITHUB_OUTPUT"
             fi
           fi
 
