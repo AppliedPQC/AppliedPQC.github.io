@@ -44,12 +44,15 @@ CHAINS = [
     dict(name="Sui", st="wait", status="Account signatures only",
          what="ML-DSA-65 account signatures enabled on mainnet 9 December 2026 (protocol 145). "
               "Consensus and zkLogin remain classical."),
+    dict(name="Aptos", st="ok", status="Mainnet opt-in",
+         what="SLH-DSA-SHA2-128s (FIPS 205) accounts on mainnet since December 2026. Existing accounts can rotate to one."),
     dict(name="QRL", st="ok", status="Mainnet default",
          what="XMSS (hash-based, stateful) signatures by default since 2019. "
               "The longest-running post-quantum mainnet."),
     dict(name="Bittensor", st="ok", status="Mainnet opt-in",
          what="ML-DSA-65 account signatures and original Falcon-512/1024. "
-              "Decentralized AI network, top 50 by market cap."),
+              "Decentralized AI network, top 50 by market cap. "
+              "Validators have signed blocks with ML-DSA-44 since 17 December 2026."),
     dict(name="Starknet", st="ok", status="Mainnet opt-in",
          what="Falcon-512 account classes; STARK proofs. "
               "Top 100 L2 on Ethereum."),
@@ -59,20 +62,20 @@ TLS = [
     dict(who="<strong>Apple</strong> OS 26", ke=("ok", "Default", "X25519MLKEM768"), cert=("none", "—", "")),
     dict(who="<strong>Java</strong> JDK 27", ke=("ok", "Default", "X25519MLKEM768"), cert=("none", "—", "")),
     dict(who="<strong>Cloudflare</strong>", ke=("ok", "Default", "73% of human connections post-quantum encrypted"),
-         cert=("wait", "Planned", "first MTCs early 2027, fully post-quantum by end of 2027")),
+         cert=("sup", "Supported", "ML-DSA to origins since July 2026; first public MTCs early 2027")),
     dict(who="<strong>Windows</strong>", ke=("sup", "Supported", "hybrid, and ML-KEM since October 2026"),
          cert=("sup", "Supported", "ML-DSA, issued by AD CS")),
     dict(who="<strong>Akamai</strong>", ke=("ok", "Default", "client to edge; opt-in to origin"),
          cert=("none", "—", "")),
     dict(who="<strong>Fastly</strong>", ke=("ok", "Default", "client to edge; to origin by default in Compute"),
          cert=("none", "—", "")),
-    dict(who="<strong>rustls</strong>", ke=("ok", "Default", "since 0.23.27; ML-KEM-1024 in 0.23.37"),
+    dict(who="<strong>rustls</strong>", ke=("ok", "Default", "since 0.23.27; servers prefer post-quantum groups since 0.23.49"),
          cert=("ok", "Default", "ML-DSA since 0.23.44, private PKI")),
     dict(who="<strong>Chrome</strong>", ke=("ok", "Default", "hybrid since Chrome 124, ML-KEM since 131"),
          cert=("sup", "Supported", "ML-DSA for private PKI since Chrome 150; public MTC root store phases "
                                    "through Q3 2027")),
     dict(who="<strong>Firefox</strong>", ke=("ok", "Default", "since Firefox 132; 52% of its handshakes"),
-         cert=("sup", "Supported", "ML-DSA for private PKI since November 2026")),
+         cert=("wait", "Planned", "ML-DSA in Firefox 164, due 26 January 2027; in Nightly now")),
     dict(who="<strong>Let's Encrypt</strong>", ke=("none", "—", ""),
          cert=("wait", "Planned", "Merkle Tree Certificates with ML-DSA-44 on staging since 16 December; "
                                  "production aimed for early February 2027")),
@@ -82,7 +85,12 @@ TLS = [
          cert=("sup", "Supported", "ML-DSA, SLH-DSA since 3.5")),
     dict(who="<strong>wolfSSL</strong>", ke=("sup", "Supported", "hybrid groups; MLKEM1024X448 added in 5.9.6"),
          cert=("sup", "Supported", "SLH-DSA in 5.9.4, all 12 parameter sets")),
-    dict(who="<strong>s2n-tls</strong>", ke=("sup", "Supported", "hybrid"), cert=("none", "—", "")),
+    dict(who="<strong>s2n-tls</strong>", ke=("ok", "Default", "hybrid, in all its default policies since 1.7.17"),
+         cert=("none", "—", "")),
+    dict(who="<strong>Envoy</strong>", ke=("ok", "Default", "upstream and downstream since 1.40, FIPS builds included"),
+         cert=("none", "—", "")),
+    dict(who="<strong>LibreSSL</strong>", ke=("ok", "Default", "X25519MLKEM768 preferred since 4.4.0"),
+         cert=("none", "—", "")),
     dict(who="<strong>strongSwan</strong>", ke=("sup", "Supported", "ML-KEM in IKEv2"),
          cert=("ok", "Default", "ML-DSA authentication and composites in 6.2.0")),
 ]
@@ -108,8 +116,10 @@ STANDARDS = [
 
 PROTOCOLS = [
     ("TLS 1.3", '<a href="https://www.rfc-editor.org/rfc/rfc10024.html">RFC 10024</a>, '
-                '<a href="https://www.rfc-editor.org/rfc/rfc9954.html">9954</a>',
-     "Hybrid groups such as X25519MLKEM768"),
+                '<a href="https://www.rfc-editor.org/rfc/rfc9954.html">9954</a>, '
+                '<a href="https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/">ML-DSA draft</a>',
+     "Hybrid groups such as X25519MLKEM768; ML-DSA certificates are approved and in the RFC Editor queue, after an "
+     "appeal was denied on 21 December 2026"),
     ("SSH", '<a href="https://www.rfc-editor.org/rfc/rfc10042.html">RFC 10042</a>',
      "<code>mlkem768x25519-sha256</code>, OpenSSH's default"),
     ("X.509", '<a href="https://www.rfc-editor.org/rfc/rfc9881.html">RFC 9881</a>, '
@@ -152,30 +162,38 @@ DEADLINES = [
 SHIPPED = [
     ("Key exchange: on by default", None, [
         "<strong>OpenSSH</strong> 10.0+: <code>mlkem768x25519-sha256</code>",
-        "<strong>TLS</strong>: default in Apple OS 26, JDK 27, Chrome, Firefox, Go, OpenSSL 3.5, Cloudflare and rustls",
+        "<strong>TLS</strong>: default in Apple OS 26, JDK 27, Chrome, Firefox, Go, OpenSSL 3.5, Envoy 1.40, "
+        "Cloudflare and rustls",
         "<strong>Windows</strong> 11 24H2, Server 2025: ML-KEM and ML-DSA in TLS since the October 2026 update",
         "<strong>Akamai</strong>: hybrid by default from client to edge, opt-in to origin",
         "<strong>Fastly</strong>: hybrid from client to edge, and to origins by default in Compute",
         "<strong>Signal</strong>: Kyber-1024 in key agreement, ML-KEM-768 in the ratchet",
+        "<strong>WhatsApp</strong>: hybrid in transport; rolling out in end-to-end encryption since December 2026, "
+        "one-to-one messages first",
+        "<strong>Tailscale</strong> 1.106: ML-KEM-768 added to the WireGuard handshake between updated devices",
+        "<strong>Red Hat Enterprise Linux</strong> 10.1: post-quantum key exchange preferred system-wide for TLS and SSH",
     ]),
     ("Libraries", None, [
-        "<strong>OpenSSL</strong> 3.5+: ML-KEM, ML-DSA, SLH-DSA",
+        "<strong>OpenSSL</strong> 3.5+: ML-KEM, ML-DSA, SLH-DSA; its FIPS 140-3 module has been validated with all three "
+        "since November 2026",
         "<strong>Go</strong> 1.24+: <code>crypto/mlkem</code>; 1.27 adds <code>crypto/mldsa</code>",
         "<strong>rustls</strong>: hybrid by default, ML-DSA certificates since 0.23.44",
         "<strong>liboqs</strong> 0.17.0: adds SQIsign, SDitH, QR-UOV and FAEST, and ten security fixes",
         "<strong>strongSwan</strong> 6.2.0: ML-DSA in X.509 and IKEv2 authentication",
         "<strong>Cloud KMS</strong>: ML-KEM keys in AWS KMS, ML-DSA and SLH-DSA signing in Google Cloud KMS",
-        "<strong>AWS-LC</strong> 5.19.0: SLH-DSA joins ML-KEM and ML-DSA in the FIPS module",
+        "<strong>AWS-LC</strong>: version 4 is FIPS 140-3 validated with ML-KEM and ML-DSA; 5.19.0 adds SLH-DSA code, not yet "
+        "an approved service",
         "<strong>libsodium</strong> 1.0.23: ML-DSA-44 and SLH-DSA signatures, beside ML-KEM768 and X-Wing",
         "<strong>wolfSSL</strong> 5.9.6: experimental HQC, and a fix for an ML-KEM timing leak on Cortex-M3",
-        "<strong>BoringSSL</strong>, <strong>Bouncy Castle</strong>",
+        "<strong>BoringSSL</strong>: accepts ML-DSA by default when verifying TLS 1.3 peers since 10 December 2026",
+        "<strong>Bouncy Castle</strong>: ML-KEM, ML-DSA, SLH-DSA",
     ]),
     ("Authentication: the harder half", "An ML-DSA-44 signature is 2,420 bytes. ECDSA's is 64.", [
         "<strong>Web PKI</strong>: Chrome and Let's Encrypt chose Merkle Tree Certificates; Let's Encrypt has "
         "issued them on staging since 16 December 2026",
         "<strong>Let's Encrypt</strong>: ML-DSA-44 ACME account keys in production since 14 December 2026",
         "<strong>OpenSSH</strong> 10.6: ML-DSA-44 + Ed25519 keys and CAs",
-        "<strong>Private PKI</strong>: ML-DSA certificates work today, in Chrome 150+ and Firefox too",
+        "<strong>Private PKI</strong>: ML-DSA certificates work today, in Chrome 150+ too; Firefox 164 follows in January 2027",
         "<strong>Android</strong> 17: ML-DSA in verified boot, Keystore and app signing",
     ]),
 ]
@@ -307,6 +325,8 @@ FAQ = [
      'No. Anthropic reported a quantum algorithm that attacks some Ring- and Module-LWE problems in quasi-polynomial time, but it speeds up only as the ring degree grows; ML-KEM and ML-DSA fix it at 256 and add rank instead. Against ML-KEM-512 and ML-DSA-44 it costs far more than 2<sup>1000</sup> quantum operations, say the <a href="https://cirg.org/statements/1/">cryptographers who reviewed it</a>. They advise keeping the migration going at the highest level you can afford, with hybrids.'),
     ('What did the December 2026 government and AI-company statements say?',
      'On 2 December, <a href="https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf">ONCD, NSA and CISA said</a> that US AI companies had disclosed discoveries affecting some cryptography in use, though not an immediate and widespread threat to it, and NSA told national security systems to move to CNSA 2.0 immediately. The same day nine companies, Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle, <a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">backed the call</a>. On 5 December <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic and OpenAI said</a> the weaknesses lie in the mathematics of some cryptography that protects the internet, do not affect NIST\'s post-quantum standards and are unrelated to the lattice work above. None of the statements names the algorithms, and the methods are not being published.'),
+    ('Should I move off 256-bit elliptic curves in the meantime?',
+     'Only where post-quantum cryptography cannot come soon. On 18 December 2026 <a href="https://www.bsi.bund.de/DE/Service-Navi/Presse/Alle-Meldungen-News/Meldungen/2026/KI-Modelle_Kryptografie_261215.html">BSI advised</a> replacing 256-bit curves with curves of at least 384 bits as a precaution, after AI-assisted advances in cryptanalysis. It sees no acute threat, and says longer keys must not replace or delay the post-quantum move.'),
     ('Is Classic McEliece recommended?',
      'Not for new work, says BSI (October 2026). ML-KEM and FrodoKEM are preferred.'),
     ('Are hash-based signatures safe to deploy?',
