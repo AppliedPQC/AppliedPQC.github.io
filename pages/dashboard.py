@@ -145,18 +145,20 @@ PROTOCOLS = [
 
 DEADLINES = [
     (2024, False, "FIPS 203, 204 and 205 published"),
-    (2026, False, "EU: national roadmaps and first steps. NSA: move to CNSA 2.0 immediately"),
-    (2027, False, "France, NSA: PQC in new products. NIAP stops certifying products that haven't started the "
-                  "transition. Chrome: stops trusting ECDSA P-256 CA keys on 15 March. Anthropic, OpenAI: their "
-                  "own migrations done in the first half. China: first round of its own algorithm competition ends"),
-    (2028, False, "UK: migration plan done"),
-    (2030, True, "NIST deprecates RSA and ECC. US high-value systems: PQC key exchange. NSA: equipment without "
-                 "CNSA 2.0 phased out. EU: high-risk systems migrated. Australia: classical public-key crypto "
-                 "ends"),
+    (2026, False, "NIST deprecates elliptic curves below 384 bits, on 30 December. EU: national roadmaps and first "
+                  "steps. NSA: move to CNSA 2.0 immediately"),
+    (2027, True, "NIST: last year for P-256, Ed25519 and other curves below 384 bits. France, NSA: PQC in new "
+                 "products. NIAP stops certifying products that haven't started the transition. Chrome: stops "
+                 "trusting ECDSA P-256 CA keys on 15 March. Anthropic, OpenAI: their own migrations done in the "
+                 "first half. China: first round of its own algorithm competition ends"),
+    (2028, False, "NIST: last year before RSA and larger curves are deprecated. UK: migration plan done"),
+    (2030, False, "US high-value systems: PQC key exchange. NSA: equipment without CNSA 2.0 phased out. EU: "
+                  "high-risk systems migrated. Australia: classical public-key crypto ends"),
     (2031, False, "US high-value systems: PQC signatures. NSA: CNSA 2.0 algorithms mandated. UK: priority "
                   "migrations done. Canada: high-priority systems migrated. Singapore: critical infrastructure "
                   "migrated"),
-    (2035, True, "NIST disallows them. US, EU, UK and Canada: migration complete"),
+    (2032, True, "NIST: planned last year for RSA and every elliptic curve"),
+    (2035, False, "US, EU, UK and Canada: migration complete"),
 ]
 
 SHIPPED = [
@@ -324,9 +326,9 @@ FAQ = [
     ('Did the November 2026 lattice attack break ML-KEM?',
      'No. Anthropic reported a quantum algorithm that attacks some Ring- and Module-LWE problems in quasi-polynomial time, but it speeds up only as the ring degree grows; ML-KEM and ML-DSA fix it at 256 and add rank instead. Against ML-KEM-512 and ML-DSA-44 it costs far more than 2<sup>1000</sup> quantum operations, say the <a href="https://cirg.org/statements/1/">cryptographers who reviewed it</a>. They advise keeping the migration going at the highest level you can afford, with hybrids.'),
     ('What did the December 2026 government and AI-company statements say?',
-     'On 2 December, <a href="https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf">ONCD, NSA and CISA said</a> that US AI companies had disclosed discoveries affecting some cryptography in use, though not an immediate and widespread threat to it, and NSA told national security systems to move to CNSA 2.0 immediately. The same day nine companies, Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle, <a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">backed the call</a>. On 5 December <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic and OpenAI said</a> the weaknesses lie in the mathematics of some cryptography that protects the internet, do not affect NIST\'s post-quantum standards and are unrelated to the lattice work above. None of the statements names the algorithms, and the methods are not being published.'),
+     'On 2 December, <a href="https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf">ONCD, NSA and CISA said</a> that US AI companies had disclosed discoveries affecting some cryptography in use, though not an immediate and widespread threat to it, and NSA told national security systems to move to CNSA 2.0 immediately. The same day nine companies, Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle, <a href="https://www.anthropic.com/news/joint-statement-post-quantum-cryptography">backed the call</a>. On 5 December <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic and OpenAI said</a> the weaknesses lie in the mathematics of some cryptography that protects the internet, do not affect NIST\'s post-quantum standards and are unrelated to the lattice work above. None of these names the algorithms, and the methods are not being published. On 30 December <a href="https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography">the US government named what to replace first</a>: DSA, Diffie-Hellman groups 22 to 24 and pairing-based cryptography immediately, then prime-field elliptic curves other than P-384 and P-521.'),
     ('Should I move off 256-bit elliptic curves in the meantime?',
-     'Only where post-quantum cryptography cannot come soon. On 18 December 2026 <a href="https://www.bsi.bund.de/DE/Service-Navi/Presse/Alle-Meldungen-News/Meldungen/2026/KI-Modelle_Kryptografie_261215.html">BSI advised</a> replacing 256-bit curves with curves of at least 384 bits as a precaution, after AI-assisted advances in cryptanalysis. It sees no acute threat, and says longer keys must not replace or delay the post-quantum move.'),
+     'Yes, to post-quantum cryptography where you can. Where it cannot come before the end of 2027, move to P-384 or P-521 in between: NIST disallows smaller curves after that. On 18 December 2026 <a href="https://www.bsi.bund.de/DE/Service-Navi/Presse/Alle-Meldungen-News/Meldungen/2026/KI-Modelle_Kryptografie_261215.html">BSI advised</a> replacing 256-bit curves with curves of at least 384 bits as a precaution, after AI-assisted advances in cryptanalysis. It sees no acute threat, and says longer keys must not replace or delay the post-quantum move.'),
     ('Is Classic McEliece recommended?',
      'Not for new work, says BSI (October 2026). ML-KEM and FrodoKEM are preferred.'),
     ('Are hash-based signatures safe to deploy?',

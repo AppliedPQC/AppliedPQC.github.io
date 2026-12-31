@@ -72,7 +72,7 @@ BRAND = "Applied PQC"
 HOME_TITLE = "Post-Quantum Cryptography: Where It Stands | Applied PQC"
 HOME_OG_TITLE = "Post-quantum cryptography, where it actually stands"
 HOME_DESC = ("Where post-quantum cryptography stands: NIST standards, the RFCs "
-             "that carry them, the 2030 and 2035 deadlines, and what has shipped "
+             "that carry them, the 2027 and 2032 deadlines, and what has shipped "
              "in TLS, SSH and blockchains.")
 STATIC = os.path.join(HERE, "static")
 
@@ -527,7 +527,7 @@ def main():
                         check_chains=dashboard.CHECK_CHAINS, check_examples=dashboard.CHECK_EXAMPLES,
                         ecdlp=dashboard.fetch_ecdlp_curves(),
                         today_year=today.year,
-                        days_left=max(0, (datetime.date(2031, 1, 1) - today).days),
+                        days_left=max(0, (datetime.date(2028, 1, 1) - today).days),
                         checked=("%d年%d月%d日" % HOME_CHECKED if code == "zh"
                                  else datetime.date(*HOME_CHECKED).strftime("%-d %B %Y")))
         open(os.path.join(dest, pre + "index.html"), "w").write(
