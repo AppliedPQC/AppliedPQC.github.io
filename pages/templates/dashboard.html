@@ -6,7 +6,7 @@
 <div class="hero-copy">
 <p class="label">{{ _("Post-quantum migration") }}</p>
 <h1><span class="h1-lead">{{ _("Crypto-agility:") }}</span> {{ _("see&nbsp;it, test&nbsp;it, replace&nbsp;it.") }}</h1>
-<p class="lede">{{ _("On a large enough quantum computer, Shor's algorithm breaks RSA and elliptic curves, SM2 included. NIST deprecates them after 2030 and disallows them after 2035. We show where they still run, which connections really negotiate ML-KEM, what cannot be upgraded, and what the switch to post-quantum costs.") }}</p>
+<p class="lede">{{ _("On a large enough quantum computer, Shor's algorithm breaks RSA and elliptic curves, SM2 included. NIST disallows P-256 and Ed25519 after 2027, and plans to disallow the rest after 2032. We show where they still run, which connections really negotiate ML-KEM, what cannot be upgraded, and what the switch to post-quantum costs.") }}</p>
 <div class="cta">
 <a class="button arrow" href="#agility">{{ _("Plan the migration") }}</a>
 <a class="button ghost" href="{{ p }}scanners.html">{{ _("Scan your own code") }}</a>
@@ -16,7 +16,7 @@
 <li><strong>{{ of|format(n=fig.n_fips_final, of=fig.n_fips) }}</strong><span>{{ _("post-quantum FIPS final: ML-KEM, ML-DSA, SLH-DSA") }}</span></li>
 <li><strong>{{ of|format(n=fig.n_ke_default, of=fig.n_tls) }}</strong><span>{{ _("tracked TLS stacks use hybrid ML-KEM by default") }}</span></li>
 <li><strong>&gt;34%</strong><span>{{ _("of bitcoin behind a public key already on chain") }}</span></li>
-<li><strong data-days>{{ days_left }}</strong><span>{{ _("days until RSA and ECC are deprecated") }}</span></li>
+<li><strong data-days>{{ days_left }}</strong><span>{{ _("days until P-256 and Ed25519 are disallowed") }}</span></li>
 </ul>
 <figure class="arch" aria-label="{{ _("What we are building: discovery surfaces feed a CBOM of quantum-vulnerable and post-quantum cryptography, which drives the migration") }}">
 <ol class="arch-top">
@@ -163,15 +163,15 @@
 <section id="deadlines" class="row flip">
 <div class="row-text">
 <p class="label">{{ _("Deadlines") }}</p>
-<h3>{{ _("2030 and 2035 are the dates that matter") }}</h3>
-<p>{{ _("NIST IR 8547 deprecates RSA, ECDSA and EdDSA after 2030 and disallows them after 2035. Governments have set their own dates around those two.") }}</p>
-<p>{{ _("These dates are about to move: on 3 December 2026 <a href=\"https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security\">NIST said</a> it will soon release a revised and more aggressive deprecation timeline.") }}</p>
+<h3>{{ _("2027 and 2032 are the dates that matter") }}</h3>
+<p>{{ _("On 30 December 2026 <a href=\"https://csrc.nist.gov/projects/crypto-transitions/timelines\">NIST set earlier dates</a>. Elliptic curves below 384 bits, P-256 and Ed25519 included, are deprecated now and disallowed after 2027. RSA and larger curves are deprecated after 2028 and planned to be disallowed after 2032. Verifying existing signatures and decrypting existing data stay allowed.") }}</p>
+<p>{{ _("They replace the 2030 and 2035 dates of NIST IR 8547. Other governments set their own dates, listed here.") }}</p>
 <p>{{ _("<strong>Hybrid?</strong> BSI and ANSSI call for it, NCSC prefers pure post-quantum, NSA does not require it, NIST accepts both.") }}</p>
-<p class="sources">{{ _("Sources:") }} <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547</a> · <a href="https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/">EO 14412</a> · <a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf">OMB M-26-15</a> · <a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">{{ _("EU roadmap") }}</a> · <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> · <a href="https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/faq-pqc/">ANSSI</a> · NSA CNSA 2.0 FAQ v2.2 · <a href="https://www.cyber.gov.au/publication/planning-for-post-quantum-cryptography">ASD</a> · <a href="https://cyber.gc.ca/en/guidance/cryptographic-algorithms-unclassified-protected-and-protected-b-information-itsp40111">ITSP.40.111</a> · <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic, OpenAI</a> · <a href="https://www.niccs.org.cn/symmbzyjy/tzgg/pc/content/2100859557292625920/content_2100859557292625920.html">ICCS</a></p>
+<p class="sources">{{ _("Sources:") }} <a href="https://csrc.nist.gov/projects/crypto-transitions/timelines">{{ _("NIST transition timelines") }}</a> · <a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547</a> · <a href="https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/">EO 14412</a> · <a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf">OMB M-26-15</a> · <a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">{{ _("EU roadmap") }}</a> · <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> · <a href="https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/faq-pqc/">ANSSI</a> · NSA CNSA 2.0 FAQ v2.2 · <a href="https://www.cyber.gov.au/publication/planning-for-post-quantum-cryptography">ASD</a> · <a href="https://cyber.gc.ca/en/guidance/cryptographic-algorithms-unclassified-protected-and-protected-b-information-itsp40111">ITSP.40.111</a> · <a href="https://www.anthropic.com/news/joint-statement-cryptography">Anthropic, OpenAI</a> · <a href="https://www.niccs.org.cn/symmbzyjy/tzgg/pc/content/2100859557292625920/content_2100859557292625920.html">ICCS</a></p>
 </div>
 <div class="row-panel"><div class="panel">
-<p class="panel-h">{{ _("Until 1 January 2031") }}<span>NIST IR 8547</span></p>
-<ol class="count" data-until="2031-01-01T00:00:00Z" aria-label="{{ _("Time until 1 January 2031") }}">
+<p class="panel-h">{{ _("Until 1 January 2028") }}<span>NIST</span></p>
+<ol class="count" data-until="2028-01-01T00:00:00Z" aria-label="{{ _("Time until 1 January 2028") }}">
 <li><strong data-unit="d">{{ days_left }}</strong><span>{{ _("days") }}</span></li>
 <li><strong data-unit="h">00</strong><span>{{ _("hours") }}</span></li>
 <li><strong data-unit="m">00</strong><span>{{ _("minutes") }}</span></li>
